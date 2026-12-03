@@ -1,7 +1,5 @@
-using CoolapkUWP.Controls;
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models.Pages;
-using CoolapkUWP.Pages.FeedPages;
 using System;
 using System.Text.Json.Nodes;
 using System.Collections.Generic;
@@ -29,7 +27,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
                 if (ItemSource == null || reset)
                 {
                     // 打开时停在「动态」。主页由服务端卡片下发，没有固定列表地址，先留空。
-                    List<ShyHeaderItem> tabs = new List<ShyHeaderItem>();
+                    List<FeedTabItem> tabs = new List<FeedTabItem>();
                     AddEmptyTab(tabs, "主页");
                     AddUserTab(tabs, "动态", "feed");
                     AddDataTab(tabs, "点评", $"#/feed/nodeRatingList?uid={ID}&targetType=all&parseRatingToFeed=1");
@@ -46,12 +44,12 @@ namespace CoolapkUWP.ViewModels.FeedPages
                 }
             }
 
-            private void AddUserTab(List<ShyHeaderItem> tabs, string title, string list)
+            private void AddUserTab(List<FeedTabItem> tabs, string title, string list)
             {
                 AddTab(tabs, title, (p, firstItem, lastItem) => UriHelper.GetUri(UriType.GetUserFeeds, ID, p, UriHelper.GetOptionalArg("firstItem", firstItem), UriHelper.GetOptionalArg("lastItem", lastItem), list));
             }
 
-            private void AddDataTab(List<ShyHeaderItem> tabs, string title, string url)
+            private void AddDataTab(List<FeedTabItem> tabs, string title, string url)
             {
                 string pageUrl = url.Contains("uid=") ? url : $"{url}&uid={ID}";
                 string encoded = UriHelper.EncodeDataListUrl(pageUrl);
@@ -64,9 +62,9 @@ namespace CoolapkUWP.ViewModels.FeedPages
                     UriHelper.GetOptionalArg("lastItem", lastItem)));
             }
 
-            private void AddEmptyTab(List<ShyHeaderItem> tabs, string title)
+            private void AddEmptyTab(List<FeedTabItem> tabs, string title)
             {
-                tabs.Add(new ShyHeaderItem { Header = title, ItemSource = new FeedListItemSource(ID, null) });
+                tabs.Add(new FeedTabItem { Header = title, ItemSource = new FeedListItemSource(ID, null) });
             }
 
             public override Task<FeedListDetailBase> GetDetail() => GetDetailAsync(UriType.GetUserSpace, UserDetail.FromJson);

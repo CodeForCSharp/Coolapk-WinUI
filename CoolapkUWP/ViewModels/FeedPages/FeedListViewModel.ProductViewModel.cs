@@ -1,7 +1,5 @@
-using CoolapkUWP.Controls;
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models.Pages;
-using CoolapkUWP.Pages.FeedPages;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -23,7 +21,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
                 }
                 if (ItemSource == null || reset)
                 {
-                    List<ShyHeaderItem> tabs = new List<ShyHeaderItem>();
+                    List<FeedTabItem> tabs = new List<FeedTabItem>();
                     ProductDetail detail = Detail as ProductDetail;
                     if (detail != null && detail.Tabs.Count > 0)
                     {
@@ -33,7 +31,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
                             ProductTab tab = detail.Tabs[i];
                             if (string.IsNullOrEmpty(tab.Url))
                             {
-                                tabs.Add(new ShyHeaderItem { Header = tab.Title, ItemSource = new FeedListItemSource(ID, null) });
+                                tabs.Add(new FeedTabItem { Header = tab.Title, ItemSource = new FeedListItemSource(ID, null) });
                             }
                             else
                             {

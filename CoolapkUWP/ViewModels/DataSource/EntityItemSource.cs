@@ -25,7 +25,12 @@ namespace CoolapkUWP.ViewModels.DataSource
         }
 
         protected EntityItemSource(string id, CoolapkListProvider provider)
-            : this(App.MainWindow.DispatcherQueue)
+            : this(id, provider, App.MainWindow.DispatcherQueue)
+        {
+        }
+
+        protected EntityItemSource(string id, CoolapkListProvider provider, DispatcherQueue dispatcher)
+            : base(dispatcher)
         {
             ID = id;
             // 没有列表地址的标签传 null，加载时直接返回空。

@@ -1,9 +1,6 @@
-using CoolapkUWP.Controls;
-using CoolapkUWP.Controls.DataTemplates;
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models;
 using CoolapkUWP.Models.Pages;
-using CoolapkUWP.Pages.FeedPages;
 using CoolapkUWP.ViewModels.DataSource;
 using CoolapkUWP.ViewModels.Providers;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -14,6 +11,15 @@ using System.Threading.Tasks;
 
 namespace CoolapkUWP.ViewModels.FeedPages
 {
+    public enum FeedListType
+    {
+        TagPageList,
+        DyhPageList,
+        UserPageList,
+        ProductPageList,
+        CollectionPageList,
+    }
+
     public abstract partial class FeedListViewModel : ObservableObject, IViewModel
     {
         protected const string idName = "id";
@@ -25,7 +31,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
         public partial string Title { get; protected set; }
 
         [ObservableProperty]
-        public partial List<ShyHeaderItem> ItemSource { get; protected set; }
+        public partial List<FeedTabItem> ItemSource { get; protected set; }
 
         [ObservableProperty]
         public partial FeedListDetailBase Detail { get; protected set; }
@@ -67,10 +73,10 @@ namespace CoolapkUWP.ViewModels.FeedPages
         /// <summary>
         /// 构建一个列表 Tab，并将其加入 <paramref name="tabs"/>。
         /// </summary>
-        protected FeedListItemSource AddTab(List<ShyHeaderItem> tabs, string header, Func<int, string, string, Uri> getUri, string idName = "id")
+        protected FeedListItemSource AddTab(List<FeedTabItem> tabs, string header, Func<int, string, string, Uri> getUri, string idName = "id")
         {
             FeedListItemSource itemSource = new FeedListItemSource(ID, new CoolapkListProvider(getUri, GetEntities, idName));
-            tabs.Add(new ShyHeaderItem { Header = header, ItemSource = itemSource });
+            tabs.Add(new FeedTabItem { Header = header, ItemSource = itemSource });
             return itemSource;
         }
 
@@ -92,7 +98,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
         {
             foreach (JsonNode item in array)
             {
-                yield return EntityTemplateSelector.GetEntity(item.AsObject());
+                yield return EntityParser.Parse(item.AsObject());
             }
         }
     }

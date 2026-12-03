@@ -1,4 +1,3 @@
-using CoolapkUWP.Controls;
 using CoolapkUWP.ViewModels.DataSource;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -9,7 +8,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
     {
         internal QuestionViewModel(string id) : base(id) { }
 
-        protected override EntityItemSource BuildTabs(List<ShyHeaderItem> tabs)
+        protected override EntityItemSource BuildTabs(List<FeedTabItem> tabs)
         {
             EntityItemSource first = AddTab(tabs, "热度排序", new QuestionItemSource(ID, "reply"));
             AddTab(tabs, "点赞排序", new QuestionItemSource(ID, "like"));

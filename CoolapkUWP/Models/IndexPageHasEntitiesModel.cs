@@ -67,7 +67,7 @@ namespace CoolapkUWP.Models
             => new IndexPageHasEntitiesModel(DtoJson.Deserialize<IndexPageHasEntitiesDto>(json), type);
 
         protected virtual Entity CreateEntity(JsonObject itemObj, string entityType)
-            => EntityFactory.CreateNested(entityType, itemObj);
+            => EntityParser.ParseNested(entityType, itemObj);
 
         public override string ToString() => $"{Title} - {Description}";
     }

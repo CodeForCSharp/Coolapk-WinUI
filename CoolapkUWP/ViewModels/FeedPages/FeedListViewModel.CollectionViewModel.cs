@@ -1,9 +1,7 @@
-using CoolapkUWP.Controls;
 using CoolapkUWP.Data;
 using CoolapkUWP.Data.Dtos;
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models.Pages;
-using CoolapkUWP.Pages.FeedPages;
 using CoolapkUWP.ViewModels.DataSource;
 using CoolapkUWP.ViewModels.Providers;
 using System.Text.Json;
@@ -36,7 +34,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
                         {
                             if (item.EntityTemplate == "selectorLinkCard" && item.Entities != null)
                             {
-                                List<ShyHeaderItem> ItemSource = new List<ShyHeaderItem>();
+                                List<FeedTabItem> ItemSource = new List<FeedTabItem>();
                                 foreach (SelectorEntityDto entity in item.Entities)
                                 {
                                     if (!string.IsNullOrEmpty(entity.Url))
@@ -45,7 +43,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
                                             (p, firstItem, lastItem) => UriHelper.GetUri(UriType.DataList, entity.Url.Replace("#", "%23").Replace("/", "%2F").Replace("?", "%3F").Replace("=", "%3D").Replace("&", "%26"), $"&page={p}" + UriHelper.GetOptionalArg("firstItem", firstItem) + UriHelper.GetOptionalArg("lastItem", lastItem)),
                                             GetEntities,
                                             "id"));
-                                        ShyHeaderItem headerItem = new ShyHeaderItem { ItemSource = tab };
+                                        FeedTabItem headerItem = new FeedTabItem { ItemSource = tab };
                                         if (!string.IsNullOrEmpty(entity.Title))
                                         {
                                             headerItem.Header = entity.Title;
@@ -59,7 +57,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
                         }
                         if (ItemSource == null)
                         {
-                            List<ShyHeaderItem> ItemSource = new List<ShyHeaderItem>();
+                            List<FeedTabItem> ItemSource = new List<FeedTabItem>();
                             AddTab(ItemSource, Detail is CollectionDetail CollectionDetail && CollectionDetail.ItemNum > 0 ? $"全部({CollectionDetail.ItemNum})" : "全部", (p, firstItem, lastItem) => UriHelper.GetUri(UriType.GetCollectionContents, ID, p, UriHelper.GetOptionalArg("firstItem", firstItem), UriHelper.GetOptionalArg("lastItem", lastItem)));
                             this.ItemSource = ItemSource;
                         }

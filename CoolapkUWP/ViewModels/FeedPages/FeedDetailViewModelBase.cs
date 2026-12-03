@@ -1,4 +1,3 @@
-using CoolapkUWP.Controls;
 using CoolapkUWP.Helpers;
 using CoolapkUWP.ViewModels.DataSource;
 using System.Collections.Generic;
@@ -17,15 +16,15 @@ namespace CoolapkUWP.ViewModels.FeedPages
         /// <summary>
         /// 构建各 Tab，返回首个 Tab 的数据源（用于初始刷新）。
         /// </summary>
-        protected abstract EntityItemSource BuildTabs(List<ShyHeaderItem> tabs);
+        protected abstract EntityItemSource BuildTabs(List<FeedTabItem> tabs);
 
-        protected EntityItemSource AddTab(List<ShyHeaderItem> tabs, string header, EntityItemSource source)
+        protected EntityItemSource AddTab(List<FeedTabItem> tabs, string header, EntityItemSource source)
         {
             source.LoadMoreStarted -= ProgressBarHelper.ShowProgressBar;
             source.LoadMoreCompleted -= ProgressBarHelper.HideProgressBar;
             source.LoadMoreStarted += ProgressBarHelper.ShowProgressBar;
             source.LoadMoreCompleted += ProgressBarHelper.HideProgressBar;
-            tabs.Add(new ShyHeaderItem { Header = header, ItemSource = source });
+            tabs.Add(new FeedTabItem { Header = header, ItemSource = source });
             return source;
         }
 
@@ -61,7 +60,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
                 FeedDetail = await GetFeedDetailAsync(ID);
                 if (FeedDetail == null) { return; }
                 Title = FeedDetail.Title;
-                List<ShyHeaderItem> tabs = new List<ShyHeaderItem>();
+                List<FeedTabItem> tabs = new List<FeedTabItem>();
                 EntityItemSource firstTab = BuildTabs(tabs);
                 // 先绑定列表，回复到了就能上屏，不用等整次 Refresh 返回。
                 ItemSource = tabs;

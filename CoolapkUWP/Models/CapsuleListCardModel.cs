@@ -15,6 +15,6 @@ namespace CoolapkUWP.Models
         protected override Entity CreateEntity(JsonObject itemObj, string entityType)
             => entityType == "hotSearch"
                 ? HotSearchModel.FromJson(itemObj)
-                : EntityFactory.CreateNested(entityType, itemObj);
+                : EntityParser.ParseNested(entityType, itemObj);
     }
 }

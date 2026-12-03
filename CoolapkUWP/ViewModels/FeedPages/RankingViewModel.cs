@@ -1,4 +1,3 @@
-using CoolapkUWP.Controls.DataTemplates;
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models;
 using CoolapkUWP.ViewModels.DataSource;
@@ -221,7 +220,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
         {
             foreach (JsonNode item in array)
             {
-                if (EntityTemplateSelector.GetEntity(item.AsObject()) is Entity entity && entity is IStarRating)
+                if (EntityParser.Parse(item.AsObject()) is Entity entity && entity is IStarRating)
                 {
                     if (entity is ProductModel product)
                     {

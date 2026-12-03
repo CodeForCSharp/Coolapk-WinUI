@@ -1,5 +1,3 @@
-using CoolapkUWP.Controls;
-using CoolapkUWP.Controls.DataTemplates;
 using CoolapkUWP.Data;
 using CoolapkUWP.Data.Dtos;
 using CoolapkUWP.Helpers;
@@ -55,8 +53,8 @@ namespace CoolapkUWP.ViewModels.FeedPages
             }
         }
 
-        private List<ShyHeaderItem> tabs;
-        public List<ShyHeaderItem> Tabs
+        private List<FeedTabItem> tabs;
+        public List<FeedTabItem> Tabs
         {
             get => tabs;
             private set
@@ -211,7 +209,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
                 {
                     foreach (JsonNode item in json["entities"]?.AsArray())
                     {
-                        Entity entity = EntityTemplateSelector.GetEntity(item.AsObject(), IsHotFeedPage);
+                        Entity entity = EntityParser.Parse(item.AsObject(), IsHotFeedPage);
                         if (entity != null)
                         {
                             yield return entity;
@@ -220,7 +218,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
                 }
                 else
                 {
-                    yield return EntityTemplateSelector.GetEntity(json, IsHotFeedPage);
+                    yield return EntityParser.Parse(json, IsHotFeedPage);
                 }
             }
             yield break;
@@ -251,40 +249,34 @@ namespace CoolapkUWP.ViewModels.FeedPages
         }
 
         /// <summary>
-        /// 将 TabLink 卡片（iconTabLinkGridCard）的子 tab 展开为独立的 <see cref="ShyHeaderItem"/> 列表，
+        /// 将 TabLink 卡片（iconTabLinkGridCard）的子 tab 展开为独立的 <see cref="FeedTabItem"/> 列表，
         /// 供 ShyHeaderListView 渲染顶部可切换的 tab 栏。
-        /// 注意：本方法在后台线程被调用，只能解析纯数据；ShyHeaderItem 是 DependencyObject，必须在 UI 线程创建。
         /// </summary>
         private void BuildTabs(JsonObject json)
         {
             if (json["entities"] is not JsonArray entities || entities.Count == 0) { return; }
 
-            List<(string title, string url)> tabs = new List<(string title, string url)>();
+            List<FeedTabItem> items = new List<FeedTabItem>();
             foreach (JsonNode node in entities)
             {
                 JsonObject tab = node.AsObject();
                 string title = (string)tab["title"];
                 string url = (string)tab["url"];
                 if (string.IsNullOrEmpty(url)) { continue; }
-                tabs.Add((title, url));
+                string normalized = UriHelper.NormalizePageUri(url);
+                FeedListItemSource source = new FeedListItemSource(
+                    title,
+                    new CoolapkListProvider(
+                        (p, _, __) => UriHelper.GetUri(UriType.GetIndexPage, normalized, normalized.Contains("?") ? "&" : "?", p),
+                        GetEntities,
+                        "entityId"),
+                    Dispatcher);
+                items.Add(new FeedTabItem { Header = title, ItemSource = source });
             }
 
-            if (tabs.Count > 0)
+            if (items.Count > 0)
             {
-                _ = Dispatcher.EnqueueAsync(() =>
-                {
-                    List<ShyHeaderItem> items = new List<ShyHeaderItem>();
-                    foreach ((string title, string url) in tabs)
-                    {
-                        string normalized = UriHelper.NormalizePageUri(url);
-                        FeedListItemSource source = new FeedListItemSource(title, new CoolapkListProvider(
-                            (p, _, __) => UriHelper.GetUri(UriType.GetIndexPage, normalized, normalized.Contains("?") ? "&" : "?", p),
-                            GetEntities,
-                            "entityId"));
-                        items.Add(new ShyHeaderItem { Header = title, ItemSource = source });
-                    }
-                    Tabs = items;
-                });
+                _ = Dispatcher.EnqueueAsync(() => Tabs = items);
             }
         }
     }

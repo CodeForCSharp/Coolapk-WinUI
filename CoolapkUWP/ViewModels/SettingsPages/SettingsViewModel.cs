@@ -2,7 +2,6 @@ using CoolapkUWP.Common;
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models.Update;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Microsoft.UI.Xaml.Controls;
 using System;
 using CommunityToolkit.WinUI.Helpers;
 using Microsoft.Extensions.Logging;
@@ -15,6 +14,14 @@ using Microsoft.UI.Xaml;
 
 namespace CoolapkUWP.ViewModels.SettingsPages
 {
+    public enum UpdateNoticeLevel
+    {
+        Info,
+        Success,
+        Warning,
+        Error,
+    }
+
     public partial class SettingsViewModel : ObservableObject, IViewModel
     {
         public static SettingsViewModel Caches { get; set; }
@@ -96,7 +103,7 @@ namespace CoolapkUWP.ViewModels.SettingsPages
         public partial string GotoUpdateTag { get; set; }
 
         [ObservableProperty]
-        public partial Visibility GotoUpdateVisibility { get; set; }
+        public partial bool HasUpdateAvailable { get; set; }
 
         [ObservableProperty]
         public partial bool UpdateStateIsOpen { get; set; }
@@ -105,7 +112,7 @@ namespace CoolapkUWP.ViewModels.SettingsPages
         public partial string UpdateStateMessage { get; set; }
 
         [ObservableProperty]
-        public partial InfoBarSeverity UpdateStateSeverity { get; set; }
+        public partial UpdateNoticeLevel UpdateStateLevel { get; set; }
 
         [ObservableProperty]
         public partial string UpdateStateTitle { get; set; }
@@ -161,8 +168,8 @@ namespace CoolapkUWP.ViewModels.SettingsPages
             {
                 UpdateStateIsOpen = true;
                 UpdateStateMessage = ex.Message;
-                UpdateStateSeverity = InfoBarSeverity.Error;
-                GotoUpdateVisibility = Visibility.Collapsed;
+                UpdateStateLevel = UpdateNoticeLevel.Error;
+                HasUpdateAvailable = false;
                 UpdateStateTitle = _loader.GetString("CheckFailed");
                 SettingsHelper.LogManager.CreateLogger(nameof(SettingsViewModel)).LogError(ex, ex.ExceptionToMessage());
             }
@@ -172,16 +179,16 @@ namespace CoolapkUWP.ViewModels.SettingsPages
                 {
                     UpdateStateIsOpen = true;
                     GotoUpdateTag = info.ReleaseUrl;
-                    GotoUpdateVisibility = Visibility.Visible;
-                    UpdateStateSeverity = InfoBarSeverity.Warning;
+                    HasUpdateAvailable = true;
+                    UpdateStateLevel = UpdateNoticeLevel.Warning;
                     UpdateStateTitle = _loader.GetString("FindUpdate");
                     UpdateStateMessage = $"{VersionTextBlockText} -> {info.TagName}";
                 }
                 else
                 {
                     UpdateStateIsOpen = true;
-                    GotoUpdateVisibility = Visibility.Collapsed;
-                    UpdateStateSeverity = InfoBarSeverity.Success;
+                    HasUpdateAvailable = false;
+                    UpdateStateLevel = UpdateNoticeLevel.Success;
                     UpdateStateTitle = _loader.GetString("UpToDate");
                 }
             }

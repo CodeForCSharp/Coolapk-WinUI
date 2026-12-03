@@ -21,15 +21,6 @@ using Microsoft.UI.Xaml.Navigation;
 
 namespace CoolapkUWP.Pages.FeedPages
 {
-    public enum FeedListType
-    {
-        TagPageList,
-        DyhPageList,
-        UserPageList,
-        ProductPageList,
-        CollectionPageList,
-    }
-
     /// <summary>
     /// 可用于自身或导航至 Frame 内部的空白页。
     /// </summary>

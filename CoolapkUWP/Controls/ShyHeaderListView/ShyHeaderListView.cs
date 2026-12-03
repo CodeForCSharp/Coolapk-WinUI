@@ -1,6 +1,7 @@
 using CoolapkUWP.Common;
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Helpers.Converters;
+using CoolapkUWP.ViewModels;
 using CoolapkUWP.ViewModels.DataSource;
 using System;
 using System.Collections.Generic;
@@ -116,7 +117,7 @@ namespace CoolapkUWP.Controls
         public static readonly DependencyProperty ShyHeaderItemSourceProperty =
             DependencyProperty.Register(
                 nameof(ShyHeaderItemSource),
-                typeof(IList<ShyHeaderItem>),
+                typeof(IList<FeedTabItem>),
                 typeof(ShyHeaderListView),
                 new PropertyMetadata(null, OnShyHeaderItemSourcePropertyChanged));
 
@@ -203,9 +204,9 @@ namespace CoolapkUWP.Controls
             set => SetValue(TopHeaderBackgroundProperty, value);
         }
 
-        public IList<ShyHeaderItem> ShyHeaderItemSource
+        public IList<FeedTabItem> ShyHeaderItemSource
         {
-            get => (IList<ShyHeaderItem>)GetValue(ShyHeaderItemSourceProperty);
+            get => (IList<FeedTabItem>)GetValue(ShyHeaderItemSourceProperty);
             set => SetValue(ShyHeaderItemSourceProperty, value);
         }
 
@@ -241,7 +242,7 @@ namespace CoolapkUWP.Controls
         {
             if (e.NewValue != e.OldValue)
             {
-                (d as ShyHeaderListView).UpdateShyHeaderItem(e.NewValue as IList<ShyHeaderItem>);
+                (d as ShyHeaderListView).UpdateShyHeaderItem(e.NewValue as IList<FeedTabItem>);
             }
         }
 
@@ -399,7 +400,7 @@ namespace CoolapkUWP.Controls
             return null;
         }
 
-        private void UpdateShyHeaderItem(IList<ShyHeaderItem> items = null)
+        private void UpdateShyHeaderItem(IList<FeedTabItem> items = null)
         {
             items = items ?? ShyHeaderItemSource;
             if (items == null) { return; }
@@ -430,10 +431,10 @@ namespace CoolapkUWP.Controls
         private void UpdateShyHeaderSelectedIndex(int? index = null)
         {
             if (index == null) { index = ShyHeaderSelectedIndex; }
-            IList<ShyHeaderItem> items = ShyHeaderItemSource;
+            IList<FeedTabItem> items = ShyHeaderItemSource;
             if (items == null || index < 0 || index >= items.Count) { return; }
 
-            ShyHeaderItem item = items[index.Value];
+            FeedTabItem item = items[index.Value];
             if (item == null) { return; }
 
             ShyHeaderSelectedItem = item;
@@ -562,48 +563,6 @@ namespace CoolapkUWP.Controls
                 double result = offset + ShyHeaderListView._topheight;
                 return ConverterTools.Convert(result, targetType);
             }
-        }
-    }
-
-    public partial class ShyHeaderItem : DependencyObject
-    {
-        public static readonly DependencyProperty TagProperty =
-            DependencyProperty.Register(
-                nameof(Tag),
-                typeof(object),
-                typeof(ShyHeaderItem),
-                null);
-
-        public static readonly DependencyProperty HeaderProperty =
-            DependencyProperty.Register(
-                nameof(Header),
-                typeof(string),
-                typeof(ShyHeaderItem),
-                null);
-
-        public static readonly DependencyProperty ItemSourceProperty =
-            DependencyProperty.Register(
-                nameof(ItemSource),
-                typeof(object),
-                typeof(ShyHeaderItem),
-                null);
-
-        public object Tag
-        {
-            get => GetValue(TagProperty);
-            set => SetValue(TagProperty, value);
-        }
-
-        public object Header
-        {
-            get => GetValue(HeaderProperty);
-            set => SetValue(HeaderProperty, value);
-        }
-
-        public object ItemSource
-        {
-            get => GetValue(ItemSourceProperty);
-            set => SetValue(ItemSourceProperty, value);
         }
     }
 }

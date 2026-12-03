@@ -1,10 +1,9 @@
-using CoolapkUWP.Common;
 using CoolapkUWP.Data.Dtos;
 using CoolapkUWP.Models.Update;
 using CoolapkUWP.Models.Upload;
 using System.Text.Json.Serialization;
 
-namespace CoolapkUWP.Helpers
+namespace CoolapkUWP.Data
 {
     [JsonSourceGenerationOptions(UseStringEnumConverter = true)]
     [JsonSerializable(typeof(SearchWordDto))]

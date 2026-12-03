@@ -1,4 +1,3 @@
-using CoolapkUWP.Controls;
 using CoolapkUWP.Models.Feeds;
 using CoolapkUWP.ViewModels.DataSource;
 using System.Collections.Generic;
@@ -10,7 +9,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
     {
         internal VoteViewModel(string id) : base(id) { }
 
-        protected override EntityItemSource BuildTabs(List<ShyHeaderItem> tabs)
+        protected override EntityItemSource BuildTabs(List<FeedTabItem> tabs)
         {
             if (FeedDetail.VoteType == 0)
             {

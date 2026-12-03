@@ -2,7 +2,8 @@
     x:Class="CoolapkUWP.Pages.SettingsPages.SettingsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-         xmlns:controls="using:CoolapkUWP.Controls"
+    xmlns:controls="using:CoolapkUWP.Controls"
+    xmlns:converters="using:CoolapkUWP.Helpers.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:helpers="using:CommunityToolkit.WinUI.Helpers"
     xmlns:interopservices="using:System.Runtime.InteropServices"
@@ -12,6 +13,9 @@
     d:DataContext="{d:DesignInstance Type=settingspages:SettingsViewModel}"
     NavigationCacheMode="Required"
     mc:Ignorable="d">
+    <Page.Resources>
+        <converters:UpdateNoticeLevelToSeverityConverter x:Key="UpdateNoticeLevelToSeverityConverter" />
+    </Page.Resources>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -179,7 +183,7 @@
                         IsClosable="True"
                         IsOpen="{x:Bind Provider.UpdateStateIsOpen, Mode=TwoWay}"
                         Message="{x:Bind Provider.UpdateStateMessage, Mode=OneWay}"
-                        Severity="{x:Bind Provider.UpdateStateSeverity, Mode=OneWay}"
+                        Severity="{x:Bind Provider.UpdateStateLevel, Converter={StaticResource UpdateNoticeLevelToSeverityConverter}, Mode=OneWay}"
                         Visibility="{x:Bind Provider.UpdateStateIsOpen, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
                         <muxc:InfoBar.ActionButton>
                             <Button
@@ -188,7 +192,7 @@
                                 Click="GotoUpdate_Click"
                                 Tag="{x:Bind Provider.GotoUpdateTag, Mode=OneWay}"
                                 ToolTipService.ToolTip="{x:Bind Provider.GotoUpdateTag, Mode=OneWay}"
-                                Visibility="{x:Bind Provider.GotoUpdateVisibility, Mode=OneWay}" />
+                                Visibility="{x:Bind Provider.HasUpdateAvailable, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
                         </muxc:InfoBar.ActionButton>
                     </muxc:InfoBar>
                     <controls:SettingExpander x:Uid="/SettingsPage/FrameworkSettings" Icon="&#xE950;">

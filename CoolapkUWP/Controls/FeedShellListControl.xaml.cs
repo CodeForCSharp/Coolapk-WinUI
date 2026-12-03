@@ -1,3 +1,4 @@
+using CoolapkUWP.ViewModels;
 using System.Collections.Generic;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -16,7 +17,7 @@ namespace CoolapkUWP.Controls
 
         public static readonly DependencyProperty ItemSourceProperty = DependencyProperty.Register(
            nameof(ItemSource),
-           typeof(IList<ShyHeaderItem>),
+           typeof(IList<FeedTabItem>),
            typeof(FeedShellListControl),
            null);
 
@@ -62,9 +63,9 @@ namespace CoolapkUWP.Controls
             set => SetValue(HeaderHeightProperty, value);
         }
 
-        public IList<ShyHeaderItem> ItemSource
+        public IList<FeedTabItem> ItemSource
         {
-            get => (IList<ShyHeaderItem>)GetValue(ItemSourceProperty);
+            get => (IList<FeedTabItem>)GetValue(ItemSourceProperty);
             set => SetValue(ItemSourceProperty, value);
         }
 

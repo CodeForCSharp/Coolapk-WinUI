@@ -1,5 +1,6 @@
 using CoolapkUWP.ViewModels.DataSource;
 using CoolapkUWP.ViewModels.Providers;
+using Microsoft.UI.Dispatching;
 
 namespace CoolapkUWP.ViewModels.FeedPages
 {
@@ -10,5 +11,8 @@ namespace CoolapkUWP.ViewModels.FeedPages
     {
         public FeedListItemSource(string id, CoolapkListProvider provider)
             : base(id, provider) { }
+
+        public FeedListItemSource(string id, CoolapkListProvider provider, DispatcherQueue dispatcher)
+            : base(id, provider, dispatcher) { }
     }
 }

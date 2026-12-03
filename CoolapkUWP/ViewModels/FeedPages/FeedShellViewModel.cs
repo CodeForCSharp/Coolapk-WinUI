@@ -1,4 +1,3 @@
-using CoolapkUWP.Controls;
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models;
 using CoolapkUWP.Models.Feeds;
@@ -25,7 +24,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
         public partial FeedDetailModel FeedDetail { get; protected set; }
 
         [ObservableProperty]
-        public partial List<ShyHeaderItem> ItemSource { get; protected set; }
+        public partial List<FeedTabItem> ItemSource { get; protected set; }
 
         protected FeedShellViewModel(string id)
         {

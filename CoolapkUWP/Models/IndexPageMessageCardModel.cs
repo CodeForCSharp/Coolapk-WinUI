@@ -26,7 +26,7 @@ namespace CoolapkUWP.Models
                 {
                     if (itemObj.TryGetPropertyValue("entityType", out JsonNode entityType))
                     {
-                        builder.Add(EntityFactory.CreateNested(entityType.ToString(), itemObj));
+                        builder.Add(EntityParser.ParseNested(entityType.ToString(), itemObj));
                     }
                 }
                 Entities = builder;
