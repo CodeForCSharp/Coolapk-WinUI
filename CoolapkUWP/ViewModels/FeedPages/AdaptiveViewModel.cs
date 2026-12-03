@@ -4,6 +4,7 @@ using CoolapkUWP.Helpers;
 using CoolapkUWP.Models;
 using CoolapkUWP.Models.Feeds;
 using CoolapkUWP.Models.Users;
+using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels.DataSource;
 using CoolapkUWP.ViewModels.Providers;
 using CommunityToolkit.WinUI;
@@ -244,7 +245,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
             }
             catch (Exception ex)
             {
-                SettingsHelper.LogManager.CreateLogger(nameof(AdaptiveViewModel)).LogWarning(ex, ex.ExceptionToMessage());
+                AppServices.CreateLogger(nameof(AdaptiveViewModel)).LogWarning(ex, ex.ExceptionToMessage());
             }
         }
 

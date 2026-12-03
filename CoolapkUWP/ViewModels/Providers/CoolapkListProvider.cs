@@ -1,5 +1,6 @@
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models;
+using CoolapkUWP.Services;
 using System.Text.Json.Nodes;
 using System;
 using System.Collections.Generic;
@@ -27,16 +28,16 @@ namespace CoolapkUWP.ViewModels.Providers
         public async Task GetEntity(ICollection<Entity> models, int p = 1)
         {
             if (p == 1) { Clear(); }
-            (bool isSucceed, JsonNode result) result = await RequestHelper.GetDataAsync(_getUri(p, _firstItem, _lastItem), false);
-            if (!result.isSucceed) { return; }
+            (bool isSucceed, JsonNode result) = (await AppServices.RequestClient.GetDataAsync(_getUri(p, _firstItem, _lastItem))).NotifyOnFailure();
+            if (!isSucceed) { return; }
 
-            JsonArray array = result.result.AsArray();
+            JsonArray array = result.AsArray();
             if (array.Count < 1) { return; }
             if (string.IsNullOrEmpty(_firstItem))
             {
-                _firstItem = RequestHelper.GetId(array[0], _idName);
+                _firstItem = CoolapkRequestClient.GetId(array[0], _idName);
             }
-            _lastItem = RequestHelper.GetId(array[^1], _idName);
+            _lastItem = CoolapkRequestClient.GetId(array[^1], _idName);
 
             IEnumerable<Entity> entities = GetEntities(array);
             if (entities == null) { return; }

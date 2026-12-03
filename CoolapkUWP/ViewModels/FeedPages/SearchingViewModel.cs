@@ -4,6 +4,7 @@ using CoolapkUWP.Helpers;
 using CoolapkUWP.Models;
 using CoolapkUWP.Models.Feeds;
 using CoolapkUWP.Models.Users;
+using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels.DataSource;
 using CoolapkUWP.ViewModels.Providers;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -97,8 +98,8 @@ namespace CoolapkUWP.ViewModels.FeedPages
 
         private static void Hook(EntityItemSource source)
         {
-            source.LoadMoreStarted += ProgressBarHelper.ShowProgressBar;
-            source.LoadMoreCompleted += ProgressBarHelper.HideProgressBar;
+            source.LoadMoreStarted += AppServices.ShellStatus.ShowProgressBar;
+            source.LoadMoreCompleted += AppServices.ShellStatus.HideProgressBar;
         }
 
         private bool SyncKeyword(string current, Action<string> assign)

@@ -11,6 +11,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using CoolapkUWP.Helpers;
+using CoolapkUWP.Services;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Hosting;
@@ -118,7 +119,7 @@ namespace CoolapkUWP.Controls
             }
 
             try { TryStartAnimationWithScale(newIndicator, oldIndicator); }
-            catch (Exception ex) { SettingsHelper.LogManager.CreateLogger(nameof(PivotHeader)).LogDebug(ex, ex.ExceptionToMessage()); }
+            catch (Exception ex) { AppServices.CreateLogger(nameof(PivotHeader)).LogDebug(ex, ex.ExceptionToMessage()); }
         }
 
         private static void ResetIndicator(Rectangle indicator)
@@ -163,7 +164,7 @@ namespace CoolapkUWP.Controls
             }
             catch (Exception ex)
             {
-                SettingsHelper.LogManager.CreateLogger(nameof(PivotHeader)).LogDebug(ex, ex.ExceptionToMessage());
+                AppServices.CreateLogger(nameof(PivotHeader)).LogDebug(ex, ex.ExceptionToMessage());
                 element.Loaded -= Element_Loaded;
                 T result = func.Invoke();
                 if (pre(result))
@@ -198,7 +199,7 @@ namespace CoolapkUWP.Controls
                 }
                 catch (Exception ex)
                 {
-                    SettingsHelper.LogManager.CreateLogger(nameof(PivotHeader)).LogDebug(ex, ex.ExceptionToMessage());
+                    AppServices.CreateLogger(nameof(PivotHeader)).LogDebug(ex, ex.ExceptionToMessage());
                     System.Diagnostics.Debug.WriteLine("canceled");
                 }
             }

@@ -1,4 +1,4 @@
-using CoolapkUWP.Helpers;
+using CoolapkUWP.Services;
 using Microsoft.Extensions.Logging;
 using System;
 using System.IO;
@@ -13,7 +13,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace CoolapkUWP.Common
+namespace CoolapkUWP.Protocol
 {
     /// <summary>
     /// 数盟 DUID 取号。
@@ -33,29 +33,33 @@ namespace CoolapkUWP.Common
         private static readonly HttpClient Http = CreateHttp();
         private static bool _tried;
 
-        public static async Task EnsureIdentityAsync()
+        /// <summary>
+        /// 确保已尝试获取数盟 DUID；若本次成功写入新的标识则返回 true，供调用方刷新请求头。
+        /// </summary>
+        public static async Task<bool> EnsureIdentityAsync(TokenCreator tokenCreator, ISettingsService settings, ILoggerFactory loggerFactory)
         {
-            if (!string.IsNullOrEmpty(TokenCreator.SzlmId) || _tried)
+            if (!string.IsNullOrEmpty(tokenCreator.SzlmId) || _tried)
             {
-                return;
+                return false;
             }
 
             await Gate.WaitAsync().ConfigureAwait(false);
             try
             {
-                if (!string.IsNullOrEmpty(TokenCreator.SzlmId) || _tried)
+                if (!string.IsNullOrEmpty(tokenCreator.SzlmId) || _tried)
                 {
-                    return;
+                    return false;
                 }
 
-                string seed = GetOrCreateSeed();
+                string seed = GetOrCreateSeed(settings);
                 string id = await FetchAsync(seed).ConfigureAwait(false);
-                TokenCreator.ApplySzlmId(id);
-                NetworkHelper.SetRequestHeaders();
+                tokenCreator.ApplySzlmId(id);
+                return true;
             }
             catch (Exception ex)
             {
-                SettingsHelper.LogManager.CreateLogger(nameof(SzlmDuidClient)).LogWarning(ex, "数盟取号失败，继续使用占位设备码");
+                loggerFactory?.CreateLogger(nameof(SzlmDuidClient)).LogWarning(ex, "数盟取号失败，继续使用占位设备码");
+                return false;
             }
             finally
             {
@@ -229,9 +233,9 @@ namespace CoolapkUWP.Common
             return null;
         }
 
-        private static string GetOrCreateSeed()
+        private static string GetOrCreateSeed(ISettingsService settings)
         {
-            string stored = SettingsHelper.Get<string>(SettingsHelper.SzlmReportSeed);
+            string stored = settings.Get<string>(SettingKeys.SzlmReportSeed);
             if (!string.IsNullOrEmpty(stored))
             {
                 if (!SeedPattern.IsMatch(stored))
@@ -242,7 +246,7 @@ namespace CoolapkUWP.Common
             }
 
             string seed = CreateSeed();
-            SettingsHelper.Set(SettingsHelper.SzlmReportSeed, seed);
+            settings.Set(SettingKeys.SzlmReportSeed, seed);
             return seed;
         }
 

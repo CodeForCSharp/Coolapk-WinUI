@@ -1,4 +1,5 @@
 using CoolapkUWP.Common;
+using CoolapkUWP.Services;
 using CommunityToolkit.WinUI;
 using CommunityToolkit.WinUI.Helpers;
 using Microsoft.Win32;
@@ -26,9 +27,9 @@ namespace CoolapkUWP.Helpers
                     return CurrentApplicationWindow?.Content is FrameworkElement rootElement
                         && rootElement.RequestedTheme != ElementTheme.Default
                             ? rootElement.RequestedTheme
-                            : SettingsHelper.Get<ElementTheme>(SettingsHelper.SelectedAppTheme);
+                            : AppServices.Settings.Get<ElementTheme>(SettingKeys.SelectedAppTheme);
                 }
-                return SettingsHelper.Get<ElementTheme>(SettingsHelper.SelectedAppTheme);
+                return AppServices.Settings.Get<ElementTheme>(SettingKeys.SelectedAppTheme);
             }
         }
 
@@ -43,7 +44,7 @@ namespace CoolapkUWP.Helpers
                         ? rootElement.RequestedTheme
                         : ElementTheme.Default;
                 }
-                return SettingsHelper.Get<ElementTheme>(SettingsHelper.SelectedAppTheme);
+                return AppServices.Settings.Get<ElementTheme>(SettingKeys.SelectedAppTheme);
             }
             set
             {
@@ -57,7 +58,7 @@ namespace CoolapkUWP.Helpers
                     }
                 });
 
-                SettingsHelper.Set(SettingsHelper.SelectedAppTheme, value);
+                AppServices.Settings.Set(SettingKeys.SelectedAppTheme, value);
                 UpdateSystemCaptionButtonColors();
                 UISettingChanged.Invoke(IsDarkTheme() ? UISettingChangedType.DarkMode : UISettingChangedType.LightMode);
             }
@@ -66,7 +67,7 @@ namespace CoolapkUWP.Helpers
         public static void Initialize()
         {
             CurrentApplicationWindow = App.MainWindow;
-            RootTheme = SettingsHelper.Get<ElementTheme>(SettingsHelper.SelectedAppTheme);
+            RootTheme = AppServices.Settings.Get<ElementTheme>(SettingKeys.SelectedAppTheme);
 
             SystemEvents.UserPreferenceChanged += (_, e) =>
             {
@@ -78,7 +79,7 @@ namespace CoolapkUWP.Helpers
             };
         }
 
-        public static bool IsDarkTheme() => IsDarkTheme(SettingsHelper.Get<ElementTheme>(SettingsHelper.SelectedAppTheme));
+        public static bool IsDarkTheme() => IsDarkTheme(AppServices.Settings.Get<ElementTheme>(SettingKeys.SelectedAppTheme));
 
         public static bool IsDarkTheme(ElementTheme theme)
         {
@@ -95,7 +96,7 @@ namespace CoolapkUWP.Helpers
             }
             catch (Exception ex)
             {
-                SettingsHelper.LogManager.CreateLogger(nameof(ThemeHelper)).LogDebug(ex, ex.ExceptionToMessage());
+                AppServices.CreateLogger(nameof(ThemeHelper)).LogDebug(ex, ex.ExceptionToMessage());
                 return false;
             }
         }
@@ -124,7 +125,7 @@ namespace CoolapkUWP.Helpers
             try { return new AccessibilitySettings().HighContrast; }
             catch (Exception ex)
             {
-                SettingsHelper.LogManager.CreateLogger(nameof(ThemeHelper)).LogDebug(ex, ex.ExceptionToMessage());
+                AppServices.CreateLogger(nameof(ThemeHelper)).LogDebug(ex, ex.ExceptionToMessage());
                 return false;
             }
         }

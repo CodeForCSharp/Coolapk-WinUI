@@ -1,4 +1,5 @@
 using CoolapkUWP.Common;
+using CoolapkUWP.Services;
 using Microsoft.Extensions.Logging;
 using System;
 using System.IO;
@@ -72,7 +73,7 @@ namespace CoolapkUWP.Helpers
             }
             catch (Exception ex)
             {
-                SettingsHelper.LogManager.CreateLogger(nameof(DataHelper)).LogWarning(ex, ex.ExceptionToMessage());
+                AppServices.CreateLogger(nameof(DataHelper)).LogWarning(ex, ex.ExceptionToMessage());
                 return StripHtmlTags(str);
             }
         }
@@ -100,7 +101,7 @@ namespace CoolapkUWP.Helpers
             }
             catch (Exception ex)
             {
-                SettingsHelper.LogManager.CreateLogger(nameof(DataHelper)).LogError(ex, ex.ExceptionToMessage());
+                AppServices.CreateLogger(nameof(DataHelper)).LogError(ex, ex.ExceptionToMessage());
             }
             return str;
         }

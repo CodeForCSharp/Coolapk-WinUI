@@ -1,5 +1,6 @@
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models.Pages;
+using CoolapkUWP.Services;
 using System;
 using System.Text.Json.Nodes;
 using System.Collections.Generic;
@@ -17,7 +18,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
             {
                 if (Detail == null || reset)
                 {
-                    (bool isSucceed, JsonNode result) = await RequestHelper.GetDataAsync(UriHelper.GetUri(UriType.GetUserSpace, ID), true);
+                    (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(UriType.GetUserSpace, ID));
                     if (isSucceed && result is JsonObject token)
                     {
                         Detail = UserDetail.FromJson(token);

@@ -2,6 +2,7 @@ using CoolapkUWP.Models.Images;
 using CoolapkUWP.Pages;
 using CoolapkUWP.Pages.BrowserPages;
 using CoolapkUWP.Pages.FeedPages;
+using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels.BrowserPages;
 using CoolapkUWP.ViewModels.FeedPages;
 using CommunityToolkit.WinUI;
@@ -45,7 +46,7 @@ namespace CoolapkUWP.Helpers
             }
             catch (Exception e)
             {
-                SettingsHelper.LogManager.CreateLogger(nameof(NavigationHelper)).LogError(e, e.ExceptionToMessage());
+                AppServices.CreateLogger(nameof(NavigationHelper)).LogError(e, e.ExceptionToMessage());
                 return false;
             }
         }
@@ -120,11 +121,11 @@ namespace CoolapkUWP.Helpers
 
             if (link == "/contacts/fans")
             {
-                return await frame.NavigateResolvedAsync(host, target, typeof(AdaptivePage), AdaptiveViewModel.GetUserListProvider(SettingsHelper.Get<string>(SettingsHelper.Uid), false, "我"));
+                return await frame.NavigateResolvedAsync(host, target, typeof(AdaptivePage), AdaptiveViewModel.GetUserListProvider(AppServices.Settings.Get<string>(SettingKeys.Uid), false, "我"));
             }
             else if (link == "/user/myFollowList")
             {
-                return await frame.NavigateResolvedAsync(host, target, typeof(AdaptivePage), AdaptiveViewModel.GetUserListProvider(SettingsHelper.Get<string>(SettingsHelper.Uid), true, "我"));
+                return await frame.NavigateResolvedAsync(host, target, typeof(AdaptivePage), AdaptiveViewModel.GetUserListProvider(AppServices.Settings.Get<string>(SettingKeys.Uid), true, "我"));
             }
             else if (link.StartsWith("/page?", StringComparison.OrdinalIgnoreCase))
             {
@@ -134,7 +135,13 @@ namespace CoolapkUWP.Helpers
             else if (link.StartsWith("/u/", StringComparison.OrdinalIgnoreCase))
             {
                 string url = link.Substring(3, "?");
-                string uid = int.TryParse(url, out _) ? url : (await NetworkHelper.GetUserInfoByNameAsync(url)).UID;
+                string uid = url;
+                if (!int.TryParse(url, out _))
+                {
+                    ApiResult<(string UID, string UserName, string UserAvatar)> userResult = await AppServices.HttpClient.GetUserInfoByNameAsync(url);
+                    userResult.NotifyOnFailure();
+                    uid = userResult.Data.UID;
+                }
                 FeedListViewModel provider = FeedListViewModel.GetProvider(FeedListType.UserPageList, uid);
                 if (provider != null)
                 {
@@ -150,7 +157,7 @@ namespace CoolapkUWP.Helpers
                 }
                 else
                 {
-                    MessageHelper.ShowMessage("暂不支持");
+                    AppServices.ShellStatus.ShowMessage("暂不支持");
                 }
             }
             else if (link.StartsWith("/picture/", StringComparison.OrdinalIgnoreCase))

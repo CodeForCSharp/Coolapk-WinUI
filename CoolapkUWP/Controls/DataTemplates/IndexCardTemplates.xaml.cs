@@ -34,7 +34,7 @@ namespace CoolapkUWP.Controls.DataTemplates
         private void FlipView_Loaded(object sender, RoutedEventArgs e)
         {
             FrameworkElement element = sender as FrameworkElement;
-            if (SettingsHelper.Get<bool>(SettingsHelper.IsNoPicsMode))
+            if (AppServices.Settings.Get<bool>(SettingKeys.IsNoPicsMode))
             {
                 if (element.Parent is FrameworkElement parent)
                 { parent.Visibility = Visibility.Collapsed; }

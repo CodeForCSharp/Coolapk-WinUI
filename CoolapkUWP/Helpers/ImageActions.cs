@@ -1,5 +1,6 @@
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models.Images;
+using CoolapkUWP.Services;
 using CommunityToolkit.WinUI;
 using System;
 using System.IO;
@@ -54,10 +55,10 @@ namespace CoolapkUWP.Helpers
 
         public static async Task<StorageFile> GetOriginImageFileAsync(ImageModel image)
         {
-            StorageFile file = await ImageCacheHelper.GetImageFileAsync(ImageType.OriginImage, image.Uri);
+            StorageFile file = await AppServices.ImageCache.GetImageFileAsync(ImageType.OriginImage, image.Uri);
             if (file == null)
             {
-                MessageHelper.ShowMessage(ResourceLoader.GetForViewIndependentUse().GetString("ImageLoadError"));
+                AppServices.ShellStatus.ShowMessage(ResourceLoader.GetForViewIndependentUse().GetString("ImageLoadError"));
             }
             return file;
         }

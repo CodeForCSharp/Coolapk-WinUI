@@ -1,6 +1,7 @@
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models;
 using CoolapkUWP.Models.Pages;
+using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels.DataSource;
 using CoolapkUWP.ViewModels.Providers;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -63,7 +64,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
         /// </summary>
         protected async Task<FeedListDetailBase> GetDetailAsync(UriType type, Func<JsonObject, FeedListDetailBase> fromJson)
         {
-            (bool isSucceed, JsonNode result) = await RequestHelper.GetDataAsync(UriHelper.GetUri(type, ID), true);
+            (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(type, ID));
             if (!isSucceed) { return null; }
 
             JsonObject token = result.AsObject();

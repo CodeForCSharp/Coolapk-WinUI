@@ -2,6 +2,7 @@ using CoolapkUWP.Data;
 using CoolapkUWP.Data.Dtos;
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models.Pages;
+using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels.DataSource;
 using CoolapkUWP.ViewModels.Providers;
 using System.Text.Json;
@@ -26,7 +27,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
                 }
                 if (ItemSource == null)
                 {
-                    (bool isSucceed, JsonNode result) = await RequestHelper.GetDataAsync(UriHelper.GetUri(UriType.GetCollectionContents, ID, "1", ""), true);
+                    (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(UriType.GetCollectionContents, ID, "1", ""));
                     if (isSucceed)
                     {
                         List<CollectionContentsDto> contents = DtoJson.DeserializeList<CollectionContentsDto>(result);

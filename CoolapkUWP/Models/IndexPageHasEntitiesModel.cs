@@ -2,6 +2,7 @@ using CoolapkUWP.Data;
 using CoolapkUWP.Data.Dtos;
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models.Images;
+using CoolapkUWP.Services;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -43,7 +44,7 @@ namespace CoolapkUWP.Models
                     if (itemObj.TryGetPropertyValue("entityType", out JsonNode entityType))
                     {
                         try { itemObj["entityForward"] = EntityTemplate; }
-                        catch (Exception ex) { SettingsHelper.LogManager.CreateLogger(nameof(IndexPageModel)).LogWarning(ex, ex.ExceptionToMessage()); }
+                        catch (Exception ex) { AppServices.CreateLogger(nameof(IndexPageModel)).LogWarning(ex, ex.ExceptionToMessage()); }
                         builder.Add(CreateEntity(itemObj, entityType.ToString()));
                     }
                 }

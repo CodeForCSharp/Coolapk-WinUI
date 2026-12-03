@@ -78,7 +78,7 @@ namespace CoolapkUWP.Services
             }
             else if (url.Contains("我的问答"))
             {
-                string uid = SettingsHelper.Get<string>(SettingsHelper.Uid);
+                string uid = AppServices.Settings.Get<string>(SettingKeys.Uid);
                 if (uid != null) { _ = host.NavigateAsync(typeof(AdaptivePage), AdaptiveViewModel.GetUserFeedsProvider(uid, "questionAndAnswer")); }
             }
             else

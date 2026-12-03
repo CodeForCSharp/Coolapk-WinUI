@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.Web.WebView2.Core;
+using CoolapkUWP.Services;
 using Microsoft.Extensions.Logging;
 using System;
 using Windows.UI;
@@ -142,7 +143,7 @@ namespace CoolapkUWP.Helpers
                 }
                 else { element.MinHeight = 0; }
             }
-            catch (Exception ex) { SettingsHelper.LogManager.CreateLogger(nameof(WebViewHelper)).LogDebug(ex, ex.ExceptionToMessage()); }
+            catch (Exception ex) { AppServices.CreateLogger(nameof(WebViewHelper)).LogDebug(ex, ex.ExceptionToMessage()); }
         }
 
         #endregion

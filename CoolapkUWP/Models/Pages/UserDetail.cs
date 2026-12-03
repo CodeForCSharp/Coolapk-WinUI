@@ -124,7 +124,7 @@ namespace CoolapkUWP.Models.Pages
 
         protected override void OnFollowChanged()
         {
-            if (UID.ToString() != SettingsHelper.Get<string>(SettingsHelper.Uid))
+            if (UID.ToString() != AppServices.Settings.Get<string>(SettingKeys.Uid))
             {
                 ResourceLoader loader = ResourceLoader.GetForViewIndependentUse("FeedListPage");
                 FollowStatus = IsBlackList ? loader.GetString("InBlackList")

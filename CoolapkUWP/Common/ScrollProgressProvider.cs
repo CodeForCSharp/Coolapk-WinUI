@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
 using CoolapkUWP.Helpers;
+using CoolapkUWP.Services;
 using Microsoft.Extensions.Logging;
 
 namespace CoolapkUWP.Common
@@ -197,7 +198,7 @@ namespace CoolapkUWP.Common
             }
             catch (Exception ex)
             {
-                SettingsHelper.LogManager.CreateLogger(nameof(ScrollProgressProvider)).LogDebug(ex, ex.ExceptionToMessage());
+                AppServices.CreateLogger(nameof(ScrollProgressProvider)).LogDebug(ex, ex.ExceptionToMessage());
             }
         }
 

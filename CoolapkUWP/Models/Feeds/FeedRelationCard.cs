@@ -3,6 +3,7 @@ using CoolapkUWP.Data;
 using CoolapkUWP.Data.Dtos;
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models.Images;
+using CoolapkUWP.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.WinUI;
 using Microsoft.Extensions.Logging;
@@ -193,7 +194,7 @@ namespace CoolapkUWP.Models.Feeds
             }
             catch (Exception ex)
             {
-                SettingsHelper.LogManager.CreateLogger(nameof(FeedRelationCard)).LogWarning(ex, ex.ExceptionToMessage());
+                AppServices.CreateLogger(nameof(FeedRelationCard)).LogWarning(ex, ex.ExceptionToMessage());
             }
         }
 
@@ -207,7 +208,7 @@ namespace CoolapkUWP.Models.Feeds
 
             if (uri == null) { return; }
 
-            (bool isSucceed, JsonNode result) = await RequestHelper.GetDataAsync(uri, true);
+            (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(uri);
             if (!isSucceed || result == null) { return; }
 
             ProductDetailDto dto = DtoJson.Deserialize<ProductDetailDto>(result);
@@ -220,7 +221,7 @@ namespace CoolapkUWP.Models.Feeds
         {
             if (string.IsNullOrEmpty(Title)) { return; }
 
-            (bool isSucceed, JsonNode result) = await RequestHelper.GetDataAsync(UriHelper.GetUri(UriType.GetTopicDetail, Title), true);
+            (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(UriType.GetTopicDetail, Title));
             if (!isSucceed || result == null) { return; }
 
             TopicDetailDto dto = DtoJson.Deserialize<TopicDetailDto>(result);

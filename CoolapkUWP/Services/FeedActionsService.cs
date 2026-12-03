@@ -50,7 +50,9 @@ namespace CoolapkUWP.Services
         {
             using (FormUrlEncodedContent content = new FormUrlEncodedContent(new Dictionary<string, string> { ["trace"] = string.Empty }))
             {
-                return await RequestHelper.PostDataAsync(UriHelper.GetOldUri(type, id), content, true);
+                ApiResult<JsonNode> result = await AppServices.RequestClient.PostDataAsync(UriHelper.GetOldUri(type, id), content);
+                result.NotifyServerMessage();
+                return (result.IsSuccess, result.Data);
             }
         }
 
@@ -58,7 +60,7 @@ namespace CoolapkUWP.Services
         {
             UriType type = detail.Followed ? UriType.PostUserUnfollow : UriType.PostUserFollow;
 
-            (bool isSucceed, _) = await RequestHelper.GetDataAsync(UriHelper.GetUri(type, detail.UID), true);
+            (bool isSucceed, _) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(type, detail.UID));
             if (!isSucceed) { return; }
 
             detail.Followed = !detail.Followed;
@@ -89,7 +91,7 @@ namespace CoolapkUWP.Services
             if (string.IsNullOrEmpty(title)) { return false; }
 
             UriType type = currentlyFollowed ? UriType.PostTopicUnfollow : UriType.PostTopicFollow;
-            (bool isSucceed, _) = await RequestHelper.GetDataAsync(UriHelper.GetUri(type, title), true);
+            (bool isSucceed, _) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(type, title));
             return isSucceed;
         }
 
@@ -97,7 +99,7 @@ namespace CoolapkUWP.Services
         {
             UriType type = detail.Followed ? UriType.PostDyhUnfollow : UriType.PostDyhFollow;
 
-            (bool isSucceed, JsonNode result) = await RequestHelper.GetDataAsync(UriHelper.GetUri(type, detail.ID), true);
+            (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(type, detail.ID));
             if (!isSucceed) { return; }
 
             detail.Followed = !detail.Followed;
@@ -111,7 +113,7 @@ namespace CoolapkUWP.Services
         {
             UriType type = detail.Followed ? UriType.PostUserUnfollow : UriType.PostUserFollow;
 
-            (bool isSucceed, _) = await RequestHelper.GetDataAsync(UriHelper.GetUri(type, detail.UID), true);
+            (bool isSucceed, _) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(type, detail.UID));
             if (!isSucceed) { return; }
 
             detail.Followed = !detail.Followed;
@@ -121,7 +123,7 @@ namespace CoolapkUWP.Services
         {
             UriType type = detail.Liked ? UriType.PostCollectionUnlike : UriType.PostCollectionLike;
 
-            (bool isSucceed, JsonNode result) = await RequestHelper.GetDataAsync(UriHelper.GetUri(type, detail.ID), true);
+            (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(type, detail.ID));
             if (!isSucceed) { return; }
             detail.Liked = !detail.Liked;
             if (result.ToInt32Safe() is int likenum && likenum >= 0)
@@ -134,7 +136,7 @@ namespace CoolapkUWP.Services
         {
             UriType type = detail.Followed ? UriType.PostCollectionUnfollow : UriType.PostCollectionFollow;
 
-            (bool isSucceed, JsonNode result) = await RequestHelper.GetDataAsync(UriHelper.GetUri(type, detail.ID), true);
+            (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(type, detail.ID));
             if (!isSucceed) { return; }
             detail.Followed = !detail.Followed;
             if (result.ToInt32Safe() is int follownum && follownum >= 0)
@@ -162,8 +164,9 @@ namespace CoolapkUWP.Services
                 {
                     content.Add(idContent, "id");
                     content.Add(status, "status");
-                    (bool isSucceed, _) = await RequestHelper.PostDataAsync(UriHelper.GetUri(UriType.OperateProductFollow), content, true);
-                    return isSucceed;
+                    ApiResult<JsonNode> result = await AppServices.RequestClient.PostDataAsync(UriHelper.GetUri(UriType.OperateProductFollow), content);
+                    result.NotifyServerMessage();
+                    return result.IsSuccess;
                 }
             }
         }

@@ -1,3 +1,5 @@
+using CoolapkUWP.Models.Images;
+using CoolapkUWP.Services;
 using System;
 using System.Collections.Concurrent;
 using System.Runtime.InteropServices.WindowsRuntime;
@@ -29,7 +31,7 @@ namespace CoolapkUWP.Helpers
         {
             try
             {
-                StorageFile file = await ImageCacheHelper.GetImageFileAsync(ImageType.Icon, url);
+                StorageFile file = await AppServices.ImageCache.GetImageFileAsync(ImageType.Icon, url);
                 if (file == null) { return null; }
 
                 using (IRandomAccessStream stream = await file.OpenReadAsync())

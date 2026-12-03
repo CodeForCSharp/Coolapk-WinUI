@@ -24,10 +24,10 @@ namespace CoolapkUWP.Services
         /// </summary>
         public static async Task NavigateToProductAsync(DependencyObject host, Hyperlink sender)
         {
-            ProgressBarHelper.ShowProgressBar();
+            AppServices.ShellStatus.ShowProgressBar();
             string device = (sender.Inlines.FirstOrDefault()?.ElementStart?.VisualParent?.DataContext as FeedModelBase)?.DeviceTitle;
-            (bool isSucceed, JsonNode result) = await RequestHelper.GetDataAsync(UriHelper.GetUri(UriType.GetProductDetailByName, device), true);
-            ProgressBarHelper.HideProgressBar();
+            (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(UriType.GetProductDetailByName, device));
+            AppServices.ShellStatus.HideProgressBar();
             if (!isSucceed) { return; }
 
             ProductDetailDto dto = DtoJson.Deserialize<ProductDetailDto>(result);

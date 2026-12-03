@@ -1,7 +1,6 @@
-using CoolapkUWP.Common;
-using CoolapkUWP.Controls;
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Pages.BrowserPages;
+using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels.BrowserPages;
 using System;
 using System.Globalization;
@@ -29,35 +28,35 @@ namespace CoolapkUWP.Pages.SettingsPages
 
         internal bool IsUseAPI2
         {
-            get => SettingsHelper.Get<bool>(SettingsHelper.IsUseAPI2);
+            get => AppServices.Settings.Get<bool>(SettingKeys.IsUseAPI2);
             set
             {
                 if (IsUseAPI2 != value)
                 {
-                    SettingsHelper.Set(SettingsHelper.IsUseAPI2, value);
-                    NetworkHelper.SetRequestHeaders();
+                    AppServices.Settings.Set(SettingKeys.IsUseAPI2, value);
+                    AppServices.HttpClient.SetRequestHeaders();
                 }
             }
         }
 
         internal bool IsUseCompositor
         {
-            get => SettingsHelper.Get<bool>(SettingsHelper.IsUseCompositor);
-            set => SettingsHelper.Set(SettingsHelper.IsUseCompositor, value);
+            get => AppServices.Settings.Get<bool>(SettingKeys.IsUseCompositor);
+            set => AppServices.Settings.Set(SettingKeys.IsUseCompositor, value);
         }
 
         internal double SemaphoreSlimCount
         {
-            get => SettingsHelper.Get<int>(SettingsHelper.SemaphoreSlimCount);
+            get => AppServices.Settings.Get<int>(SettingKeys.SemaphoreSlimCount);
             set
             {
                 if (SemaphoreSlimCount != value)
                 {
                     int result = (int)Math.Floor(value);
-                    SettingsHelper.Set(SettingsHelper.SemaphoreSlimCount, result);
-                    NetworkHelper.SetSemaphoreSlim(result);
-                    ImageEx.SetSemaphoreSlim(result);
-                    ImageCache.SetDecodeSemaphore(result);
+                    AppServices.Settings.Set(SettingKeys.SemaphoreSlimCount, result);
+                    AppServices.HttpClient.SetSemaphoreSlim(result);
+                    Controls.ImageEx.SetSemaphoreSlim(result);
+                    AppServices.ImageCache.SetDecodeSemaphore(result);
                 }
             }
         }
@@ -70,7 +69,7 @@ namespace CoolapkUWP.Pages.SettingsPages
             {
                 if (progressValue != value)
                 {
-                    ProgressBarHelper.ShowProgressBar(value);
+                    AppServices.ShellStatus.ShowProgressBar(value);
                     progressValue = value;
                 }
             }
@@ -85,9 +84,9 @@ namespace CoolapkUWP.Pages.SettingsPages
                 if (isShowProgressRing != value)
                 {
                     if (value)
-                        ProgressBarHelper.ShowProgressBar();
+                        AppServices.ShellStatus.ShowProgressBar();
                     else
-                        ProgressBarHelper.HideProgressBar();
+                        AppServices.ShellStatus.HideProgressBar();
                     isShowProgressRing = value;
                 }
             }
@@ -124,7 +123,7 @@ namespace CoolapkUWP.Pages.SettingsPages
         {
             if (sender is ComboBox ComboBox && ComboBox.Tag?.ToString() == "Language")
             {
-                string lang = SettingsHelper.Get<string>(SettingsHelper.CurrentLanguage);
+                string lang = AppServices.Settings.Get<string>(SettingKeys.CurrentLanguage);
                 lang = lang == LanguageHelper.AutoLanguageCode ? LanguageHelper.GetCurrentLanguage() : lang;
                 ComboBox.SelectedItem = new CultureInfo(lang);
             }
@@ -139,12 +138,12 @@ namespace CoolapkUWP.Pages.SettingsPages
                     if (culture.Name != LanguageHelper.GetCurrentLanguage())
                     {
                         ApplicationLanguages.PrimaryLanguageOverride = culture.Name;
-                        SettingsHelper.Set(SettingsHelper.CurrentLanguage, culture.Name);
+                        AppServices.Settings.Set(SettingKeys.CurrentLanguage, culture.Name);
                     }
                     else
                     {
                         ApplicationLanguages.PrimaryLanguageOverride = string.Empty;
-                        SettingsHelper.Set(SettingsHelper.CurrentLanguage, LanguageHelper.AutoLanguageCode);
+                        AppServices.Settings.Set(SettingKeys.CurrentLanguage, LanguageHelper.AutoLanguageCode);
                     }
                 }
             }
@@ -153,9 +152,8 @@ namespace CoolapkUWP.Pages.SettingsPages
         private async void GetURLContent()
         {
             Uri uri = URLTextBox.Text.ValidateAndGetUri();
-            (bool isSucceed, string result) = await RequestHelper.GetStringAsync(uri, "XMLHttpRequest");
-            if (!isSucceed)
-                result = "网络错误";
+            ApiResult<string> apiResult = (await AppServices.RequestClient.GetStringAsync(uri, "XMLHttpRequest")).NotifyOnFailure();
+            string result = apiResult.IsSuccess ? apiResult.Data : "网络错误";
 
             var dialog = new ContentDialog
             {

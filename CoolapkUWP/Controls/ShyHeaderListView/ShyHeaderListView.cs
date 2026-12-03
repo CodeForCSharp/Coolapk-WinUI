@@ -1,6 +1,7 @@
 using CoolapkUWP.Common;
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Helpers.Converters;
+using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels;
 using CoolapkUWP.ViewModels.DataSource;
 using System;
@@ -35,7 +36,7 @@ namespace CoolapkUWP.Controls
         private ScrollProgressProvider _progressProvider;
         private string _currentVisualState = string.Empty;
         private readonly bool HasGetElementVisual =
-            SettingsHelper.Get<bool>(SettingsHelper.IsUseCompositor);
+            AppServices.Settings.Get<bool>(SettingKeys.IsUseCompositor);
 
         public static readonly DependencyProperty TopHeaderProperty =
             DependencyProperty.Register(
@@ -394,7 +395,7 @@ namespace CoolapkUWP.Controls
             }
             catch (Exception ex)
             {
-                SettingsHelper.LogManager.CreateLogger(nameof(ShyHeaderListView)).LogWarning(ex, ex.ExceptionToMessage());
+                AppServices.CreateLogger(nameof(ShyHeaderListView)).LogWarning(ex, ex.ExceptionToMessage());
             }
 
             return null;

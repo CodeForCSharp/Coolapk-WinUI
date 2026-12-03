@@ -1,4 +1,5 @@
 using CoolapkUWP.Helpers;
+using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels.FeedPages;
 using System.Text.Json.Nodes;
 using System;
@@ -24,8 +25,8 @@ namespace CoolapkUWP.Pages.FeedPages
 
         private async Task LoadColumnsAsync()
         {
-            (bool isSucceed, JsonNode result) = await RequestHelper.GetDataAsync(
-                UriHelper.GetUri(UriType.GetIndexPage, "/page/dataList?url=V11_VERTICAL_TOPIC", "&", 1), true);
+            (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(
+                UriHelper.GetUri(UriType.GetIndexPage, "/page/dataList?url=V11_VERTICAL_TOPIC", "&", 1));
             if (!isSucceed || result is not JsonArray array) { return; }
 
             foreach (JsonNode node in array)

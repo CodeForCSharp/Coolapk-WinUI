@@ -2,6 +2,7 @@ using CoolapkUWP.Common;
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Helpers.Converters;
 using CoolapkUWP.Models.Images;
+using CoolapkUWP.Services;
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 using CommunityToolkit.WinUI.Converters;
@@ -176,7 +177,7 @@ namespace CoolapkUWP.Controls
                                     break;
                                 case '[':
                                     {
-                                        if (SettingsHelper.Get<bool>("IsUseOldEmojiMode") && EmojiHelper.OldEmojis.Contains(item))
+                                        if (AppServices.Settings.Get<bool>("IsUseOldEmojiMode") && EmojiHelper.OldEmojis.Contains(item))
                                         {
                                             AddEmojiInline(item, item);
                                         }
@@ -231,7 +232,7 @@ namespace CoolapkUWP.Controls
                                 int width = Convert.ToInt32((element.GetAttribute("width") ?? "-1").Replace("\"", string.Empty));
                                 int height = Convert.ToInt32((element.GetAttribute("height") ?? "-1").Replace("\"", string.Empty));
 
-                                ImageModel imageModel = new ImageModel(src, SettingsHelper.Get<bool>(SettingsHelper.IsDisplayOriginPicture) ? ImageType.OriginImage : ImageType.SmallImage);
+                                ImageModel imageModel = new ImageModel(src, AppServices.Settings.Get<bool>(SettingKeys.IsDisplayOriginPicture) ? ImageType.OriginImage : ImageType.SmallImage);
                                 ImageEx image = new ImageEx
                                 {
                                     DecodePixelWidth = src.Contains("emoticons") ? 0 : GetInlineImageDecodeWidth(width),
@@ -552,7 +553,7 @@ namespace CoolapkUWP.Controls
                         else { paragraph.Inlines.Add(new Run { Text = WebUtility.HtmlDecode(item) }); }
                         break;
                     case '[':
-                        if (SettingsHelper.Get<bool>("IsUseOldEmojiMode") && EmojiHelper.OldEmojis.Contains(item)) { AddEmojiInline(paragraph, item, item); }
+                        if (AppServices.Settings.Get<bool>("IsUseOldEmojiMode") && EmojiHelper.OldEmojis.Contains(item)) { AddEmojiInline(paragraph, item, item); }
                         else if (EmojiHelper.Emojis.Contains(item)) { AddEmojiInline(paragraph, item, item); }
                         else { paragraph.Inlines.Add(new Run { Text = WebUtility.HtmlDecode(item) }); }
                         break;

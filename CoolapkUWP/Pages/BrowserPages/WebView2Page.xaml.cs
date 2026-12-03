@@ -1,5 +1,6 @@
 using CoolapkUWP.Controls;
 using CoolapkUWP.Helpers;
+using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels.BrowserPages;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.Web.WebView2.Core;
@@ -61,7 +62,7 @@ namespace CoolapkUWP.Pages.BrowserPages
 
         private void WebView_NavigationStarting(WebView2 sender, CoreWebView2NavigationStartingEventArgs args)
         {
-            ProgressBarHelper.ShowProgressBar();
+            AppServices.ShellStatus.ShowProgressBar();
         }
 
         private async void WebView_NavigationCompleted(WebView2 sender, CoreWebView2NavigationCompletedEventArgs args)
@@ -75,7 +76,7 @@ namespace CoolapkUWP.Pages.BrowserPages
                 Provider.IsLoginPage = true;
             }
             Provider.Title = sender.CoreWebView2.DocumentTitle;
-            ProgressBarHelper.HideProgressBar();
+            AppServices.ShellStatus.HideProgressBar();
         }
 
         private void OnFrameNavigating(object sender, NavigatingCancelEventArgs args)
@@ -90,19 +91,19 @@ namespace CoolapkUWP.Pages.BrowserPages
         private async Task CheckLogin(bool manual = false)
         {
             ResourceLoader loader = ResourceLoader.GetForViewIndependentUse("BrowserPage");
-            if (await SetLoginCookie(manual) && await SettingsHelper.Login())
+            if (await SetLoginCookie(manual) && await AppServices.Auth.LoginAsync())
             {
                 if (Frame.CanGoBack)
                 {
                     Frame.Navigating -= OnFrameNavigating;
                     Frame.GoBack();
                 }
-                MessageHelper.ShowMessage(loader.GetString("LoginSuccessfully"));
+                AppServices.ShellStatus.ShowMessage(loader.GetString("LoginSuccessfully"));
             }
             else
             {
                 WebView.Source = new Uri(UriHelper.LoginUri);
-                MessageHelper.ShowMessage(loader.GetString("CannotGetToken"));
+                AppServices.ShellStatus.ShowMessage(loader.GetString("CannotGetToken"));
             }
         }
 
@@ -111,7 +112,7 @@ namespace CoolapkUWP.Pages.BrowserPages
             string Uid = string.Empty, Token = string.Empty, UserName = string.Empty;
             if (manual)
             {
-                foreach ((string name, string value) in NetworkHelper.GetCoolapkCookies(UriHelper.CoolapkUri))
+                foreach ((string name, string value) in AppServices.HttpClient.GetCoolapkCookies(UriHelper.CoolapkUri))
                 {
                     switch (name)
                     {
@@ -161,7 +162,7 @@ namespace CoolapkUWP.Pages.BrowserPages
                 }
                 if (!string.IsNullOrEmpty(Uid) && !string.IsNullOrEmpty(UserName) && !string.IsNullOrEmpty(Token))
                 {
-                    NetworkHelper.SetLoginCookie(Uid, UserName, Token);
+                    AppServices.HttpClient.SetLoginCookie(Uid, UserName, Token);
                     return true;
                 }
             }
@@ -170,7 +171,7 @@ namespace CoolapkUWP.Pages.BrowserPages
 
         private async void ManualLoginButton_Click(object sender, RoutedEventArgs e)
         {
-            ProgressBarHelper.ShowProgressBar();
+            AppServices.ShellStatus.ShowProgressBar();
             LoginDialog dialog = new LoginDialog();
             ContentDialogResult result = await dialog.ShowAsync();
             if (result == ContentDialogResult.Primary)
@@ -179,7 +180,7 @@ namespace CoolapkUWP.Pages.BrowserPages
             }
             else
             {
-                ProgressBarHelper.HideProgressBar();
+                AppServices.ShellStatus.HideProgressBar();
             }
         }
 

@@ -2,6 +2,7 @@ using CoolapkUWP.Helpers;
 using CoolapkUWP.Models;
 using CoolapkUWP.Models.Feeds;
 using CoolapkUWP.Models.Users;
+using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels.DataSource;
 using CoolapkUWP.ViewModels.Providers;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -34,7 +35,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
 
         protected virtual async Task<FeedDetailModel> GetFeedDetailAsync(string id)
         {
-            (bool isSucceed, JsonNode result) = id.Contains("changeHistoryDetail") ? await RequestHelper.GetDataAsync(new Uri(UriHelper.BaseUri.ToString() + "v6/feed/" + id), true) : await RequestHelper.GetDataAsync(UriHelper.GetUri(UriType.GetFeedDetail, id), true);
+            (bool isSucceed, JsonNode result) = id.Contains("changeHistoryDetail") ? await AppServices.RequestClient.GetDataAsync(new Uri(UriHelper.BaseUri.ToString() + "v6/feed/" + id)) : await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(UriType.GetFeedDetail, id));
             if (!isSucceed) { return null; }
 
             JsonObject detail = result.AsObject();

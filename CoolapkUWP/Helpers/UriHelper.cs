@@ -1,4 +1,9 @@
+using CoolapkUWP.Services;
+using Microsoft.Extensions.Logging;
 using System;
+using System.Net;
+using System.Net.Http;
+using System.Threading.Tasks;
 
 namespace CoolapkUWP.Helpers
 {
@@ -88,7 +93,7 @@ namespace CoolapkUWP.Helpers
 
     public static class UriHelper
     {
-        private static bool IsUseAPI2 => SettingsHelper.Get<bool>(SettingsHelper.IsUseAPI2);
+        private static bool IsUseAPI2 => AppServices.Settings.Get<bool>(SettingKeys.IsUseAPI2);
 
         public static readonly Uri BaseUri = new Uri("https://api.coolapk.com");
         public static readonly Uri Base2Uri = new Uri("https://api2.coolapk.com");
@@ -261,6 +266,43 @@ namespace CoolapkUWP.Helpers
                 case UriType.GetBilibiliFeed: return "/dynamic_svr/v1/dynamic_svr/get_dynamic_detail";
                 default: throw new ArgumentException($"{typeof(UriType).FullName}值错误");
             }
+        }
+
+        public static async Task<string> ExpandShortUrlAsync(this Uri shortUrl)
+        {
+            try
+            {
+                using HttpClientHandler handler = new HttpClientHandler { AllowAutoRedirect = false };
+                using HttpClient client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(10) };
+                using HttpResponseMessage response = await client.GetAsync(shortUrl, HttpCompletionOption.ResponseHeadersRead);
+                if (response.StatusCode == HttpStatusCode.Found || response.StatusCode == HttpStatusCode.MovedPermanently)
+                {
+                    Uri location = response.Headers.Location;
+                    return location?.ToString() ?? shortUrl.ToString();
+                }
+            }
+            catch (Exception ex)
+            {
+                AppServices.CreateLogger(nameof(UriHelper)).LogDebug(ex, ex.ExceptionToMessage());
+            }
+            return shortUrl.ToString();
+        }
+
+        public static Uri ValidateAndGetUri(this string url)
+        {
+            if (string.IsNullOrWhiteSpace(url)) { return null; }
+            Uri uri = null;
+            try
+            {
+                uri = url.Contains("://") ? new Uri(url)
+                    : url[0] == '/' ? new Uri(CoolapkUri, url)
+                    : new Uri($"https://{url}");
+            }
+            catch (FormatException ex)
+            {
+                AppServices.CreateLogger(nameof(UriHelper)).LogWarning(ex, ex.ExceptionToMessage());
+            }
+            return uri;
         }
     }
 }

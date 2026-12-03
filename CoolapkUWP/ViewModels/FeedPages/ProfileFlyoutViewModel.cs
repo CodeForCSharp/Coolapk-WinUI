@@ -1,6 +1,7 @@
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models;
 using CoolapkUWP.Models.Pages;
+using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels.DataSource;
 using CoolapkUWP.ViewModels.Providers;
 using System.Text.Json.Nodes;
@@ -55,10 +56,10 @@ namespace CoolapkUWP.ViewModels.FeedPages
 
         public async Task Refresh(bool reset)
         {
-            IsLogin = await SettingsHelper.CheckLoginAsync();
+            IsLogin = await AppServices.Auth.CheckLoginAsync();
             if (IsLogin)
             {
-                ProfileDetail = await GetFeedDetailAsync(SettingsHelper.Get<string>(SettingsHelper.Uid));
+                ProfileDetail = await GetFeedDetailAsync(AppServices.Settings.Get<string>(SettingKeys.Uid));
                 await Reset();
             }
             else
@@ -72,7 +73,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
 
         private static async Task<ProfileDetailModel> GetFeedDetailAsync(string id)
         {
-            (bool isSucceed, JsonNode result) = await RequestHelper.GetDataAsync(UriHelper.GetUri(UriType.GetUserProfile, id), true);
+            (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(UriType.GetUserProfile, id));
             if (!isSucceed) { return null; }
 
             JsonObject detail = result.AsObject();

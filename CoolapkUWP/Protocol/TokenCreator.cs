@@ -1,11 +1,12 @@
 using CoolapkUWP.Helpers;
+using CoolapkUWP.Services;
 using System;
 using System.IO;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace CoolapkUWP.Common
+namespace CoolapkUWP.Protocol
 {
     public class TokenCreator
     {
@@ -32,9 +33,11 @@ namespace CoolapkUWP.Common
 
         private static readonly byte[] AuthBlob = LoadAuthBlob();
 
-        public static string DeviceCode { get; private set; }
+        private readonly ISettingsService _settings;
 
-        public static string SzlmId { get; private set; }
+        public string DeviceCode { get; private set; }
+
+        public string SzlmId { get; private set; }
 
         public static string UserAgent { get; } =
             $"Dalvik/2.1.0 (Linux; U; Android {DeviceAndroidVersion}; {DeviceModel} {DeviceBuild}) (#Build; {DeviceBrand}; {DeviceModel}; {DeviceBuild}; {DeviceAndroidVersion}) +CoolMarket/{AppVersion}-{AppCode}-universal";
@@ -45,20 +48,21 @@ namespace CoolapkUWP.Common
         private long _cachedSecond = -1;
         private string _cachedToken;
 
-        static TokenCreator()
+        public TokenCreator(ISettingsService settings)
         {
-            SzlmId = SzlmDuidClient.Validate(SettingsHelper.Get<string>(SettingsHelper.SzlmId)) ?? string.Empty;
+            _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+            SzlmId = SzlmDuidClient.Validate(_settings.Get<string>(SettingKeys.SzlmId)) ?? string.Empty;
             string first = !string.IsNullOrEmpty(SzlmId)
                 ? SzlmId
-                : ResolvePlaceholderId(SettingsHelper.Get<string>(SettingsHelper.XAppDevice));
+                : ResolvePlaceholderId(_settings.Get<string>(SettingKeys.XAppDevice));
             DeviceCode = CreateDeviceCode(first);
-            SettingsHelper.Set(SettingsHelper.XAppDevice, DeviceCode);
+            _settings.Set(SettingKeys.XAppDevice, DeviceCode);
         }
 
         /// <summary>
         /// 只替换设备码第 1 段为数盟 DUID，后 8 段保持当前画像。
         /// </summary>
-        public static void ApplySzlmId(string value)
+        public void ApplySzlmId(string value)
         {
             string id = SzlmDuidClient.Validate(value);
             if (id == null)
@@ -68,8 +72,8 @@ namespace CoolapkUWP.Common
 
             SzlmId = id;
             DeviceCode = CreateDeviceCode(id);
-            SettingsHelper.Set(SettingsHelper.SzlmId, id);
-            SettingsHelper.Set(SettingsHelper.XAppDevice, DeviceCode);
+            _settings.Set(SettingKeys.SzlmId, id);
+            _settings.Set(SettingKeys.XAppDevice, DeviceCode);
         }
 
         public static string GetHexMd5(byte[] input) => GetMD5(input);
@@ -109,7 +113,7 @@ namespace CoolapkUWP.Common
         /// Token V3：v16 客户端使用的签名。plain 由 auth blob 中按秒取出的片段、
         /// 设备码摘要、时间戳和 AppCode 拼接，再用 bcrypt 生成 v3 token。
         /// </summary>
-        private static string GetTokenV3(long second)
+        private string GetTokenV3(long second)
         {
             // bcrypt 的 salt 字母表不含 '+'，而标准 base64 可能生成 '+'。
             // 官方客户端会向后探测最多 15 秒，这里保持一致。
@@ -124,7 +128,7 @@ namespace CoolapkUWP.Common
             throw new InvalidOperationException("无法生成 Token V3：auth blob 与 AppCode 可能不匹配");
         }
 
-        private static bool TryGetTokenV3(long second, out string token)
+        private bool TryGetTokenV3(long second, out string token)
         {
             token = null;
 
@@ -233,7 +237,7 @@ namespace CoolapkUWP.Common
 
         private static byte[] LoadAuthBlob()
         {
-            using Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("CoolapkUWP.Common.auth_blob.b64");
+            using Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("CoolapkUWP.Protocol.auth_blob.b64");
             if (stream == null)
             {
                 throw new InvalidOperationException("缺少 Token V3 的 auth blob 资源");

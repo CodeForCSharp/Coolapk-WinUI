@@ -1,4 +1,5 @@
 using CoolapkUWP.Helpers;
+using CoolapkUWP.Services;
 using System;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -46,7 +47,7 @@ namespace CoolapkUWP.Helpers.Controls
         /// </summary>
         public static void CollapseParentIfNoPics(FrameworkElement element)
         {
-            if (SettingsHelper.Get<bool>(SettingsHelper.IsNoPicsMode) && element.Parent is FrameworkElement parent)
+            if (AppServices.Settings.Get<bool>(SettingKeys.IsNoPicsMode) && element.Parent is FrameworkElement parent)
             {
                 parent.Visibility = Visibility.Collapsed;
             }

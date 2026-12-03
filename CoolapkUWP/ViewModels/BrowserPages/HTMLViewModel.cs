@@ -1,5 +1,6 @@
 using CoolapkUWP.Common;
 using CoolapkUWP.Helpers;
+using CoolapkUWP.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using AngleSharp.Html.Parser;
 using System.Text.Json.Nodes;
@@ -64,8 +65,8 @@ namespace CoolapkUWP.ViewModels.BrowserPages
 
         private async Task Load_HTML(Uri uri)
         {
-            ProgressBarHelper.ShowProgressBar();
-            (bool isSucceed, string result) = await RequestHelper.GetStringAsync(uri, "XMLHttpRequest");
+            AppServices.ShellStatus.ShowProgressBar();
+            (bool isSucceed, string result) = (await AppServices.RequestClient.GetStringAsync(uri, "XMLHttpRequest")).NotifyOnFailure();
             if (isSucceed)
             {
                 JsonObject json = JsonNode.Parse(result).AsObject();
@@ -85,7 +86,7 @@ namespace CoolapkUWP.ViewModels.BrowserPages
                 }
                 else
                 {
-                    (isSucceed, result) = await RequestHelper.GetStringAsync(uri);
+                    (isSucceed, result) = (await AppServices.RequestClient.GetStringAsync(uri)).NotifyOnFailure();
                     if (isSucceed && !string.IsNullOrWhiteSpace(result))
                     {
                         HtmlParser parser = new HtmlParser();
@@ -98,7 +99,7 @@ namespace CoolapkUWP.ViewModels.BrowserPages
                     }
                 }
             }
-            ProgressBarHelper.HideProgressBar();
+            AppServices.ShellStatus.HideProgressBar();
         }
 
         public async Task GetHtmlAsync(string html, string theme)

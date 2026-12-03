@@ -1,4 +1,4 @@
-using CoolapkUWP.Helpers;
+using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels.DataSource;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,10 +20,10 @@ namespace CoolapkUWP.ViewModels.FeedPages
 
         protected EntityItemSource AddTab(List<FeedTabItem> tabs, string header, EntityItemSource source)
         {
-            source.LoadMoreStarted -= ProgressBarHelper.ShowProgressBar;
-            source.LoadMoreCompleted -= ProgressBarHelper.HideProgressBar;
-            source.LoadMoreStarted += ProgressBarHelper.ShowProgressBar;
-            source.LoadMoreCompleted += ProgressBarHelper.HideProgressBar;
+            source.LoadMoreStarted -= AppServices.ShellStatus.ShowProgressBar;
+            source.LoadMoreCompleted -= AppServices.ShellStatus.HideProgressBar;
+            source.LoadMoreStarted += AppServices.ShellStatus.ShowProgressBar;
+            source.LoadMoreCompleted += AppServices.ShellStatus.HideProgressBar;
             tabs.Add(new FeedTabItem { Header = header, ItemSource = source });
             return source;
         }
@@ -51,8 +51,8 @@ namespace CoolapkUWP.ViewModels.FeedPages
                 Task earlyTask = Task.CompletedTask;
                 if (early != null)
                 {
-                    early.LoadMoreStarted += ProgressBarHelper.ShowProgressBar;
-                    early.LoadMoreCompleted += ProgressBarHelper.HideProgressBar;
+                    early.LoadMoreStarted += AppServices.ShellStatus.ShowProgressBar;
+                    early.LoadMoreCompleted += AppServices.ShellStatus.HideProgressBar;
                     earlyTask = early.Refresh(true);
                 }
                 _earlyTab = early;

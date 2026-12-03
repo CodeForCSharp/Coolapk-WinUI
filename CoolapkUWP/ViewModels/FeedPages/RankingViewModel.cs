@@ -1,5 +1,6 @@
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models;
+using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels.DataSource;
 using CoolapkUWP.ViewModels.Providers;
 using Microsoft.Extensions.Logging;
@@ -76,7 +77,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
         {
             if (!HasTabs || reset)
             {
-                (bool isSucceed, JsonNode result) = await RequestHelper.GetDataAsync(UriHelper.GetUri(UriType.DataList, PageName, "&page=1"), true);
+                (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(UriType.DataList, PageName, "&page=1"));
                 if (isSucceed)
                 {
                     BuildTabs(result.AsArray());
@@ -169,7 +170,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
             }
             catch (Exception ex)
             {
-                SettingsHelper.LogManager.CreateLogger(nameof(RankingViewModel)).LogWarning(ex, ex.ExceptionToMessage());
+                AppServices.CreateLogger(nameof(RankingViewModel)).LogWarning(ex, ex.ExceptionToMessage());
             }
         }
 
@@ -211,7 +212,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
             }
             catch (Exception ex)
             {
-                SettingsHelper.LogManager.CreateLogger(nameof(RankingViewModel)).LogWarning(ex, ex.ExceptionToMessage());
+                AppServices.CreateLogger(nameof(RankingViewModel)).LogWarning(ex, ex.ExceptionToMessage());
             }
             return null;
         }

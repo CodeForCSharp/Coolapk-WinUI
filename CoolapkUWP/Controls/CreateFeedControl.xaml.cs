@@ -3,6 +3,7 @@ using CoolapkUWP.Helpers.Converters;
 using CoolapkUWP.Models;
 using CoolapkUWP.Models.Exceptions;
 using CoolapkUWP.Models.Users;
+using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels.FeedPages;
 using CommunityToolkit.WinUI;
 using CommunityToolkit.WinUI.Helpers;
@@ -201,7 +202,7 @@ namespace CoolapkUWP.Controls
 
         private void CreateDataContent()
         {
-            ProgressBarHelper.ShowProgressBar();
+            AppServices.ShellStatus.ShowProgressBar();
             InputBox.Document.GetText(TextGetOptions.UseObjectText, out string contentText);
             contentText = contentText.Replace("\r", "\r\n");
             if (string.IsNullOrWhiteSpace(contentText)) { return; }
@@ -217,8 +218,8 @@ namespace CoolapkUWP.Controls
                 pics = await Provider.UploadPic();
                 if (pics.Count != Provider.Pictures.Count)
                 {
-                    MessageHelper.ShowMessage("图片上传失败");
-                    ProgressBarHelper.HideProgressBar();
+                    AppServices.ShellStatus.ShowMessage("图片上传失败");
+                    AppServices.ShellStatus.HideProgressBar();
                     return;
                 }
             }
@@ -246,8 +247,8 @@ namespace CoolapkUWP.Controls
                 pics = await Provider.UploadPic();
                 if (pics.Count != Provider.Pictures.Count)
                 {
-                    MessageHelper.ShowMessage("图片上传失败");
-                    ProgressBarHelper.HideProgressBar();
+                    AppServices.ShellStatus.ShowMessage("图片上传失败");
+                    AppServices.ShellStatus.HideProgressBar();
                     return;
                 }
             }
@@ -286,27 +287,28 @@ namespace CoolapkUWP.Controls
                 {
                     arg = new object[] { ReplyID };
                 }
-                (bool isSucceed, JsonNode _) = await RequestHelper.PostDataAsync(UriHelper.GetUri(type, arg), content);
-                if (isSucceed)
+                ApiResult<JsonNode> result = await AppServices.RequestClient.PostDataAsync(UriHelper.GetUri(type, arg), content);
+                result.NotifyOnFailure().NotifyServerMessage();
+                if (result.IsSuccess)
                 {
                     SendSuccessful();
                 }
             }
             catch (CoolapkMessageException cex)
             {
-                MessageHelper.ShowMessage(cex.Message);
+                AppServices.ShellStatus.ShowMessage(cex.Message);
                 if (cex.MessageStatus == CoolapkMessageException.RequestCaptcha)
                 {
                     //CaptchaDialog dialog = new CaptchaDialog();
                     //_ = await dialog.ShowAsync();
                 }
             }
-            ProgressBarHelper.HideProgressBar();
+            AppServices.ShellStatus.HideProgressBar();
         }
 
         private void SendSuccessful()
         {
-            MessageHelper.ShowMessage(ResourceLoader.GetForViewIndependentUse("CreateFeedControl").GetString("SendSuccessed"));
+            AppServices.ShellStatus.ShowMessage(ResourceLoader.GetForViewIndependentUse("CreateFeedControl").GetString("SendSuccessed"));
             InputBox.Document.SetText(TextSetOptions.None, string.Empty);
             Provider.Pictures.Clear();
             Hide();
@@ -524,7 +526,7 @@ namespace CoolapkUWP.Controls
     {
         public object Convert(object value, Type targetType, object parameter, string language)
         {
-            object result = ImageCacheHelper.NoPic;
+            object result = AppServices.ImageCache.NoPic;
             string item = value.ToString();
             if (EmojiHelper.Emojis.Contains(item))
             {

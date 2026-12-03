@@ -1,5 +1,6 @@
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models;
+using CoolapkUWP.Services;
 using System.Text.Json.Nodes;
 using System;
 using System.Collections.Generic;
@@ -27,8 +28,8 @@ namespace CoolapkUWP.Pages.FeedPages
 
         private async Task LoadCategoriesAsync()
         {
-            (bool isSucceed, JsonNode result) = await RequestHelper.GetDataAsync(
-                UriHelper.GetUri(UriType.GetIndexPage, "/page/dataList?url=/product/categoryList", "&", 1), true);
+            (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(
+                UriHelper.GetUri(UriType.GetIndexPage, "/page/dataList?url=/product/categoryList", "&", 1));
             if (!isSucceed || result is not JsonArray array) { return; }
 
             foreach (JsonNode node in array)
@@ -65,7 +66,7 @@ namespace CoolapkUWP.Pages.FeedPages
             string normalized = UriHelper.NormalizePageUri(inner);
             Uri uri = UriHelper.GetUri(UriType.GetIndexPage, normalized, normalized.Contains("?") ? "&" : "?", 1);
 
-            (bool isSucceed, JsonNode result) = await RequestHelper.GetDataAsync(uri, true);
+            (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(uri);
             if (!isSucceed || result is not JsonArray array || seq != loadSeq) { return; }
 
             List<ProductModel> devices = new List<ProductModel>();

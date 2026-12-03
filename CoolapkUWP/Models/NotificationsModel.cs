@@ -1,6 +1,7 @@
 using CoolapkUWP.Data;
 using CoolapkUWP.Data.Dtos;
 using CoolapkUWP.Helpers;
+using CoolapkUWP.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -72,7 +73,7 @@ namespace CoolapkUWP.Models
         {
             try
             {
-                (bool isSucceed, JsonNode result) = await RequestHelper.GetDataAsync(UriHelper.GetUri(UriType.GetNotificationNumbers), true);
+                (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(UriType.GetNotificationNumbers));
                 if (!isSucceed) { return; }
                 ChangeNumber(DtoJson.Deserialize<NotificationNumbersDto>(result.AsObject()));
             }

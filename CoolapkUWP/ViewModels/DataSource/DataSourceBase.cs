@@ -1,5 +1,6 @@
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models;
+using CoolapkUWP.Services;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml.Data;
@@ -100,7 +101,7 @@ namespace CoolapkUWP.ViewModels.DataSource
             }
             catch (Exception ex)
             {
-                SettingsHelper.LogManager.CreateLogger(nameof(DataSourceBase)).LogError(ex, ex.ExceptionToMessage());
+                AppServices.CreateLogger(nameof(DataSourceBase)).LogError(ex, ex.ExceptionToMessage());
                 return new LoadMoreItemsResult { Count = 0 };
             }
             finally

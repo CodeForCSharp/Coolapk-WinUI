@@ -1,4 +1,4 @@
-using CoolapkUWP.Helpers;
+using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels.DataSource;
 using CoolapkUWP.ViewModels.FeedPages;
 using CommunityToolkit.WinUI;
@@ -41,12 +41,12 @@ namespace CoolapkUWP.Pages.FeedPages
             {
                 if (Provider != null)
                 {
-                    Provider.LoadMoreStarted -= ProgressBarHelper.ShowProgressBar;
-                    Provider.LoadMoreCompleted -= ProgressBarHelper.HideProgressBar;
+                    Provider.LoadMoreStarted -= AppServices.ShellStatus.ShowProgressBar;
+                    Provider.LoadMoreCompleted -= AppServices.ShellStatus.HideProgressBar;
                 }
                 Provider = ViewModel;
-                Provider.LoadMoreStarted += ProgressBarHelper.ShowProgressBar;
-                Provider.LoadMoreCompleted += ProgressBarHelper.HideProgressBar;
+                Provider.LoadMoreStarted += AppServices.ShellStatus.ShowProgressBar;
+                Provider.LoadMoreCompleted += AppServices.ShellStatus.HideProgressBar;
                 await Refresh(true);
             }
         }
@@ -54,8 +54,8 @@ namespace CoolapkUWP.Pages.FeedPages
         protected override void OnNavigatedFrom(NavigationEventArgs e)
         {
             base.OnNavigatedFrom(e);
-            Provider.LoadMoreStarted -= ProgressBarHelper.ShowProgressBar;
-            Provider.LoadMoreCompleted -= ProgressBarHelper.HideProgressBar;
+            Provider.LoadMoreStarted -= AppServices.ShellStatus.ShowProgressBar;
+            Provider.LoadMoreCompleted -= AppServices.ShellStatus.HideProgressBar;
         }
 
         private void Page_Loaded(object sender, RoutedEventArgs e)

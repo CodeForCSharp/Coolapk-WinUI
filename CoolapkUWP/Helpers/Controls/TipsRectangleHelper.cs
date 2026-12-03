@@ -1,4 +1,5 @@
 using CommunityToolkit.WinUI;
+using CoolapkUWP.Services;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -363,7 +364,7 @@ namespace CoolapkUWP.Helpers
             }
             catch (Exception ex)
             {
-                SettingsHelper.LogManager.CreateLogger(nameof(TipsRectangleHelper)).LogError(ex, ex.ExceptionToMessage());
+                AppServices.CreateLogger(nameof(TipsRectangleHelper)).LogError(ex, ex.ExceptionToMessage());
                 Debug.WriteLine(ex.Message);
                 Debug.WriteLine(ex.StackTrace);
             }

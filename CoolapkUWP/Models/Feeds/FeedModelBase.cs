@@ -358,7 +358,7 @@ namespace CoolapkUWP.Models.Feeds
             }
             catch (Exception ex)
             {
-                SettingsHelper.LogManager.CreateLogger(nameof(FeedModelBase)).LogWarning(ex, ex.ExceptionToMessage());
+                AppServices.CreateLogger(nameof(FeedModelBase)).LogWarning(ex, ex.ExceptionToMessage());
             }
         }
 
@@ -375,7 +375,7 @@ namespace CoolapkUWP.Models.Feeds
             }
             catch (Exception ex)
             {
-                SettingsHelper.LogManager.CreateLogger(nameof(FeedModelBase)).LogWarning(ex, ex.ExceptionToMessage());
+                AppServices.CreateLogger(nameof(FeedModelBase)).LogWarning(ex, ex.ExceptionToMessage());
             }
 
             await WindowContext.DispatcherQueue.EnqueueAsync(() =>

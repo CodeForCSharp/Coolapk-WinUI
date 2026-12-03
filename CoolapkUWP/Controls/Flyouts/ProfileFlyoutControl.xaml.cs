@@ -2,6 +2,7 @@ using CoolapkUWP.Controls.DataTemplates;
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Pages.BrowserPages;
 using CoolapkUWP.Pages.FeedPages;
+using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels.BrowserPages;
 using CoolapkUWP.ViewModels.FeedPages;
 using CommunityToolkit.WinUI;
@@ -93,10 +94,10 @@ namespace CoolapkUWP.Controls
                     _ = XamlHost.NavigateAsync(typeof(FeedListPage), FeedListViewModel.GetProvider(FeedListType.UserPageList, Provider.ProfileDetail.EntityID.ToString()));
                     break;
                 case "FollowsButton":
-                    _ = XamlHost.NavigateAsync(typeof(AdaptivePage), AdaptiveViewModel.GetUserListProvider(SettingsHelper.Get<string>(SettingsHelper.Uid), true, "我"));
+                    _ = XamlHost.NavigateAsync(typeof(AdaptivePage), AdaptiveViewModel.GetUserListProvider(AppServices.Settings.Get<string>(SettingKeys.Uid), true, "我"));
                     break;
                 case "FansButton":
-                    _ = XamlHost.NavigateAsync(typeof(AdaptivePage), AdaptiveViewModel.GetUserListProvider(SettingsHelper.Get<string>(SettingsHelper.Uid), false, "我"));
+                    _ = XamlHost.NavigateAsync(typeof(AdaptivePage), AdaptiveViewModel.GetUserListProvider(AppServices.Settings.Get<string>(SettingKeys.Uid), false, "我"));
                     break;
                 case "LoginButton":
                     _ = XamlHost.NavigateAsync(typeof(BrowserPage), new BrowserViewModel(UriHelper.LoginUri));

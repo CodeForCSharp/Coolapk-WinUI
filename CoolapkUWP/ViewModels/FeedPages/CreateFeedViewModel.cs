@@ -5,6 +5,7 @@ using CoolapkUWP.Helpers;
 using CoolapkUWP.Models;
 using CoolapkUWP.Models.Upload;
 using CoolapkUWP.Models.Users;
+using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels.DataSource;
 using CoolapkUWP.ViewModels.Providers;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -67,7 +68,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
             }
             catch (Exception ex)
             {
-                SettingsHelper.LogManager.CreateLogger(nameof(CreateFeedViewModel)).LogWarning(ex, ex.ExceptionToMessage());
+                AppServices.CreateLogger(nameof(CreateFeedViewModel)).LogWarning(ex, ex.ExceptionToMessage());
                 try
                 {
                     using (InMemoryRandomAccessStream random = new InMemoryRandomAccessStream())
@@ -82,7 +83,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
                 }
                 catch (Exception e)
                 {
-                    SettingsHelper.LogManager.CreateLogger(nameof(CreateFeedViewModel)).LogError(e, e.ExceptionToMessage());
+                    AppServices.CreateLogger(nameof(CreateFeedViewModel)).LogError(e, e.ExceptionToMessage());
                 }
             }
         }
@@ -132,14 +133,15 @@ namespace CoolapkUWP.ViewModels.FeedPages
         {
             IList<string> results = new List<string>();
             if (!Pictures.Any()) { return results; }
-            MessageHelper.ShowMessage("上传图片");
+            AppServices.ShellStatus.ShowMessage("上传图片");
             List<UploadFileFragment> fragments = new List<UploadFileFragment>();
             foreach (WriteableBitmap pic in Pictures)
             {
                 fragments.Add(await UploadFileFragment.FromWriteableBitmap(pic));
             }
-            results = await RequestHelper.UploadImages(fragments);
-            MessageHelper.ShowMessage($"上传了 {results.Count} 张图片");
+            ApiResult<List<string>> uploadResult = (await AppServices.RequestClient.UploadImagesAsync(fragments)).NotifyOnFailure();
+            results = uploadResult.Data ?? new List<string>();
+            AppServices.ShellStatus.ShowMessage($"上传了 {results.Count} 张图片");
             return results;
         }
 
@@ -190,7 +192,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
                     GetEntities,
                     "uid");
             }
-            else if (SettingsHelper.Get<string>(SettingsHelper.Uid) is string uid && !string.IsNullOrEmpty(uid))
+            else if (AppServices.Settings.Get<string>(SettingKeys.Uid) is string uid && !string.IsNullOrEmpty(uid))
             {
                 Provider = new CoolapkListProvider(
                     (p, firstItem, lastItem) =>

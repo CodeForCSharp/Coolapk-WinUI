@@ -1,6 +1,7 @@
 using CoolapkUWP.Common;
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models.Images;
+using CoolapkUWP.Services;
 using System;
 using System.ComponentModel;
 using System.Threading;
@@ -25,7 +26,7 @@ namespace CoolapkUWP.Controls
         private const int MaxLoadRetries = 2;
         private static readonly TimeSpan RetryInterval = TimeSpan.FromSeconds(1);
 
-        private static SemaphoreSlim semaphoreSlim = new SemaphoreSlim(Math.Max(1, SettingsHelper.Get<int>(SettingsHelper.SemaphoreSlimCount)));
+        private static SemaphoreSlim semaphoreSlim = new SemaphoreSlim(Math.Max(1, AppServices.Settings.Get<int>(SettingKeys.SemaphoreSlimCount)));
 
         private readonly Action<UISettingChangedType> uiSettingChanged;
 
@@ -187,7 +188,7 @@ namespace CoolapkUWP.Controls
             int decodeWidth = GetDecodeWidth();
             if (decodeWidth < 0) { return; }
 
-            bool isNoPicsMode = SettingsHelper.Get<bool>(SettingsHelper.IsNoPicsMode);
+            bool isNoPicsMode = AppServices.Settings.Get<bool>(SettingKeys.IsNoPicsMode);
             if (!force
                 && isShowingNoPic == isNoPicsMode
                 && model.Uri == sourceUri
@@ -241,7 +242,7 @@ namespace CoolapkUWP.Controls
                 BitmapImage bitmap = await task;
                 if (generation != loadGeneration) { return; }
 
-                if (bitmap != null && !ReferenceEquals(bitmap, ImageCacheHelper.NoPic))
+                if (bitmap != null && !ReferenceEquals(bitmap, AppServices.ImageCache.NoPic))
                 {
                     SetSource(bitmap, !isCompletedSynchronously);
                 }
@@ -253,7 +254,7 @@ namespace CoolapkUWP.Controls
             catch (Exception ex)
             {
                 if (generation != loadGeneration) { return; }
-                SettingsHelper.LogManager.CreateLogger(nameof(ImageEx)).LogWarning(ex, $"图片加载失败: {uri}");
+                AppServices.CreateLogger(nameof(ImageEx)).LogWarning(ex, $"图片加载失败: {uri}");
                 OnLoadFailed();
             }
             finally
@@ -276,7 +277,7 @@ namespace CoolapkUWP.Controls
                     if (generation != loadGeneration) { return null; }
                     try
                     {
-                        return await ImageCacheHelper.GetImageAsync(type, uri, false, decodeWidth);
+                        return await AppServices.ImageCache.GetImageAsync(type, uri, false, decodeWidth);
                     }
                     catch (Exception) when (attempt < MaxLoadRetries && generation == loadGeneration)
                     {
@@ -315,7 +316,7 @@ namespace CoolapkUWP.Controls
             if (ImageElement.Source == null) { ShowNoPic(); }
         }
 
-        private void ShowNoPic() => SetImageSource(ImageCacheHelper.NoPic, true);
+        private void ShowNoPic() => SetImageSource(AppServices.ImageCache.NoPic, true);
 
         private void ClearSource()
         {

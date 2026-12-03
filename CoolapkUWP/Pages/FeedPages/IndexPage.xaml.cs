@@ -1,4 +1,5 @@
 using CoolapkUWP.Helpers;
+using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels.FeedPages;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -72,7 +73,7 @@ namespace CoolapkUWP.Pages.FeedPages
         private static async Task<ObservableCollection<PivotItem>> GetRemoteItemsAsync()
         {
             ObservableCollection<PivotItem> items = new ObservableCollection<PivotItem>();
-            (bool isSucceed, JsonNode result) = await RequestHelper.GetDataAsync(UriHelper.GetUri(UriType.GetIndexPageNames), true);
+            (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(UriType.GetIndexPageNames));
             if (!isSucceed || result is not JsonArray array) { return items; }
 
             JsonObject card = array.OfType<JsonObject>().FirstOrDefault(IsHomeConfigCard);

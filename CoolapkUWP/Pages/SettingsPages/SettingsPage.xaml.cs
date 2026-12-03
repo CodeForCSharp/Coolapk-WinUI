@@ -1,5 +1,6 @@
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Pages.BrowserPages;
+using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels.BrowserPages;
 using CoolapkUWP.ViewModels.SettingsPages;
 using System;
@@ -50,8 +51,7 @@ namespace CoolapkUWP.Pages.SettingsPages
             switch ((sender as FrameworkElement).Tag.ToString())
             {
                 case "Reset":
-                    SettingsHelper.LocalObject.Clear();
-                    SettingsHelper.SetDefaultSettings();
+                    AppServices.Settings.ResetToDefaults();
                     if (Reset.Flyout is Flyout flyout_reset)
                     {
                         flyout_reset.Hide();
@@ -69,7 +69,7 @@ namespace CoolapkUWP.Pages.SettingsPages
                     Provider.CheckUpdate();
                     break;
                 case "AccountLogout":
-                    SettingsHelper.Logout();
+                    AppServices.Auth.Logout();
                     if (AccountLogout.Flyout is Flyout flyout_logout)
                     {
                         flyout_logout.Hide();

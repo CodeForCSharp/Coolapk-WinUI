@@ -1,4 +1,5 @@
 using CoolapkUWP.Helpers;
+using CoolapkUWP.Services;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Net;
@@ -13,7 +14,7 @@ namespace CoolapkUWP.Controls
     {
         private bool isFetching;
         private bool hasFetched;
-        private string _UID = SettingsHelper.Get<string>(SettingsHelper.Uid);
+        private string _UID = AppServices.Settings.Get<string>(SettingKeys.Uid);
         internal string UID
         {
             get => _UID;
@@ -27,7 +28,7 @@ namespace CoolapkUWP.Controls
             }
         }
 
-        private string userName = SettingsHelper.Get<string>(SettingsHelper.UserName);
+        private string userName = AppServices.Settings.Get<string>(SettingKeys.UserName);
         internal string UserName
         {
             get => userName;
@@ -41,7 +42,7 @@ namespace CoolapkUWP.Controls
             }
         }
 
-        private string token = SettingsHelper.Get<string>(SettingsHelper.Token);
+        private string token = AppServices.Settings.Get<string>(SettingKeys.Token);
         internal string Token
         {
             get => token;
@@ -83,7 +84,7 @@ namespace CoolapkUWP.Controls
                 {
                     hasFetched = true;
                     try { Hide(); }
-                    catch (Exception ex) { SettingsHelper.LogManager.CreateLogger(nameof(LoginDialog)).LogError(ex, ex.ExceptionToMessage()); }
+                    catch (Exception ex) { AppServices.CreateLogger(nameof(LoginDialog)).LogError(ex, ex.ExceptionToMessage()); }
                 }
                 else
                 {
@@ -92,7 +93,7 @@ namespace CoolapkUWP.Controls
                 return;
             }
 
-            NetworkHelper.SetLoginCookie(UID, UserName, Token);
+            AppServices.HttpClient.SetLoginCookie(UID, UserName, Token);
         }
 
         private void CheckText() => IsPrimaryButtonEnabled = !string.IsNullOrEmpty(Token) && (!string.IsNullOrEmpty(UID) || !string.IsNullOrEmpty(UserName));
@@ -101,7 +102,13 @@ namespace CoolapkUWP.Controls
         {
             try
             {
-                (string UID, string UserName, string UserAvatar) results = await NetworkHelper.GetUserInfoByNameAsync(name);
+                ApiResult<(string UID, string UserName, string UserAvatar)> result = await AppServices.HttpClient.GetUserInfoByNameAsync(name);
+                if (!result.IsSuccess)
+                {
+                    result.NotifyOnFailure();
+                    return false;
+                }
+                (string UID, string UserName, string UserAvatar) results = result.Data;
                 if (!string.IsNullOrWhiteSpace(results.UID))
                 {
                     UID = results.UID;
@@ -114,7 +121,7 @@ namespace CoolapkUWP.Controls
             }
             catch (Exception ex)
             {
-                SettingsHelper.LogManager.CreateLogger(nameof(LoginDialog)).LogError(ex, ex.ExceptionToMessage());
+                AppServices.CreateLogger(nameof(LoginDialog)).LogError(ex, ex.ExceptionToMessage());
                 return false;
             }
         }

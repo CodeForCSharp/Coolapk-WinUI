@@ -1,8 +1,9 @@
-using CoolapkUWP.Common;
 using CoolapkUWP.Controls;
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models.Exceptions;
 using CoolapkUWP.Pages;
+using CoolapkUWP.Protocol;
+using CoolapkUWP.Services;
 using CommunityToolkit.WinUI.Helpers;
 using Microsoft.Extensions.Logging;
 using System.Text.Json.Nodes;
@@ -61,6 +62,7 @@ namespace CoolapkUWP
             MainWindow.Content = rootFrame;
 
             ThemeHelper.Initialize();
+            AppServices.HttpClient.SetRequestHeaders();
 
             EnsureDeviceIdentity();
 
@@ -74,8 +76,10 @@ namespace CoolapkUWP
 
         private static async void EnsureDeviceIdentity()
         {
-            await SzlmDuidClient.EnsureIdentityAsync();
-            CoolapkUWP.Helpers.NetworkHelper.SetRequestHeaders();
+            if (await SzlmDuidClient.EnsureIdentityAsync(AppServices.TokenCreator, AppServices.Settings, AppServices.LoggerFactory))
+            {
+                AppServices.HttpClient.SetRequestHeaders();
+            }
         }
 
         private void OnNavigationFailed(object sender, NavigationFailedEventArgs e)
@@ -93,14 +97,14 @@ namespace CoolapkUWP
         {
             if (args.Exception != null)
             {
-                SettingsHelper.LogManager.CreateLogger(nameof(App)).LogCritical(args.Exception, args.Exception.ExceptionToMessage());
+                AppServices.CreateLogger(nameof(App)).LogCritical(args.Exception, args.Exception.ExceptionToMessage());
             }
             args.Handled = true;
         }
 
         private void Application_UnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e)
         {
-            SettingsHelper.LogManager.CreateLogger(nameof(App)).LogCritical(e.Exception, e.Exception.ExceptionToMessage());
+            AppServices.CreateLogger(nameof(App)).LogCritical(e.Exception, e.Exception.ExceptionToMessage());
 
             // 致命异常不应被吞掉，让应用终止而不是在未知状态下继续运行
             if (e.Exception is OutOfMemoryException or AccessViolationException or Microsoft.UI.Xaml.Markup.XamlParseException)

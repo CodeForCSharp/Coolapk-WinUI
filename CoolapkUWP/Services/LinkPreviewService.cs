@@ -15,8 +15,8 @@ namespace CoolapkUWP.Services
         public static async Task<LinkFeedDto> LoadAsync(Uri uri, LinkType type, bool isPost = false, MultipartFormDataContent content = null)
         {
             string result;
-            if (isPost) { (_, result) = await RequestHelper.PostStringAsync(uri, content); }
-            else { (_, result) = await RequestHelper.GetStringAsync(uri, "XMLHttpRequest"); }
+            if (isPost) { (_, result) = (await AppServices.RequestClient.PostStringAsync(uri, content)).NotifyOnFailure(); }
+            else { (_, result) = (await AppServices.RequestClient.GetStringAsync(uri, "XMLHttpRequest")).NotifyOnFailure(); }
 
             if (string.IsNullOrEmpty(result)) { return new LinkFeedDto(); }
 

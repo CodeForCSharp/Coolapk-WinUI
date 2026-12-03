@@ -1,6 +1,7 @@
 using CoolapkUWP.Common;
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models.Update;
+using CoolapkUWP.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System;
 using CommunityToolkit.WinUI.Helpers;
@@ -36,18 +37,18 @@ namespace CoolapkUWP.ViewModels.SettingsPages
 
         public bool IsLogin
         {
-            get => !string.IsNullOrEmpty(SettingsHelper.Get<string>(SettingsHelper.Uid));
+            get => !string.IsNullOrEmpty(AppServices.Settings.Get<string>(SettingKeys.Uid));
             set => OnPropertyChanged();
         }
 
         public DateTime UpdateDate
         {
-            get => SettingsHelper.Get<DateTime>(SettingsHelper.UpdateDate);
+            get => AppServices.Settings.Get<DateTime>(SettingKeys.UpdateDate);
             set
             {
                 if (UpdateDate != value)
                 {
-                    SettingsHelper.Set(SettingsHelper.UpdateDate, value);
+                    AppServices.Settings.Set(SettingKeys.UpdateDate, value);
                     OnPropertyChanged();
                 }
             }
@@ -68,12 +69,12 @@ namespace CoolapkUWP.ViewModels.SettingsPages
 
         public bool IsNoPicsMode
         {
-            get => SettingsHelper.Get<bool>(SettingsHelper.IsNoPicsMode);
+            get => AppServices.Settings.Get<bool>(SettingKeys.IsNoPicsMode);
             set
             {
                 if (IsNoPicsMode != value)
                 {
-                    SettingsHelper.Set(SettingsHelper.IsNoPicsMode, value);
+                    AppServices.Settings.Set(SettingKeys.IsNoPicsMode, value);
                     ThemeHelper.UISettingChanged?.Invoke(UISettingChangedType.NoPicChanged);
                     OnPropertyChanged();
                 }
@@ -82,12 +83,12 @@ namespace CoolapkUWP.ViewModels.SettingsPages
 
         public bool IsDisplayOriginPicture
         {
-            get => SettingsHelper.Get<bool>(SettingsHelper.IsDisplayOriginPicture);
+            get => AppServices.Settings.Get<bool>(SettingKeys.IsDisplayOriginPicture);
             set
             {
                 if (IsDisplayOriginPicture != value)
                 {
-                    SettingsHelper.Set(SettingsHelper.IsDisplayOriginPicture, value);
+                    AppServices.Settings.Set(SettingKeys.IsDisplayOriginPicture, value);
                     OnPropertyChanged();
                 }
             }
@@ -134,7 +135,7 @@ namespace CoolapkUWP.ViewModels.SettingsPages
         public SettingsViewModel()
         {
             Caches = this;
-            SettingsHelper.LoginChanged += (sender, args) => IsLogin = args;
+            AppServices.Auth.LoginChanged += (sender, args) => IsLogin = args;
         }
 
         private async Task GetAboutTextBlockText()
@@ -152,7 +153,7 @@ namespace CoolapkUWP.ViewModels.SettingsPages
         public async void CleanCache()
         {
             IsCleanCache = true;
-            await ImageCacheHelper.CleanCacheAsync();
+            await AppServices.ImageCache.ClearAsync();
             IsCleanCache = false;
         }
 
@@ -171,7 +172,7 @@ namespace CoolapkUWP.ViewModels.SettingsPages
                 UpdateStateLevel = UpdateNoticeLevel.Error;
                 HasUpdateAvailable = false;
                 UpdateStateTitle = _loader.GetString("CheckFailed");
-                SettingsHelper.LogManager.CreateLogger(nameof(SettingsViewModel)).LogError(ex, ex.ExceptionToMessage());
+                AppServices.CreateLogger(nameof(SettingsViewModel)).LogError(ex, ex.ExceptionToMessage());
             }
             if (info != null)
             {

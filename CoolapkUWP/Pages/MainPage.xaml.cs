@@ -5,6 +5,7 @@ using CoolapkUWP.Models.Images;
 using CoolapkUWP.Pages.BrowserPages;
 using CoolapkUWP.Pages.FeedPages;
 using CoolapkUWP.Pages.SettingsPages;
+using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels.BrowserPages;
 using CoolapkUWP.ViewModels.FeedPages;
 using CommunityToolkit.WinUI;
@@ -39,7 +40,7 @@ namespace CoolapkUWP.Pages
     /// <summary>
     /// An empty page that can be used on its own or navigated to within a Frame.
     /// </summary>
-    public sealed partial class MainPage : Page, INotifyPropertyChanged
+    public sealed partial class MainPage : Page, INotifyPropertyChanged, IShellStatusTarget
     {
         private bool isLoaded;
 
@@ -114,6 +115,7 @@ namespace CoolapkUWP.Pages
         public MainPage()
         {
             InitializeComponent();
+            AppServices.ShellStatus.AttachTarget(this);
             _ = (NotificationsModel.Instance?.Update());
             NotificationsModel = NotificationsModel.Instance;
             SearchBoxHolder.RegisterPropertyChangedCallback(Slot.IsStretchProperty, new DependencyPropertyChangedCallback(OnIsStretchProperty));
@@ -217,8 +219,9 @@ namespace CoolapkUWP.Pages
         protected override void OnNavigatedTo(NavigationEventArgs e)
         {
             base.OnNavigatedTo(e);
+            AppServices.ShellStatus.AttachTarget(this);
             OnLoginChanged(string.Empty, true);
-            SettingsHelper.LoginChanged += OnLoginChanged;
+            AppServices.Auth.LoginChanged += OnLoginChanged;
                         AppTitleText.Text = ResourceLoader.GetForViewIndependentUse().GetString("AppName") ?? "酷安";
             if (!isLoaded)
             {
@@ -232,7 +235,8 @@ namespace CoolapkUWP.Pages
             base.OnNavigatedFrom(e);
             AppTitleBar.SizeChanged -= AppTitleBar_SizeChanged;
             App.MainWindow.SetTitleBar(null);
-            SettingsHelper.LoginChanged -= OnLoginChanged;
+            AppServices.Auth.LoginChanged -= OnLoginChanged;
+            AppServices.ShellStatus.DetachTarget(this);
         }
 
         private void Page_Loaded(object sender, RoutedEventArgs e)
@@ -387,7 +391,7 @@ namespace CoolapkUWP.Pages
                     NavigationView.SelectedItem = SelectedItem;
                 }
             }
-            ProgressBarHelper.HideProgressBar();
+            AppServices.ShellStatus.HideProgressBar();
         }
 
         private void NavigationViewControl_PaneClosing(NavigationView sender, NavigationViewPaneClosingEventArgs args)
@@ -442,12 +446,14 @@ namespace CoolapkUWP.Pages
 
         private async void SetUserAvatar(bool isLogin)
         {
-            if (isLogin && await SettingsHelper.CheckLoginAsync())
+            if (isLogin && await AppServices.Auth.CheckLoginAsync())
             {
-                string UID = SettingsHelper.Get<string>(SettingsHelper.Uid);
+                string UID = AppServices.Settings.Get<string>(SettingKeys.Uid);
                 if (!string.IsNullOrEmpty(UID))
                 {
-                    (string UID, string UserName, string UserAvatar) results = await CoolapkUWP.Helpers.NetworkHelper.GetUserInfoByNameAsync(UID);
+                    ApiResult<(string UID, string UserName, string UserAvatar)> userResult = await AppServices.HttpClient.GetUserInfoByNameAsync(UID);
+                    if (!userResult.IsSuccess) { return; }
+                    (string UID, string UserName, string UserAvatar) results = userResult.Data;
                     if (results.UID != UID) { return; }
                     UserName = results.UserName;
                     UserAvatar = new ImageModel(results.UserAvatar, ImageType.Avatar);
@@ -481,7 +487,7 @@ namespace CoolapkUWP.Pages
                     _ = this.NavigateAsync(typeof(BrowserPage), new BrowserViewModel(UriHelper.LoginUri));
                     break;
                 case "Logout":
-                    SettingsHelper.Logout();
+                    AppServices.Auth.Logout();
                     break;
                 case "Settings":
                     NavigationView_Navigate("Settings", new EntranceNavigationTransitionInfo());
@@ -506,7 +512,7 @@ namespace CoolapkUWP.Pages
                 await semaphoreSlim.WaitAsync();
                 try
                 {
-                    (bool isSucceed, JsonNode result) = await Task.Run(() => RequestHelper.GetDataAsync(UriHelper.GetUri(UriType.SearchWords, keyWord), true));
+                    (bool isSucceed, JsonNode result) = await Task.Run(() => AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(UriType.SearchWords, keyWord)));
                     if (isSucceed && result is JsonArray array && array.Count > 0)
                     {
                         List<Entity> entities = await Task.Run(() =>

@@ -1,7 +1,7 @@
 using System;
 using System.Text;
 
-namespace CoolapkUWP.Common
+namespace CoolapkUWP.Protocol
 {
     /// <summary>
     /// 数盟报文字段编码。
