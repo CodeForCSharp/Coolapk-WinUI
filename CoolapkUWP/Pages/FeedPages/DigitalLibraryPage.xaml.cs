@@ -28,8 +28,7 @@ namespace CoolapkUWP.Pages.FeedPages
 
         private async Task LoadCategoriesAsync()
         {
-            (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(
-                UriHelper.GetUri(UriType.GetIndexPage, "/page/dataList?url=/product/categoryList", "&", 1));
+            (bool isSucceed, JsonNode result) = await AppServices.Discovery.GetIndexPageAsync("/page/dataList?url=/product/categoryList", 1);
             if (!isSucceed || result is not JsonArray array) { return; }
 
             foreach (JsonNode node in array)
@@ -64,9 +63,7 @@ namespace CoolapkUWP.Pages.FeedPages
                 : categoryUrl;
 
             string normalized = UriHelper.NormalizePageUri(inner);
-            Uri uri = UriHelper.GetUri(UriType.GetIndexPage, normalized, normalized.Contains("?") ? "&" : "?", 1);
-
-            (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(uri);
+            (bool isSucceed, JsonNode result) = await AppServices.Discovery.GetIndexPageAsync(normalized, 1);
             if (!isSucceed || result is not JsonArray array || seq != loadSeq) { return; }
 
             List<ProductModel> devices = new List<ProductModel>();

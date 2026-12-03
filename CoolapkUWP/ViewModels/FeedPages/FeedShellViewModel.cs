@@ -35,7 +35,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
 
         protected virtual async Task<FeedDetailModel> GetFeedDetailAsync(string id)
         {
-            (bool isSucceed, JsonNode result) = id.Contains("changeHistoryDetail") ? await AppServices.RequestClient.GetDataAsync(new Uri(UriHelper.BaseUri.ToString() + "v6/feed/" + id)) : await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(UriType.GetFeedDetail, id));
+            (bool isSucceed, JsonNode result) = await AppServices.Feeds.GetDetailAsync(id);
             if (!isSucceed) { return null; }
 
             JsonObject detail = result.AsObject();

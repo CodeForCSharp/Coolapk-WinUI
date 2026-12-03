@@ -73,7 +73,7 @@ namespace CoolapkUWP.Pages.FeedPages
         private static async Task<ObservableCollection<PivotItem>> GetRemoteItemsAsync()
         {
             ObservableCollection<PivotItem> items = new ObservableCollection<PivotItem>();
-            (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(UriType.GetIndexPageNames));
+            (bool isSucceed, JsonNode result) = await AppServices.Discovery.GetIndexPageNamesAsync();
             if (!isSucceed || result is not JsonArray array) { return items; }
 
             JsonObject card = array.OfType<JsonObject>().FirstOrDefault(IsHomeConfigCard);

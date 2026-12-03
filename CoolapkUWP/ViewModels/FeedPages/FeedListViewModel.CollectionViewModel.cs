@@ -27,10 +27,10 @@ namespace CoolapkUWP.ViewModels.FeedPages
                 }
                 if (ItemSource == null)
                 {
-                    (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(UriType.GetCollectionContents, ID, "1", ""));
-                    if (isSucceed)
+                    ApiResult<List<CollectionContentsDto>> contentsResult = await AppServices.Discovery.GetCollectionContentsAsync(ID, 1);
+                    if (contentsResult.IsSuccess)
                     {
-                        List<CollectionContentsDto> contents = DtoJson.DeserializeList<CollectionContentsDto>(result);
+                        List<CollectionContentsDto> contents = contentsResult.Data;
                         foreach (CollectionContentsDto item in contents ?? new List<CollectionContentsDto>())
                         {
                             if (item.EntityTemplate == "selectorLinkCard" && item.Entities != null)
@@ -41,7 +41,9 @@ namespace CoolapkUWP.ViewModels.FeedPages
                                     if (!string.IsNullOrEmpty(entity.Url))
                                     {
                                         FeedListItemSource tab = new FeedListItemSource(ID, new CoolapkListProvider(
-                                            (p, firstItem, lastItem) => UriHelper.GetUri(UriType.DataList, entity.Url.Replace("#", "%23").Replace("/", "%2F").Replace("?", "%3F").Replace("=", "%3D").Replace("&", "%26"), $"&page={p}" + UriHelper.GetOptionalArg("firstItem", firstItem) + UriHelper.GetOptionalArg("lastItem", lastItem)),
+                                            (p, firstItem, lastItem) => CoolapkEndpoints.Discovery.DataList(
+                                                UriHelper.EncodeDataListUrl(entity.Url),
+                                                $"&page={p}" + UriHelper.GetOptionalArg("firstItem", firstItem) + UriHelper.GetOptionalArg("lastItem", lastItem)),
                                             GetEntities,
                                             "id"));
                                         FeedTabItem headerItem = new FeedTabItem { ItemSource = tab };
@@ -59,14 +61,14 @@ namespace CoolapkUWP.ViewModels.FeedPages
                         if (ItemSource == null)
                         {
                             List<FeedTabItem> ItemSource = new List<FeedTabItem>();
-                            AddTab(ItemSource, Detail is CollectionDetail CollectionDetail && CollectionDetail.ItemNum > 0 ? $"全部({CollectionDetail.ItemNum})" : "全部", (p, firstItem, lastItem) => UriHelper.GetUri(UriType.GetCollectionContents, ID, p, UriHelper.GetOptionalArg("firstItem", firstItem), UriHelper.GetOptionalArg("lastItem", lastItem)));
+                            AddTab(ItemSource, Detail is CollectionDetail CollectionDetail && CollectionDetail.ItemNum > 0 ? $"全部({CollectionDetail.ItemNum})" : "全部", (p, firstItem, lastItem) => CoolapkEndpoints.Discovery.CollectionContents(ID, p, firstItem, lastItem));
                             this.ItemSource = ItemSource;
                         }
                     }
                 }
             }
 
-            public override Task<FeedListDetailBase> GetDetail() => GetDetailAsync(UriType.GetCollectionDetail, CollectionDetail.FromJson);
+            public override Task<FeedListDetailBase> GetDetail() => GetDetailAsync(CoolapkEndpoints.Discovery.CollectionDetail(ID), CollectionDetail.FromJson);
         }
     }
 }

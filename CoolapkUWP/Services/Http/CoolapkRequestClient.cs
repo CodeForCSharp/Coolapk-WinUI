@@ -8,6 +8,7 @@ using System.IO;
 using System.Net.Http;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace CoolapkUWP.Services
@@ -22,6 +23,40 @@ namespace CoolapkUWP.Services
         {
             _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
             _logger = (loggerFactory ?? throw new ArgumentNullException(nameof(loggerFactory))).CreateLogger(nameof(CoolapkRequestClient));
+        }
+
+        public async Task<ApiResult<T>> GetAsync<T>(Uri uri, CancellationToken cancellationToken = default)
+        {
+            using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, uri);
+            return await _httpClient.SendAndReadAsync(
+                request,
+                response => ReadEnvelopeAsync(response, DtoJson.Deserialize<T>, isPost: false, cancellationToken),
+                "XMLHttpRequest",
+                cancellationToken).ConfigureAwait(false);
+        }
+
+        public async Task<ApiResult<List<T>>> GetListAsync<T>(Uri uri, CancellationToken cancellationToken = default)
+        {
+            using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, uri);
+            return await _httpClient.SendAndReadAsync(
+                request,
+                response => ReadEnvelopeAsync(
+                    response,
+                    elem => elem.ValueKind == JsonValueKind.Array ? DtoJson.DeserializeList<T>(elem) : null,
+                    isPost: false,
+                    cancellationToken),
+                "XMLHttpRequest",
+                cancellationToken).ConfigureAwait(false);
+        }
+
+        public async Task<ApiResult<T>> PostAsync<T>(Uri uri, HttpContent content = null, CancellationToken cancellationToken = default)
+        {
+            using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, uri) { Content = content };
+            return await _httpClient.SendAndReadAsync(
+                request,
+                response => ReadEnvelopeAsync(response, DtoJson.Deserialize<T>, isPost: true, cancellationToken),
+                "XMLHttpRequest",
+                cancellationToken).ConfigureAwait(false);
         }
 
         public async Task<ApiResult<JsonNode>> GetDataAsync(Uri uri)
@@ -125,13 +160,14 @@ namespace CoolapkUWP.Services
                     content.Add(is_anonymous, "is_anonymous");
                     content.Add(uploadFileList, "uploadFileList");
 
-                    ApiResult<JsonNode> prepareResult = await PostDataAsync(UriHelper.GetUri(UriType.OSSUploadPrepare), content).ConfigureAwait(false);
-                    if (!prepareResult.IsSuccess)
+                    ApiResult<UploadPicturePrepareResult> prepareResult = await PostAsync<UploadPicturePrepareResult>(
+                        CoolapkEndpoints.Media.UploadPrepare(), content).ConfigureAwait(false);
+                    if (!prepareResult.IsSuccess || prepareResult.Data == null)
                     {
                         return ApiResult<List<string>>.Failure(prepareResult.ErrorMessage ?? "上传失败", prepareResult.StatusCode, prepareResult.Exception, responses);
                     }
 
-                    UploadPicturePrepareResult data = prepareResult.Data.Deserialize(_jsonContext.UploadPicturePrepareResult);
+                    UploadPicturePrepareResult data = prepareResult.Data;
                     Dictionary<string, UploadFileFragment> imageMap = new Dictionary<string, UploadFileFragment>();
                     foreach (UploadFileFragment fragment in images)
                     {
@@ -174,8 +210,71 @@ namespace CoolapkUWP.Services
 
         public async Task<bool> CheckLoginAsync()
         {
-            ApiResult<JsonNode> result = await GetDataAsync(UriHelper.GetUri(UriType.CheckLoginInfo)).ConfigureAwait(false);
+            ApiResult<JsonNode> result = await GetDataAsync(CoolapkEndpoints.User.CheckLoginInfo()).ConfigureAwait(false);
             return result.IsSuccess;
+        }
+
+        private async Task<ApiResult<T>> ReadEnvelopeAsync<T>(
+            HttpResponseMessage response,
+            Func<JsonElement, T> deserialize,
+            bool isPost,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                using Stream stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+                using JsonDocument doc = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false);
+                JsonElement root = doc.RootElement;
+                if (root.ValueKind != JsonValueKind.Object)
+                {
+                    return ApiResult<T>.Failure("加载失败", response.StatusCode);
+                }
+
+                bool hasData = root.TryGetProperty("data", out JsonElement dataElem);
+                bool hasMessage = root.TryGetProperty("message", out JsonElement messageElem);
+                string messageText = hasMessage
+                    ? (messageElem.ValueKind == JsonValueKind.String ? messageElem.GetString() : messageElem.ToString())
+                    : null;
+
+                if (!hasData && hasMessage)
+                {
+                    if (isPost && root.TryGetProperty("error", out JsonElement errElem))
+                    {
+                        bool isZero = (errElem.ValueKind == JsonValueKind.Number && errElem.TryGetInt32(out int errCode) && errCode == 0)
+                            || (errElem.ValueKind == JsonValueKind.String && int.TryParse(errElem.GetString(), out int parsed) && parsed == 0);
+                        if (isZero)
+                        {
+                            return ApiResult<T>.Success(default, serverMessage: messageText, statusCode: response.StatusCode);
+                        }
+                    }
+                    return ApiResult<T>.Failure(messageText, response.StatusCode, serverMessage: messageText);
+                }
+
+                bool isEmptyData = !hasData
+                    || dataElem.ValueKind == JsonValueKind.Null
+                    || dataElem.ValueKind == JsonValueKind.Undefined
+                    || (dataElem.ValueKind == JsonValueKind.String && string.IsNullOrWhiteSpace(dataElem.GetString()));
+
+                if (!isEmptyData)
+                {
+                    T typed = deserialize(dataElem);
+                    return typed != null
+                        ? ApiResult<T>.Success(typed, serverMessage: messageText, statusCode: response.StatusCode)
+                        : ApiResult<T>.Failure(messageText ?? "加载失败", response.StatusCode, serverMessage: messageText);
+                }
+
+                if (isPost)
+                {
+                    return ApiResult<T>.Success(default, serverMessage: messageText, statusCode: response.StatusCode);
+                }
+
+                return ApiResult<T>.Failure(messageText, response.StatusCode, serverMessage: messageText);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, ex.ExceptionToMessage());
+                return ApiResult<T>.Failure("加载失败", response.StatusCode, ex);
+            }
         }
 
         public static string GetId(JsonNode token, string idName)

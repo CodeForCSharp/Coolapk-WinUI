@@ -1,5 +1,6 @@
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models.Pages;
+using CoolapkUWP.Services;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -47,13 +48,13 @@ namespace CoolapkUWP.ViewModels.FeedPages
                     else
                     {
                         // 详情没下发标签时，只保留地址明确的讨论。
-                        AddTab(tabs, "讨论", (p, firstItem, lastItem) => UriHelper.GetUri(UriType.GetProductFeeds, ID, p, UriHelper.GetOptionalArg("firstItem", firstItem), UriHelper.GetOptionalArg("lastItem", lastItem), "feed"));
+                        AddTab(tabs, "讨论", (p, firstItem, lastItem) => CoolapkEndpoints.Discovery.ProductFeeds(ID, "feed", p, firstItem, lastItem));
                     }
                     ItemSource = tabs;
                 }
             }
 
-            public override Task<FeedListDetailBase> GetDetail() => GetDetailAsync(UriType.GetProductDetail, ProductDetail.FromJson);
+            public override Task<FeedListDetailBase> GetDetail() => GetDetailAsync(CoolapkEndpoints.Discovery.ProductDetail(ID), ProductDetail.FromJson);
 
             private static bool IsSelected(string selected, ProductTab tab)
             {
@@ -72,9 +73,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
                     : string.Empty;
                 if (url.StartsWith("/v6/", StringComparison.Ordinal))
                 {
-                    string path = url.Substring(3);
-                    string join = path.Contains('?') ? "&" : "?";
-                    return UriHelper.GetUri(UriType.GetIndexPage, path, join, page + paging);
+                    return CoolapkEndpoints.Discovery.IndexPage(url.Substring(3), page, paging);
                 }
 
                 string extra = "&title=" + Uri.EscapeDataString(title ?? string.Empty);
@@ -83,7 +82,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
                     extra += "&subTitle=" + Uri.EscapeDataString(subTitle);
                 }
                 extra += "&page=" + page + paging;
-                return UriHelper.GetUri(UriType.DataList, Uri.EscapeDataString(url), extra);
+                return CoolapkEndpoints.Discovery.DataList(Uri.EscapeDataString(url), extra);
             }
         }
     }

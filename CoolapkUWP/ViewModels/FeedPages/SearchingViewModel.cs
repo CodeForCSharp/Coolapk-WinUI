@@ -163,14 +163,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
             string feedType = FeedTypes[Math.Clamp(SearchFeedTypeComboBoxSelectedIndex, 0, FeedTypes.Length - 1)];
             string sortType = SortTypes[Math.Clamp(SearchFeedSortTypeComboBoxSelectedIndex, 0, SortTypes.Length - 1)];
             Provider = new CoolapkListProvider(
-                (p, firstItem, lastItem) =>
-                UriHelper.GetUri(
-                    UriType.SearchFeeds,
-                    feedType,
-                    sortType,
-                    Keyword,
-                    p,
-                    UriHelper.GetPagingArgs(p, firstItem, lastItem)),
+                (p, firstItem, lastItem) => CoolapkEndpoints.Search.Feeds(feedType, sortType, Keyword, p, firstItem, lastItem),
                 GetEntities,
                 "id");
         }
@@ -184,12 +177,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
         {
             Keyword = keyword;
             Provider = new CoolapkListProvider(
-                (p, firstItem, lastItem) =>
-                    UriHelper.GetUri(
-                        UriType.SearchUsers,
-                        Keyword,
-                        p,
-                        UriHelper.GetPagingArgs(p, firstItem, lastItem)),
+                (p, firstItem, lastItem) => CoolapkEndpoints.Search.Users(Keyword, p, firstItem, lastItem),
                 a => DtoJson.DeserializeList<UserDto>(a).Select(d => new UserModel(d)),
                 "uid");
         }
@@ -203,12 +191,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
         {
             Keyword = keyword;
             Provider = new CoolapkListProvider(
-                (p, firstItem, lastItem) =>
-                    UriHelper.GetUri(
-                        UriType.SearchTags,
-                        Keyword,
-                        p,
-                        UriHelper.GetPagingArgs(p, firstItem, lastItem)),
+                (p, firstItem, lastItem) => CoolapkEndpoints.Search.Tags(Keyword, p, firstItem, lastItem),
                 a => DtoJson.DeserializeList<TopicDto>(a).Select(d => new TopicModel(d)),
                 "id");
         }

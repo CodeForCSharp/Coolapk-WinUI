@@ -26,11 +26,11 @@ namespace CoolapkUWP.Services
         {
             AppServices.ShellStatus.ShowProgressBar();
             string device = (sender.Inlines.FirstOrDefault()?.ElementStart?.VisualParent?.DataContext as FeedModelBase)?.DeviceTitle;
-            (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(UriType.GetProductDetailByName, device));
+            ApiResult<ProductDetailDto> result = await AppServices.Discovery.GetProductDetailByNameAsync(device);
             AppServices.ShellStatus.HideProgressBar();
-            if (!isSucceed) { return; }
+            if (!result.IsSuccess || result.Data == null) { return; }
 
-            ProductDetailDto dto = DtoJson.Deserialize<ProductDetailDto>(result);
+            ProductDetailDto dto = result.Data;
 
             if (dto.Id > 0)
             {

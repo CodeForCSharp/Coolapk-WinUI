@@ -50,7 +50,7 @@ namespace CoolapkUWP.Controls.DataTemplates
             if (e.Key == Windows.System.VirtualKey.Enter || e.Key == Windows.System.VirtualKey.Space)
             {
                 FrameworkElement element = sender as FrameworkElement;
-                CardNavigationService.HandleCardTap(element, element.Tag);
+                AppServices.Navigation.HandleCardTap(element, element.Tag);
             }
         }
 
@@ -59,7 +59,7 @@ namespace CoolapkUWP.Controls.DataTemplates
             if (e != null && !UIHelper.IsOriginSource(sender, e.OriginalSource)) { return; }
             if (e != null) { e.Handled = true; }
             FrameworkElement element = sender as FrameworkElement;
-            CardNavigationService.HandleCardTap(element, element.Tag);
+            AppServices.Navigation.HandleCardTap(element, element.Tag);
         }
 
         private void RatingPic_Tapped(object sender, TappedRoutedEventArgs e)
@@ -74,7 +74,7 @@ namespace CoolapkUWP.Controls.DataTemplates
         private void Button_Click(object sender, RoutedEventArgs e)
         {
             FrameworkElement element = sender as FrameworkElement;
-            CardNavigationService.HandleCardTap(element, element.Tag);
+            AppServices.Navigation.HandleCardTap(element, element.Tag);
         }
 
         private void RatingCard_KeyDown(object sender, KeyRoutedEventArgs e)
@@ -83,7 +83,7 @@ namespace CoolapkUWP.Controls.DataTemplates
             {
                 if (sender is FrameworkElement element)
                 {
-                    CardNavigationService.HandleCardTap(element, element.Tag);
+                    AppServices.Navigation.HandleCardTap(element, element.Tag);
                 }
                 e.Handled = true;
             }
@@ -99,7 +99,7 @@ namespace CoolapkUWP.Controls.DataTemplates
             if (!UIHelper.IsOriginSource(sender, e.OriginalSource)) { return; }
             if (sender is FrameworkElement element)
             {
-                CardNavigationService.HandleCardTap(element, element.Tag);
+                AppServices.Navigation.HandleCardTap(element, element.Tag);
             }
             e.Handled = true;
         }
@@ -121,7 +121,7 @@ namespace CoolapkUWP.Controls.DataTemplates
                 && !string.IsNullOrEmpty(feed.TargetRowUrl))
             {
                 e.Handled = true;
-                CardNavigationService.HandleCardTap(element, feed.TargetRowUrl);
+                AppServices.Navigation.HandleCardTap(element, feed.TargetRowUrl);
             }
         }
 
@@ -133,7 +133,7 @@ namespace CoolapkUWP.Controls.DataTemplates
                 {
                     card.SelectedIndex = option.Index;
                 }
-                CardNavigationService.HandleCardTap(element, option);
+                AppServices.Navigation.HandleCardTap(element, option);
             }
         }
 
@@ -145,7 +145,7 @@ namespace CoolapkUWP.Controls.DataTemplates
                 {
                     card.SelectedIndex = link.Index;
                 }
-                CardNavigationService.HandleCardTap(element, link);
+                AppServices.Navigation.HandleCardTap(element, link);
             }
         }
 

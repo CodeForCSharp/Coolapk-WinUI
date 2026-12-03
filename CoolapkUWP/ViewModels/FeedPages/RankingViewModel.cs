@@ -77,7 +77,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
         {
             if (!HasTabs || reset)
             {
-                (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(UriType.DataList, PageName, "&page=1"));
+                (bool isSucceed, JsonNode result) = await AppServices.Discovery.GetDataListAsync(PageName, "&page=1");
                 if (isSucceed)
                 {
                     BuildTabs(result.AsArray());
@@ -137,9 +137,8 @@ namespace CoolapkUWP.ViewModels.FeedPages
                                     ParseRightConfig(url, out rightTopField, out rightBottomText);
 
                                     FeedListItemSource source = new FeedListItemSource(title, new CoolapkListProvider(
-                                        (p, firstItem, lastItem) => UriHelper.GetUri(
-                                            UriType.DataList,
-                                            url.Replace("#", "%23").Replace("/", "%2F").Replace("?", "%3F").Replace("=", "%3D").Replace("&", "%26"),
+                                        (p, firstItem, lastItem) => CoolapkEndpoints.Discovery.DataList(
+                                            UriHelper.EncodeDataListUrl(url),
                                             $"&page={p}" + UriHelper.GetOptionalArg("firstItem", firstItem) + UriHelper.GetOptionalArg("lastItem", lastItem)),
                                         (array) => GetRankingEntities(array, rightTopField, rightBottomText),
                                         "id"));

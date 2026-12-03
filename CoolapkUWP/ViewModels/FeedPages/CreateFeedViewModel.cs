@@ -183,26 +183,14 @@ namespace CoolapkUWP.ViewModels.FeedPages
             if (!string.IsNullOrWhiteSpace(Keyword))
             {
                 Provider = new CoolapkListProvider(
-                    (p, firstItem, lastItem) =>
-                    UriHelper.GetUri(
-                        UriType.SearchCreateUsers,
-                        Keyword,
-                        p,
-                        UriHelper.GetPagingArgs(p, firstItem, lastItem)),
+                    (p, firstItem, lastItem) => CoolapkEndpoints.Search.CreateUsers(Keyword, p, firstItem, lastItem),
                     GetEntities,
                     "uid");
             }
             else if (AppServices.Settings.Get<string>(SettingKeys.Uid) is string uid && !string.IsNullOrEmpty(uid))
             {
                 Provider = new CoolapkListProvider(
-                    (p, firstItem, lastItem) =>
-                        UriHelper.GetUri(
-                            UriType.GetUserList,
-                            "followList",
-                            uid,
-                            p,
-                            UriHelper.GetOptionalArg("firstItem", firstItem),
-                            UriHelper.GetOptionalArg("lastItem", lastItem)),
+                    (p, firstItem, lastItem) => CoolapkEndpoints.User.List("followList", uid, p, firstItem, lastItem),
                     a => a.Select(o => UserModel.FromJson(o["fUserInfo"].AsObject())),
                     "fuid");
             }
@@ -218,12 +206,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
         protected override void UpdateProvider()
         {
             Provider = new CoolapkListProvider(
-                (p, firstItem, lastItem) =>
-                UriHelper.GetUri(
-                    UriType.SearchCreateTags,
-                    Keyword,
-                    p,
-                    UriHelper.GetPagingArgs(p, firstItem, lastItem)),
+                (p, firstItem, lastItem) => CoolapkEndpoints.Search.CreateTags(Keyword, p, firstItem, lastItem),
                 GetEntities,
                 "id");
         }

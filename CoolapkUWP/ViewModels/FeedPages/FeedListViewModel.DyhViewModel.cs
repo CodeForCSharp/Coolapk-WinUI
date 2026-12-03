@@ -1,6 +1,5 @@
-using CoolapkUWP.Helpers;
 using CoolapkUWP.Models.Pages;
-using System.Text.Json.Nodes;
+using CoolapkUWP.Services;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -22,13 +21,13 @@ namespace CoolapkUWP.ViewModels.FeedPages
                 if (ItemSource == null)
                 {
                     List<FeedTabItem> ItemSource = new List<FeedTabItem>();
-                    AddTab(ItemSource, "精选", (p, firstItem, lastItem) => UriHelper.GetUri(UriType.GetDyhFeeds, ID, "all", p, UriHelper.GetOptionalArg("firstItem", firstItem), UriHelper.GetOptionalArg("lastItem", lastItem)));
-                    AddTab(ItemSource, "广场", (p, firstItem, lastItem) => UriHelper.GetUri(UriType.GetDyhFeeds, ID, "square", p, UriHelper.GetOptionalArg("firstItem", firstItem), UriHelper.GetOptionalArg("lastItem", lastItem)));
+                    AddTab(ItemSource, "精选", (p, firstItem, lastItem) => CoolapkEndpoints.Discovery.DyhFeeds(ID, "all", p, firstItem, lastItem));
+                    AddTab(ItemSource, "广场", (p, firstItem, lastItem) => CoolapkEndpoints.Discovery.DyhFeeds(ID, "square", p, firstItem, lastItem));
                     base.ItemSource = ItemSource;
                 }
             }
 
-            public override Task<FeedListDetailBase> GetDetail() => GetDetailAsync(UriType.GetDyhDetail, DyhDetail.FromJson);
+            public override Task<FeedListDetailBase> GetDetail() => GetDetailAsync(CoolapkEndpoints.Discovery.DyhDetail(ID), DyhDetail.FromJson);
         }
     }
 }

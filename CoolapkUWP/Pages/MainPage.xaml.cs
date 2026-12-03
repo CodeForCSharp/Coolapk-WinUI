@@ -512,7 +512,7 @@ namespace CoolapkUWP.Pages
                 await semaphoreSlim.WaitAsync();
                 try
                 {
-                    (bool isSucceed, JsonNode result) = await Task.Run(() => AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(UriType.SearchWords, keyWord)));
+                    (bool isSucceed, JsonNode result) = await Task.Run(() => AppServices.Search.SuggestWordsAsync(keyWord));
                     if (isSucceed && result is JsonArray array && array.Count > 0)
                     {
                         List<Entity> entities = await Task.Run(() =>

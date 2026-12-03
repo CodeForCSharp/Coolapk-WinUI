@@ -26,9 +26,21 @@ namespace CoolapkUWP.Data
             => JsonSerializer.Deserialize<TDto>(node, Options);
 
         /// <summary>
+        /// 直接从 JsonElement 反序列化为指定 DTO（避免经由 JsonNode 的二次解析）。
+        /// </summary>
+        public static TDto Deserialize<TDto>(JsonElement element)
+            => JsonSerializer.Deserialize<TDto>(element, Options);
+
+        /// <summary>
         /// 一次性反序列化整个数组，避免逐节点对每个元素反复做"序列化 + 再解析"的往返。
         /// </summary>
         public static List<T> DeserializeList<T>(JsonNode node)
             => JsonSerializer.Deserialize<List<T>>(node, Options) ?? new List<T>();
+
+        /// <summary>
+        /// 直接从 JsonElement 反序列化整个数组。
+        /// </summary>
+        public static List<T> DeserializeList<T>(JsonElement element)
+            => JsonSerializer.Deserialize<List<T>>(element, Options) ?? new List<T>();
     }
 }

@@ -73,9 +73,9 @@ namespace CoolapkUWP.Models
         {
             try
             {
-                (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(UriType.GetNotificationNumbers));
-                if (!isSucceed) { return; }
-                ChangeNumber(DtoJson.Deserialize<NotificationNumbersDto>(result.AsObject()));
+                ApiResult<NotificationNumbersDto> result = await AppServices.Notifications.GetNotificationNumbersAsync();
+                if (!result.IsSuccess || result.Data == null) { return; }
+                ChangeNumber(result.Data);
             }
             catch { Clear(); }
         }

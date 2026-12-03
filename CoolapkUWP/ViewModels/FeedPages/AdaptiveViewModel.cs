@@ -80,7 +80,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
             }
             Uri = UriHelper.NormalizePageUri(uri);
             Provider = new CoolapkListProvider(
-                (p, _, __) => UriHelper.GetUri(UriType.GetIndexPage, Uri, IsIndexPage ? "?" : "&", p),
+                (p, _, __) => CoolapkEndpoints.Discovery.IndexPage(Uri, p),
                 GetEntities,
                 "entityId");
         }
@@ -96,14 +96,12 @@ namespace CoolapkUWP.ViewModels.FeedPages
                 ? throw new ArgumentException(nameof(uid))
                 : new AdaptiveViewModel(
                 new CoolapkListProvider(
-                    (p, firstItem, lastItem) =>
-                        UriHelper.GetUri(
-                            UriType.GetUserList,
-                            isFollowList ? "followList" : "fansList",
-                            uid,
-                            p,
-                            string.IsNullOrEmpty(firstItem) ? string.Empty : $"&firstItem={firstItem}",
-                            string.IsNullOrEmpty(lastItem) ? string.Empty : $"&lastItem={lastItem}"),
+                    (p, firstItem, lastItem) => CoolapkEndpoints.User.List(
+                        isFollowList ? "followList" : "fansList",
+                        uid,
+                        p,
+                        firstItem,
+                        lastItem),
                     (a) => a.Select(o => UserModel.FromJson((isFollowList ? o["fUserInfo"] : o["userInfo"]).AsObject())),
                     "fuid"))
                 { Title = $"{name}的{(isFollowList ? "关注" : "粉丝")}" };
@@ -116,23 +114,13 @@ namespace CoolapkUWP.ViewModels.FeedPages
                 : reply == null
                 ? new AdaptiveViewModel(
                     new CoolapkListProvider(
-                        (p, firstItem, lastItem) =>
-                            UriHelper.GetUri(
-                                UriType.GetHotReplies,
-                                id,
-                                p,
-                                p > 1 ? $"&firstItem={firstItem}&lastItem={lastItem}" : string.Empty),
+                        (p, firstItem, lastItem) => CoolapkEndpoints.Feed.HotReplies(id, p, firstItem, lastItem),
                         (a) => DtoJson.DeserializeList<FeedReplyDto>(a).Select(d => new FeedReplyModel(d)),
                         "uid"))
                 { Title = $"热门回复" }
                 : new AdaptiveViewModel(
                     new CoolapkListProvider(
-                        (p, firstItem, lastItem) =>
-                            UriHelper.GetUri(
-                                UriType.GetReplyReplies,
-                                id,
-                                p,
-                                p > 1 ? $"&lastItem={lastItem}" : string.Empty),
+                        (p, firstItem, lastItem) => CoolapkEndpoints.Feed.ReplyReplies(id, p, lastItem),
                         (a) => DtoJson.DeserializeList<FeedReplyDto>(a).Select(d => new FeedReplyModel(d, false)),
                         "uid"))
                 { Title = $"回复({reply.ReplyNum})" };
@@ -142,27 +130,16 @@ namespace CoolapkUWP.ViewModels.FeedPages
         {
             if (string.IsNullOrEmpty(title)) { throw new ArgumentException(nameof(title)); }
 
-            UriType type = UriType.CheckLoginInfo;
-
-            switch (title)
+            Func<int, string, string, Uri> getUri = title switch
             {
-                case "我的常去":
-                    type = UriType.GetUserRecentHistory;
-                    break;
-                case "浏览历史":
-                    type = UriType.GetUserHistory;
-                    break;
-                default: throw new ArgumentException(nameof(title));
-            }
+                "我的常去" => CoolapkEndpoints.User.RecentHistory,
+                "浏览历史" => CoolapkEndpoints.User.HitHistory,
+                _ => throw new ArgumentException(nameof(title))
+            };
 
             return new AdaptiveViewModel(
                 new CoolapkListProvider(
-                    (p, firstItem, lastItem) =>
-                        UriHelper.GetUri(
-                            type,
-                            p,
-                            string.IsNullOrEmpty(firstItem) ? string.Empty : $"&firstItem={firstItem}",
-                            string.IsNullOrEmpty(lastItem) ? string.Empty : $"&lastItem={lastItem}"),
+                    getUri,
                     (a) => DtoJson.DeserializeList<HistoryDto>(a).Select(d => new HistoryModel(d)),
                     "uid"))
             { Title = title };
@@ -174,14 +151,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
                 ? throw new ArgumentException(nameof(uid))
                 : new AdaptiveViewModel(
                     new CoolapkListProvider(
-                        (p, firstItem, lastItem) =>
-                            UriHelper.GetUri(
-                                UriType.GetUserFeeds,
-                                uid,
-                                p,
-                                string.IsNullOrEmpty(firstItem) ? string.Empty : $"&firstItem={firstItem}",
-                                string.IsNullOrEmpty(lastItem) ? string.Empty : $"&lastItem={lastItem}",
-                                branch),
+                        (p, firstItem, lastItem) => CoolapkEndpoints.User.Feeds(uid, branch, p, firstItem, lastItem),
                         (a) => DtoJson.DeserializeList<FeedDto>(a).Select(d => new FeedModel(d)),
                         "uid"));
         }
@@ -268,7 +238,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
                 FeedListItemSource source = new FeedListItemSource(
                     title,
                     new CoolapkListProvider(
-                        (p, _, __) => UriHelper.GetUri(UriType.GetIndexPage, normalized, normalized.Contains("?") ? "&" : "?", p),
+                        (p, _, __) => CoolapkEndpoints.Discovery.IndexPage(normalized, p),
                         GetEntities,
                         "entityId"),
                     Dispatcher);

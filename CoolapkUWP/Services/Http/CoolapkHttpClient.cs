@@ -20,6 +20,7 @@ namespace CoolapkUWP.Services
         private readonly ILogger _logger;
         private readonly HttpClientHandler _clientHandler;
         private readonly Action<UISettingChangedType> _uiSettingChangedHandler;
+        private readonly object _headerLock = new object();
         private SemaphoreSlim _semaphoreSlim;
 
         public HttpClient Client { get; }
@@ -32,9 +33,17 @@ namespace CoolapkUWP.Services
 
             _semaphoreSlim = new SemaphoreSlim(Math.Max(1, _settings.Get<int>(SettingKeys.SemaphoreSlimCount)));
             _clientHandler = new HttpClientHandler { CookieContainer = new CookieContainer() };
-            Client = new HttpClient(_clientHandler);
+            var loggingHandler = new HttpLoggingHandler(loggerFactory, _clientHandler);
+            var authHandler = new CoolapkAuthHandler(_settings, _tokenCreator, loggerFactory, SetRequestHeaders, loggingHandler);
+            Client = new HttpClient(authHandler);
 
-            _uiSettingChangedHandler = _ => Client?.DefaultRequestHeaders?.ReplaceDarkMode();
+            _uiSettingChangedHandler = _ =>
+            {
+                lock (_headerLock)
+                {
+                    Client?.DefaultRequestHeaders?.ReplaceDarkMode();
+                }
+            };
             ThemeHelper.UISettingChanged.Add(_uiSettingChangedHandler);
 
             SetRequestHeaders();
@@ -83,20 +92,23 @@ namespace CoolapkUWP.Services
         {
             string culture = LanguageHelper.GetPrimaryLanguage();
 
-            Client.DefaultRequestHeaders.Clear();
-            Client.DefaultRequestHeaders.Add("X-Sdk-Int", TokenCreator.DeviceSdkInt);
-            Client.DefaultRequestHeaders.Add("X-Sdk-Locale", culture);
-            Client.DefaultRequestHeaders.Add("X-App-Mode", "universal");
-            Client.DefaultRequestHeaders.Add("X-App-Channel", "coolapk");
-            Client.DefaultRequestHeaders.Add("X-App-Id", "com.coolapk.market");
-            Client.DefaultRequestHeaders.Add("X-App-Device", _tokenCreator.DeviceCode);
-            Client.DefaultRequestHeaders.Add("X-Dark-Mode", ThemeHelper.IsDarkTheme() ? "1" : "0");
-            // v16 服务端会同时校验 UA 和版本头，UA 要和设备码里的机型/构建号一致。
-            Client.DefaultRequestHeaders.UserAgent.ParseAdd(TokenCreator.UserAgent);
-            Client.DefaultRequestHeaders.Add("X-App-Version", TokenCreator.AppVersion);
-            Client.DefaultRequestHeaders.Add("X-App-Supported", TokenCreator.AppCode.ToString());
-            Client.DefaultRequestHeaders.Add("X-App-Code", TokenCreator.AppCode.ToString());
-            Client.DefaultRequestHeaders.Add("X-Api-Version", "16");
+            lock (_headerLock)
+            {
+                Client.DefaultRequestHeaders.Clear();
+                Client.DefaultRequestHeaders.Add("X-Sdk-Int", TokenCreator.DeviceSdkInt);
+                Client.DefaultRequestHeaders.Add("X-Sdk-Locale", culture);
+                Client.DefaultRequestHeaders.Add("X-App-Mode", "universal");
+                Client.DefaultRequestHeaders.Add("X-App-Channel", "coolapk");
+                Client.DefaultRequestHeaders.Add("X-App-Id", "com.coolapk.market");
+                Client.DefaultRequestHeaders.Add("X-App-Device", _tokenCreator.DeviceCode);
+                Client.DefaultRequestHeaders.Add("X-Dark-Mode", ThemeHelper.IsDarkTheme() ? "1" : "0");
+                // v16 服务端会同时校验 UA 和版本头，UA 要和设备码里的机型/构建号一致。
+                Client.DefaultRequestHeaders.UserAgent.ParseAdd(TokenCreator.UserAgent);
+                Client.DefaultRequestHeaders.Add("X-App-Version", TokenCreator.AppVersion);
+                Client.DefaultRequestHeaders.Add("X-App-Supported", TokenCreator.AppCode.ToString());
+                Client.DefaultRequestHeaders.Add("X-App-Code", TokenCreator.AppCode.ToString());
+                Client.DefaultRequestHeaders.Add("X-Api-Version", "16");
+            }
         }
 
         public IEnumerable<(string name, string value)> GetCoolapkCookies(Uri uri)
@@ -114,65 +126,63 @@ namespace CoolapkUWP.Services
 
         public async Task<ApiResult<string>> PostAsync(Uri uri, HttpContent content)
         {
-            try
-            {
-                if (await SzlmDuidClient.EnsureIdentityAsync(_tokenCreator, _settings, AppServices.LoggerFactory).ConfigureAwait(false))
+            using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, uri) { Content = content };
+            return await SendAndReadAsync(
+                request,
+                async response =>
                 {
-                    SetRequestHeaders();
-                }
-
-                using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, uri) { Content = content };
-                AddRequestHeaders(request, "XMLHttpRequest");
-                using HttpResponseMessage response = await Client.SendAsync(request).ConfigureAwait(false);
-                string result = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
-                if (!response.IsSuccessStatusCode)
-                {
-                    LogHttpError(uri, response, result);
-                    return ApiResult<string>.Failure($"HTTP {(int)response.StatusCode} {response.ReasonPhrase}", response.StatusCode);
-                }
-                return ApiResult<string>.Success(result, statusCode: response.StatusCode);
-            }
-            catch (HttpRequestException e)
-            {
-                _logger.LogError(e, e.ExceptionToMessage());
-                return ApiResult<string>.Failure(e.Message, exception: e);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, ex.ExceptionToMessage());
-                return ApiResult<string>.Failure(ex.Message, exception: ex);
-            }
+                    string result = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    return ApiResult<string>.Success(result, statusCode: response.StatusCode);
+                },
+                "XMLHttpRequest").ConfigureAwait(false);
         }
 
         public async Task<ApiResult<string>> GetStringAsync(Uri uri, string request = "XMLHttpRequest")
         {
+            using HttpRequestMessage httpRequest = new HttpRequestMessage(HttpMethod.Get, uri);
+            return await SendAndReadAsync(
+                httpRequest,
+                async response =>
+                {
+                    string result = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    return ApiResult<string>.Success(result, statusCode: response.StatusCode);
+                },
+                request).ConfigureAwait(false);
+        }
+
+        public async Task<ApiResult<T>> SendAndReadAsync<T>(
+            HttpRequestMessage request,
+            Func<HttpResponseMessage, Task<ApiResult<T>>> reader,
+            string requestedWith = "XMLHttpRequest",
+            CancellationToken cancellationToken = default)
+        {
             try
             {
-                if (await SzlmDuidClient.EnsureIdentityAsync(_tokenCreator, _settings, AppServices.LoggerFactory).ConfigureAwait(false))
+                if (requestedWith != null && !request.Headers.Contains("X-Requested-With"))
                 {
-                    SetRequestHeaders();
+                    request.Headers.Add("X-Requested-With", requestedWith);
                 }
 
-                using HttpRequestMessage httpRequest = new HttpRequestMessage(HttpMethod.Get, uri);
-                AddRequestHeaders(httpRequest, request);
-                using HttpResponseMessage response = await Client.SendAsync(httpRequest).ConfigureAwait(false);
-                string result = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                using HttpResponseMessage response = await Client
+                    .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+                    .ConfigureAwait(false);
+
                 if (!response.IsSuccessStatusCode)
                 {
-                    LogHttpError(uri, response, result);
-                    return ApiResult<string>.Failure($"HTTP {(int)response.StatusCode} {response.ReasonPhrase}", response.StatusCode);
+                    return ApiResult<T>.Failure($"HTTP {(int)response.StatusCode} {response.ReasonPhrase}", response.StatusCode);
                 }
-                return ApiResult<string>.Success(result, statusCode: response.StatusCode);
+
+                return await reader(response).ConfigureAwait(false);
             }
             catch (HttpRequestException e)
             {
                 _logger.LogError(e, e.ExceptionToMessage());
-                return ApiResult<string>.Failure(e.Message, exception: e);
+                return ApiResult<T>.Failure(e.Message, exception: e);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, ex.ExceptionToMessage());
-                return ApiResult<string>.Failure(ex.Message, exception: ex);
+                return ApiResult<T>.Failure(ex.Message, exception: ex);
             }
         }
 
@@ -231,20 +241,6 @@ namespace CoolapkUWP.Services
         }
 
         public static Uri GetHost(Uri uri) => new Uri("https://" + uri.Host);
-
-        private void AddRequestHeaders(HttpRequestMessage request, string requestName)
-        {
-            request.Headers.Add("X-App-Token", _tokenCreator.GetToken());
-            if (requestName != null) { request.Headers.Add("X-Requested-With", requestName); }
-        }
-
-        private void LogHttpError(Uri uri, HttpResponseMessage response, string content)
-        {
-            string body = string.IsNullOrEmpty(content)
-                ? string.Empty
-                : $" body={content.Substring(0, Math.Min(500, content.Length))}";
-            _logger.LogError($"HTTP {(int)response.StatusCode} {response.ReasonPhrase}: {uri}{body}");
-        }
     }
 
     internal static class HttpRequestHeadersExtensions

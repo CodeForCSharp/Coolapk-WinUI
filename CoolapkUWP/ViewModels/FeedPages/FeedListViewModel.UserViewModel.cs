@@ -18,7 +18,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
             {
                 if (Detail == null || reset)
                 {
-                    (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(UriType.GetUserSpace, ID));
+                    (bool isSucceed, JsonNode result) = await AppServices.Users.GetSpaceAsync(ID);
                     if (isSucceed && result is JsonObject token)
                     {
                         Detail = UserDetail.FromJson(token);
@@ -37,8 +37,8 @@ namespace CoolapkUWP.ViewModels.FeedPages
                     AddDataTab(tabs, "酷图", "#/feed/userCoolPictureFeedList?fragmentTemplate=flex");
                     AddDataTab(tabs, "二手", "#/feed/userErshouList?fragmentTemplate=flex&ershouStatus=userAll");
                     AddDataTab(tabs, "好物", "#/goods/goodsFeedList?type=default&fragmentTemplate=flex");
-                    AddTab(tabs, "好物榜", (p, firstItem, lastItem) => UriHelper.GetUri(UriType.GetUserGoodsList, ID, p, UriHelper.GetOptionalArg("firstItem", firstItem), UriHelper.GetOptionalArg("lastItem", lastItem)));
-                    AddTab(tabs, "收藏单", (p, firstItem, lastItem) => UriHelper.GetUri(UriType.GetCollectionList, ID, p, UriHelper.GetOptionalArg("firstItem", firstItem) + UriHelper.GetOptionalArg("lastItem", lastItem)));
+                    AddTab(tabs, "好物榜", (p, firstItem, lastItem) => CoolapkEndpoints.User.GoodsList(ID, p, firstItem, lastItem));
+                    AddTab(tabs, "收藏单", (p, firstItem, lastItem) => CoolapkEndpoints.Discovery.CollectionList(ID, p, firstItem, lastItem));
                     AddUserTab(tabs, "应用集", "album");
                     SelectedTabIndex = 1;
                     ItemSource = tabs;
@@ -47,20 +47,19 @@ namespace CoolapkUWP.ViewModels.FeedPages
 
             private void AddUserTab(List<FeedTabItem> tabs, string title, string list)
             {
-                AddTab(tabs, title, (p, firstItem, lastItem) => UriHelper.GetUri(UriType.GetUserFeeds, ID, p, UriHelper.GetOptionalArg("firstItem", firstItem), UriHelper.GetOptionalArg("lastItem", lastItem), list));
+                AddTab(tabs, title, (p, firstItem, lastItem) => CoolapkEndpoints.User.Feeds(ID, list, p, firstItem, lastItem));
             }
 
             private void AddDataTab(List<FeedTabItem> tabs, string title, string url)
             {
                 string pageUrl = url.Contains("uid=") ? url : $"{url}&uid={ID}";
                 string encoded = UriHelper.EncodeDataListUrl(pageUrl);
-                AddTab(tabs, title, (p, firstItem, lastItem) => UriHelper.GetUri(
-                    UriType.GetUserPageList,
+                AddTab(tabs, title, (p, firstItem, lastItem) => CoolapkEndpoints.User.PageList(
                     encoded,
                     Uri.EscapeDataString(title),
                     p,
-                    UriHelper.GetOptionalArg("firstItem", firstItem),
-                    UriHelper.GetOptionalArg("lastItem", lastItem)));
+                    firstItem,
+                    lastItem));
             }
 
             private void AddEmptyTab(List<FeedTabItem> tabs, string title)
@@ -68,7 +67,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
                 tabs.Add(new FeedTabItem { Header = title, ItemSource = new FeedListItemSource(ID, null) });
             }
 
-            public override Task<FeedListDetailBase> GetDetail() => GetDetailAsync(UriType.GetUserSpace, UserDetail.FromJson);
+            public override Task<FeedListDetailBase> GetDetail() => GetDetailAsync(CoolapkEndpoints.User.Space(ID), UserDetail.FromJson);
         }
     }
 }

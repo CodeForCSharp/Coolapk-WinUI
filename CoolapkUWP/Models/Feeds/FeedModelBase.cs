@@ -402,14 +402,14 @@ namespace CoolapkUWP.Models.Feeds
                 else if (ExtraUrl.Contains("bilibili") && ExtraUrl.Contains("t.bilibili"))
                 {
                     string id = BilibiliFeedIdRegex().Match(ExtraUrl).Groups[1].Value;
-                    Uri uri = UriHelper.GetLinkUri(UriType.GetBilibiliFeed, LinkType.Bilibili, id);
+                    Uri uri = CoolapkEndpoints.External.BilibiliFeed();
                     MultipartFormDataContent content = new MultipartFormDataContent { { new StringContent(id), "dynamic_id" } };
                     LinkSourceFeed = new LinkFeedModel(await LinkPreviewService.LoadAsync(uri, LinkType.Bilibili, true, content), LinkType.Bilibili);
                     ShowLinkSourceFeed = true;
                 }
                 else if (ExtraUrl.Contains("ithome") && ExtraUrl.Contains("qcontent"))
                 {
-                    Uri uri = UriHelper.GetLinkUri(UriType.GetITHomeFeed, LinkType.ITHome, ITHomeFeedIdRegex().Match(ExtraUrl).Groups[1].Value);
+                    Uri uri = CoolapkEndpoints.External.ITHomeFeed(ITHomeFeedIdRegex().Match(ExtraUrl).Groups[1].Value);
                     LinkSourceFeed = new LinkFeedModel(await LinkPreviewService.LoadAsync(uri, LinkType.ITHome), LinkType.ITHome);
                     ShowLinkSourceFeed = true;
                 }

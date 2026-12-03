@@ -36,8 +36,7 @@ namespace CoolapkUWP.Services
 
         internal static async Task ChangeFeedLikeAsync(FeedModelBase detail)
         {
-            UriType type = detail.Liked ? UriType.PostFeedUnlike : UriType.PostFeedLike;
-            (bool isSucceed, JsonNode result) = await PostLikeAsync(type, detail.ID);
+            (bool isSucceed, JsonNode result) = await PostLikeAsync(detail.ID.ToString(), !detail.Liked, isReply: false);
             if (!isSucceed) { return; }
             detail.Liked = !detail.Liked;
             if (result.AsObject().TryGetPropertyValue("count", out JsonNode count))
@@ -46,11 +45,13 @@ namespace CoolapkUWP.Services
             }
         }
 
-        private static async Task<(bool isSucceed, JsonNode result)> PostLikeAsync(UriType type, object id)
+        private static async Task<(bool isSucceed, JsonNode result)> PostLikeAsync(string id, bool like, bool isReply)
         {
             using (FormUrlEncodedContent content = new FormUrlEncodedContent(new Dictionary<string, string> { ["trace"] = string.Empty }))
             {
-                ApiResult<JsonNode> result = await AppServices.RequestClient.PostDataAsync(UriHelper.GetOldUri(type, id), content);
+                ApiResult<JsonNode> result = isReply
+                    ? await AppServices.Feeds.SetReplyLikeAsync(id, like, content)
+                    : await AppServices.Feeds.SetFeedLikeAsync(id, like, content);
                 result.NotifyServerMessage();
                 return (result.IsSuccess, result.Data);
             }
@@ -58,9 +59,7 @@ namespace CoolapkUWP.Services
 
         internal static async Task ChangeFeedFollowAsync(FeedModelBase detail)
         {
-            UriType type = detail.Followed ? UriType.PostUserUnfollow : UriType.PostUserFollow;
-
-            (bool isSucceed, _) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(type, detail.UID));
+            (bool isSucceed, _) = await AppServices.Users.SetFollowAsync(detail.UID.ToString(), !detail.Followed);
             if (!isSucceed) { return; }
 
             detail.Followed = !detail.Followed;
@@ -68,8 +67,7 @@ namespace CoolapkUWP.Services
 
         internal static async Task ChangeReplyLikeAsync(FeedReplyModel reply)
         {
-            UriType type = reply.Liked ? UriType.PostReplyUnlike : UriType.PostReplyLike;
-            (bool isSucceed, JsonNode result) = await PostLikeAsync(type, reply.ID);
+            (bool isSucceed, JsonNode result) = await PostLikeAsync(reply.ID.ToString(), !reply.Liked, isReply: true);
             if (!isSucceed) { return; }
             reply.Liked = !reply.Liked;
             if (result.ToInt32Safe() is int likenum && likenum >= 0)
@@ -90,16 +88,13 @@ namespace CoolapkUWP.Services
         {
             if (string.IsNullOrEmpty(title)) { return false; }
 
-            UriType type = currentlyFollowed ? UriType.PostTopicUnfollow : UriType.PostTopicFollow;
-            (bool isSucceed, _) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(type, title));
+            (bool isSucceed, _) = await AppServices.Discovery.SetTopicFollowAsync(title, !currentlyFollowed);
             return isSucceed;
         }
 
         internal static async Task ChangeDyhFollowAsync(DyhDetail detail)
         {
-            UriType type = detail.Followed ? UriType.PostDyhUnfollow : UriType.PostDyhFollow;
-
-            (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(type, detail.ID));
+            (bool isSucceed, JsonNode result) = await AppServices.Discovery.SetDyhFollowAsync(detail.ID.ToString(), !detail.Followed);
             if (!isSucceed) { return; }
 
             detail.Followed = !detail.Followed;
@@ -111,9 +106,7 @@ namespace CoolapkUWP.Services
 
         internal static async Task ChangeUserFollowAsync(UserDetail detail)
         {
-            UriType type = detail.Followed ? UriType.PostUserUnfollow : UriType.PostUserFollow;
-
-            (bool isSucceed, _) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(type, detail.UID));
+            (bool isSucceed, _) = await AppServices.Users.SetFollowAsync(detail.UID.ToString(), !detail.Followed);
             if (!isSucceed) { return; }
 
             detail.Followed = !detail.Followed;
@@ -121,9 +114,7 @@ namespace CoolapkUWP.Services
 
         internal static async Task ChangeCollectionLikeAsync(CollectionDetail detail)
         {
-            UriType type = detail.Liked ? UriType.PostCollectionUnlike : UriType.PostCollectionLike;
-
-            (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(type, detail.ID));
+            (bool isSucceed, JsonNode result) = await AppServices.Discovery.SetCollectionLikeAsync(detail.ID.ToString(), !detail.Liked);
             if (!isSucceed) { return; }
             detail.Liked = !detail.Liked;
             if (result.ToInt32Safe() is int likenum && likenum >= 0)
@@ -134,9 +125,7 @@ namespace CoolapkUWP.Services
 
         internal static async Task ChangeCollectionFollowAsync(CollectionDetail detail)
         {
-            UriType type = detail.Followed ? UriType.PostCollectionUnfollow : UriType.PostCollectionFollow;
-
-            (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(type, detail.ID));
+            (bool isSucceed, JsonNode result) = await AppServices.Discovery.SetCollectionFollowAsync(detail.ID.ToString(), !detail.Followed);
             if (!isSucceed) { return; }
             detail.Followed = !detail.Followed;
             if (result.ToInt32Safe() is int follownum && follownum >= 0)
@@ -164,7 +153,7 @@ namespace CoolapkUWP.Services
                 {
                     content.Add(idContent, "id");
                     content.Add(status, "status");
-                    ApiResult<JsonNode> result = await AppServices.RequestClient.PostDataAsync(UriHelper.GetUri(UriType.OperateProductFollow), content);
+                    ApiResult<JsonNode> result = await AppServices.Discovery.SetProductFollowAsync(content);
                     result.NotifyServerMessage();
                     return result.IsSuccess;
                 }

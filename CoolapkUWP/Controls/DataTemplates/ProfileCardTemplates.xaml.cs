@@ -44,7 +44,7 @@ namespace CoolapkUWP.Controls.DataTemplates
             if (e.Key == Windows.System.VirtualKey.Enter || e.Key == Windows.System.VirtualKey.Space)
             {
                 FrameworkElement element = sender as FrameworkElement;
-                if (CardNavigationService.HandleCardTap(XamlHost, element.Tag))
+                if (AppServices.Navigation.HandleCardTap(XamlHost, element.Tag))
                 {
                     FlyoutBase?.Hide();
                 }
@@ -55,7 +55,7 @@ namespace CoolapkUWP.Controls.DataTemplates
         {
             if (e != null && !UIHelper.IsOriginSource(sender, e.OriginalSource)) { return; }
             FrameworkElement element = sender as FrameworkElement;
-            if (CardNavigationService.HandleCardTap(XamlHost, element.Tag))
+            if (AppServices.Navigation.HandleCardTap(XamlHost, element.Tag))
             {
                 FlyoutBase?.Hide();
             }
@@ -64,7 +64,7 @@ namespace CoolapkUWP.Controls.DataTemplates
         private void Button_Click(object sender, RoutedEventArgs e)
         {
             FrameworkElement element = sender as FrameworkElement;
-            if (CardNavigationService.HandleCardTap(XamlHost, element.Tag))
+            if (AppServices.Navigation.HandleCardTap(XamlHost, element.Tag))
             {
                 FlyoutBase?.Hide();
             }

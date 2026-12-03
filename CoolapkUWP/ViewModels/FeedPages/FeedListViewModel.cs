@@ -62,9 +62,9 @@ namespace CoolapkUWP.ViewModels.FeedPages
         /// <summary>
         /// 拉取详情并转换为指定类型的详情模型。
         /// </summary>
-        protected async Task<FeedListDetailBase> GetDetailAsync(UriType type, Func<JsonObject, FeedListDetailBase> fromJson)
+        protected async Task<FeedListDetailBase> GetDetailAsync(Uri uri, Func<JsonObject, FeedListDetailBase> fromJson)
         {
-            (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(type, ID));
+            (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(uri);
             if (!isSucceed) { return null; }
 
             JsonObject token = result.AsObject();

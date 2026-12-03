@@ -200,28 +200,21 @@ namespace CoolapkUWP.Models.Feeds
 
         private async Task LoadProductDetailAsync()
         {
-            Uri uri = ID > 0
-                ? UriHelper.GetUri(UriType.GetProductDetail, ID)
-                : string.IsNullOrEmpty(Title)
-                    ? null
-                    : UriHelper.GetUri(UriType.GetProductDetailByName, Title);
+            if (ID <= 0 && string.IsNullOrEmpty(Title)) { return; }
 
-            if (uri == null) { return; }
+            ApiResult<ProductDetailDto> result = ID > 0
+                ? await AppServices.Discovery.GetProductDetailAsync(ID.ToString())
+                : await AppServices.Discovery.GetProductDetailByNameAsync(Title);
+            if (!result.IsSuccess || result.Data == null) { return; }
 
-            (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(uri);
-            if (!isSucceed || result == null) { return; }
-
-            ProductDetailDto dto = DtoJson.Deserialize<ProductDetailDto>(result);
-            if (dto == null) { return; }
-
-            await WindowContext.DispatcherQueue.EnqueueAsync(() => ApplyProductDetail(dto));
+            await WindowContext.DispatcherQueue.EnqueueAsync(() => ApplyProductDetail(result.Data));
         }
 
         private async Task LoadTopicDetailAsync()
         {
             if (string.IsNullOrEmpty(Title)) { return; }
 
-            (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(UriType.GetTopicDetail, Title));
+            (bool isSucceed, JsonNode result) = await AppServices.Discovery.GetTopicDetailAsync(Title);
             if (!isSucceed || result == null) { return; }
 
             TopicDetailDto dto = DtoJson.Deserialize<TopicDetailDto>(result);

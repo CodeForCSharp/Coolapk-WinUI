@@ -49,7 +49,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
         internal ProfileFlyoutViewModel()
         {
             Provider = new CoolapkListProvider(
-                (_, __, ___) => UriHelper.GetUri(UriType.GetMyPageCard),
+                (_, __, ___) => CoolapkEndpoints.User.MyPageCard(),
                 GetEntities,
                 "entityType");
         }
@@ -73,7 +73,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
 
         private static async Task<ProfileDetailModel> GetFeedDetailAsync(string id)
         {
-            (bool isSucceed, JsonNode result) = await AppServices.RequestClient.GetDataAsync(UriHelper.GetUri(UriType.GetUserProfile, id));
+            (bool isSucceed, JsonNode result) = await AppServices.Users.GetProfileAsync(id);
             if (!isSucceed) { return null; }
 
             JsonObject detail = result.AsObject();

@@ -4,6 +4,7 @@ using CoolapkUWP.Helpers;
 using CoolapkUWP.Models;
 using CoolapkUWP.Models.Feeds;
 using CoolapkUWP.Models.Pages;
+using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels.DataSource;
 using CoolapkUWP.ViewModels.FeedPages;
 using CoolapkUWP.ViewModels.Providers;
@@ -52,77 +53,42 @@ namespace CoolapkUWP.Pages.FeedPages
                 case "CommentMe":
                     frame.Navigate(typeof(AdaptivePage), new AdaptiveViewModel(
                         new CoolapkListProvider(
-                            (p, firstItem, lastItem) =>
-                                UriHelper.GetUri(
-                                    UriType.GetNotifications,
-                                    "list",
-                                    p,
-                                    UriHelper.GetOptionalArg("firstItem", firstItem),
-                                    UriHelper.GetOptionalArg("lastItem", lastItem)),
+                            (p, firstItem, lastItem) => CoolapkEndpoints.Notification.List("list", p, firstItem, lastItem),
                             a => a.Select(o => NotificationModelFactory.CreateSimple(o.AsObject())),
                             "id")));
                     break;
                 case "AtMe":
                     frame.Navigate(typeof(AdaptivePage), new AdaptiveViewModel(
                         new CoolapkListProvider(
-                            (p, firstItem, lastItem) =>
-                                UriHelper.GetUri(
-                                    UriType.GetNotifications,
-                                    "atMeList",
-                                    p,
-                                    UriHelper.GetOptionalArg("firstItem", firstItem),
-                                    UriHelper.GetOptionalArg("lastItem", lastItem)),
+                            (p, firstItem, lastItem) => CoolapkEndpoints.Notification.List("atMeList", p, firstItem, lastItem),
                             a => DtoJson.DeserializeList<FeedDto>(a).Select(d => new FeedModel(d)),
                             "id")));
                     break;
                 case "AtCommentMe":
                     frame.Navigate(typeof(AdaptivePage), new AdaptiveViewModel(
                         new CoolapkListProvider(
-                            (p, firstItem, lastItem) =>
-                                UriHelper.GetUri(
-                                    UriType.GetNotifications,
-                                    "atCommentMeList",
-                                    p,
-                                    UriHelper.GetOptionalArg("firstItem", firstItem),
-                                    UriHelper.GetOptionalArg("lastItem", lastItem)),
+                            (p, firstItem, lastItem) => CoolapkEndpoints.Notification.List("atCommentMeList", p, firstItem, lastItem),
                             a => a.Select(o => NotificationModelFactory.CreateAtCommentMe(o.AsObject())),
                             "id")));
                     break;
                 case "FeedLike":
                     frame.Navigate(typeof(AdaptivePage), new AdaptiveViewModel(
                         new CoolapkListProvider(
-                            (p, firstItem, lastItem) =>
-                                UriHelper.GetUri(
-                                    UriType.GetNotifications,
-                                    "feedLikeList",
-                                    p,
-                                    UriHelper.GetOptionalArg("firstItem", firstItem),
-                                    UriHelper.GetOptionalArg("lastItem", lastItem)),
+                            (p, firstItem, lastItem) => CoolapkEndpoints.Notification.List("feedLikeList", p, firstItem, lastItem),
                             a => a.Select(o => NotificationModelFactory.CreateLike(o.AsObject())),
                             "id")));
                     break;
                 case "Follow":
                     frame.Navigate(typeof(AdaptivePage), new AdaptiveViewModel(
                         new CoolapkListProvider(
-                            (p, firstItem, lastItem) =>
-                                UriHelper.GetUri(
-                                    UriType.GetNotifications,
-                                    "contactsFollowList",
-                                    p,
-                                    UriHelper.GetOptionalArg("firstItem", firstItem),
-                                    UriHelper.GetOptionalArg("lastItem", lastItem)),
+                            (p, firstItem, lastItem) => CoolapkEndpoints.Notification.List("contactsFollowList", p, firstItem, lastItem),
                             a => a.Select(o => NotificationModelFactory.CreateSimple(o.AsObject())),
                             "id")));
                     break;
                 case "Message":
                     frame.Navigate(typeof(AdaptivePage), new AdaptiveViewModel(
                         new CoolapkListProvider(
-                            (p, firstItem, lastItem) =>
-                                UriHelper.GetUri(
-                                    UriType.GetChats,
-                                    p,
-                                    UriHelper.GetOptionalArg("firstItem", firstItem),
-                                    UriHelper.GetOptionalArg("lastItem", lastItem)),
+                            (p, firstItem, lastItem) => CoolapkEndpoints.Notification.Chats(p, firstItem, lastItem),
                             a => a.Select(o => NotificationModelFactory.CreateMessage(o.AsObject())),
                             "id")));
                     break;

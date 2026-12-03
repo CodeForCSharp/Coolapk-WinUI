@@ -266,28 +266,15 @@ namespace CoolapkUWP.Controls
 
         private async Task SendContent(HttpContent content)
         {
-            UriType type = (UriType)(-1);
-            switch (FeedType)
-            {
-                case CreateFeedType.Feed:
-                    type = UriType.CreateFeed;
-                    break;
-                case CreateFeedType.Reply:
-                    type = UriType.CreateFeedReply;
-                    break;
-                case CreateFeedType.ReplyReply:
-                    type = UriType.CreateReplyReply;
-                    break;
-            }
-
             try
             {
-                object[] arg = Array.Empty<object>();
-                if (type != UriType.CreateFeed)
+                ApiResult<JsonNode> result = FeedType switch
                 {
-                    arg = new object[] { ReplyID };
-                }
-                ApiResult<JsonNode> result = await AppServices.RequestClient.PostDataAsync(UriHelper.GetUri(type, arg), content);
+                    CreateFeedType.Feed => await AppServices.Feeds.CreateFeedAsync(content),
+                    CreateFeedType.Reply => await AppServices.Feeds.CreateFeedReplyAsync(ReplyID.ToString(), content),
+                    CreateFeedType.ReplyReply => await AppServices.Feeds.CreateReplyReplyAsync(ReplyID.ToString(), content),
+                    _ => ApiResult<JsonNode>.Failure("不支持的操作")
+                };
                 result.NotifyOnFailure().NotifyServerMessage();
                 if (result.IsSuccess)
                 {

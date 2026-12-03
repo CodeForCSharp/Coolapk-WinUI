@@ -3,6 +3,7 @@ using CoolapkUWP.Data.Dtos;
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models;
 using CoolapkUWP.Models.Feeds;
+using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels.DataSource;
 using CoolapkUWP.ViewModels.Providers;
 using System.Text.Json.Nodes;
@@ -19,14 +20,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
         public ReplyItemSource(string id) : base(id)
         {
             Provider = new CoolapkListProvider(
-                (p, firstItem, lastItem) =>
-                    UriHelper.GetUri(
-                        UriType.GetFeedReplies,
-                        id,
-                        replyListType,
-                        p,
-                        UriHelper.GetPagingArgs(p, firstItem, lastItem),
-                        authorOnly ? 1 : 0),
+                (p, firstItem, lastItem) => CoolapkEndpoints.Feed.Replies(id, replyListType, p, firstItem, lastItem, authorOnly),
                 GetReplies,
                 "id");
         }
