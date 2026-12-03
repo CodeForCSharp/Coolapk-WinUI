@@ -1,22 +1,13 @@
-using CoolapkUWP.Data;
-using CoolapkUWP.Data.Dtos;
-using CoolapkUWP.Helpers;
-using CoolapkUWP.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
-using System.Text.Json;
-using System.Text.Json.Nodes;
-using System;
-using System.Threading.Tasks;
-using Microsoft.UI.Xaml;
+using CoolapkUWP.Data.Dtos;
 
 namespace CoolapkUWP.Models
 {
+    /// <summary>
+    /// 通知未读计数纯模型（不包含定时器或网络请求逻辑）。
+    /// </summary>
     public partial class NotificationsModel : ObservableObject
     {
-        public static NotificationsModel Instance = new NotificationsModel();
-
-        private readonly DispatcherTimer timer;
-
         [ObservableProperty]
         public partial int BadgeNum { get; private set; }
 
@@ -44,56 +35,24 @@ namespace CoolapkUWP.Models
         [ObservableProperty]
         public partial int Notification { get; private set; }
 
-        public NotificationsModel()
+        public void Clear()
         {
-            Instance = Instance ?? this;
-            timer = new DispatcherTimer
-            {
-                Interval = TimeSpan.FromMinutes(1)
-            };
-            timer.Tick += async (o, a) =>
-            {
-                if (System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable())
-                {
-                    await Update();
-                }
-            };
-            timer.Start();
+            BadgeNum = FollowNum = MessageNum = AtMeNum = AtCommentMeNum = CommentMeNum = FeedLikeNum = CloudInstall = Notification = 0;
         }
 
-        ~NotificationsModel()
+        public void Apply(NotificationNumbersDto dto)
         {
-            Clear();
-            timer.Stop();
-        }
+            if (dto == null) { return; }
 
-        public void Clear() => BadgeNum = FollowNum = MessageNum = AtMeNum = AtCommentMeNum = CommentMeNum = FeedLikeNum = CloudInstall = Notification = 0;
-
-        public async Task Update()
-        {
-            try
-            {
-                ApiResult<NotificationNumbersDto> result = await AppServices.Notifications.GetNotificationNumbersAsync();
-                if (!result.IsSuccess || result.Data == null) { return; }
-                ChangeNumber(result.Data);
-            }
-            catch { Clear(); }
-        }
-
-        private void ChangeNumber(NotificationNumbersDto dto)
-        {
-            if (dto != null)
-            {
-                CloudInstall = dto.CloudInstall;
-                Notification = dto.Notification;
-                BadgeNum = dto.Badge;
-                FollowNum = dto.ContactsFollow;
-                MessageNum = dto.Message;
-                AtMeNum = dto.Atme;
-                AtCommentMeNum = dto.Atcommentme;
-                CommentMeNum = dto.Commentme;
-                FeedLikeNum = dto.Feedlike;
-            }
+            CloudInstall = dto.CloudInstall;
+            Notification = dto.Notification;
+            BadgeNum = dto.Badge;
+            FollowNum = dto.ContactsFollow;
+            MessageNum = dto.Message;
+            AtMeNum = dto.Atme;
+            AtCommentMeNum = dto.Atcommentme;
+            CommentMeNum = dto.Commentme;
+            FeedLikeNum = dto.Feedlike;
         }
     }
 }

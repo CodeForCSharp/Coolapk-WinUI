@@ -62,6 +62,8 @@
             x:Name="CategoryList"
             Grid.Column="0"
             ItemTemplate="{StaticResource CategoryTemplate}"
+            ItemsSource="{x:Bind ViewModel.CategoryTitles, Mode=OneWay}"
+            SelectedIndex="{x:Bind ViewModel.SelectedCategoryIndex, Mode=OneWay}"
             SelectionChanged="CategoryList_SelectionChanged"
             SelectionMode="Single" />
         <ListView
@@ -69,6 +71,7 @@
             Grid.Column="1"
             ItemContainerStyle="{StaticResource DefaultCardItemStyle}"
             ItemTemplate="{StaticResource DeviceTemplate}"
+            ItemsSource="{x:Bind ViewModel.Devices, Mode=OneWay}"
             SelectionMode="None"
             ShowsScrollingPlaceholders="False" />
     </Grid>

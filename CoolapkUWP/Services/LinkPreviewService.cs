@@ -1,8 +1,13 @@
+using CoolapkUWP.Common;
 using CoolapkUWP.Data.Dtos;
 using CoolapkUWP.Helpers;
+using CoolapkUWP.Models.Feeds;
+using CommunityToolkit.WinUI;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Net.Http;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace CoolapkUWP.Services
@@ -10,8 +15,81 @@ namespace CoolapkUWP.Services
     /// <summary>
     /// 链接卡片预览:请求酷安/哔哩哔哩/IT之家的外链数据并提取为 <see cref="LinkFeedDto"/>。
     /// </summary>
-    internal static class LinkPreviewService
+    internal static partial class LinkPreviewService
     {
+        [GeneratedRegex(@"/t.*?/([\d|\w]+)")]
+        private static partial Regex BilibiliFeedIdRegex();
+
+        [GeneratedRegex(@"[%26|%3F]id%3D([\d|\w]+)")]
+        private static partial Regex ITHomeFeedIdRegex();
+
+        public static async Task LoadIntoAsync(FeedModelBase feed)
+        {
+            if (feed == null || string.IsNullOrEmpty(feed.ExtraUrl)) { return; }
+            if (!feed.TryBeginLoadLinkPreview()) { return; }
+
+            try
+            {
+                string extraUrl = feed.ExtraUrl;
+                if (extraUrl.Contains("b23.tv") || extraUrl.Contains("t.cn"))
+                {
+                    Uri shortUri = extraUrl.ValidateAndGetUri();
+                    if (shortUri != null)
+                    {
+                        string expanded = await shortUri.ExpandShortUrlAsync().ConfigureAwait(false);
+                        if (!string.IsNullOrEmpty(expanded))
+                        {
+                            extraUrl = expanded;
+                        }
+                    }
+                }
+
+                string subtitle = extraUrl.ValidateAndGetUri() is Uri extraUri && extraUri != null
+                    ? extraUri.Host
+                    : extraUrl;
+
+                LinkFeedModel previewModel = null;
+                bool showPreview = false;
+
+                if (extraUrl.Contains("coolapk") && extraUrl.Contains("feed"))
+                {
+                    LinkFeedDto dto = await LoadAsync(new Uri(extraUrl), LinkType.Coolapk).ConfigureAwait(false);
+                    previewModel = new LinkFeedModel(dto, LinkType.Coolapk);
+                    showPreview = true;
+                }
+                else if (extraUrl.Contains("bilibili") && extraUrl.Contains("t.bilibili"))
+                {
+                    string id = BilibiliFeedIdRegex().Match(extraUrl).Groups[1].Value;
+                    Uri uri = CoolapkEndpoints.External.BilibiliFeed();
+                    using MultipartFormDataContent content = new MultipartFormDataContent { { new StringContent(id), "dynamic_id" } };
+                    LinkFeedDto dto = await LoadAsync(uri, LinkType.Bilibili, true, content).ConfigureAwait(false);
+                    previewModel = new LinkFeedModel(dto, LinkType.Bilibili);
+                    showPreview = true;
+                }
+                else if (extraUrl.Contains("ithome") && extraUrl.Contains("qcontent"))
+                {
+                    Uri uri = CoolapkEndpoints.External.ITHomeFeed(ITHomeFeedIdRegex().Match(extraUrl).Groups[1].Value);
+                    LinkFeedDto dto = await LoadAsync(uri, LinkType.ITHome).ConfigureAwait(false);
+                    previewModel = new LinkFeedModel(dto, LinkType.ITHome);
+                    showPreview = true;
+                }
+
+                var queue = WindowContext.DispatcherQueue;
+                if (queue != null && !queue.HasThreadAccess)
+                {
+                    await queue.EnqueueAsync(() => feed.ApplyLinkPreview(extraUrl, subtitle, previewModel, showPreview)).ConfigureAwait(false);
+                }
+                else
+                {
+                    feed.ApplyLinkPreview(extraUrl, subtitle, previewModel, showPreview);
+                }
+            }
+            catch (Exception ex)
+            {
+                AppServices.CreateLogger(nameof(LinkPreviewService)).LogWarning(ex, ex.ExceptionToMessage());
+            }
+        }
+
         public static async Task<LinkFeedDto> LoadAsync(Uri uri, LinkType type, bool isPost = false, MultipartFormDataContent content = null)
         {
             string result;

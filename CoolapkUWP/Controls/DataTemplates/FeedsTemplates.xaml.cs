@@ -61,33 +61,9 @@ namespace CoolapkUWP.Controls.DataTemplates
             _ = element.OpenLinkAsync(element.Tag.ToString());
         }
 
-        private void Button_Click(object sender, RoutedEventArgs e)
-        {
-            FrameworkElement element = sender as FrameworkElement;
-            switch (element.Name)
-            {
-                case "SeeAllButton":
-                    _ = element.NavigateAsync(typeof(AdaptivePage), AdaptiveViewModel.GetReplyListProvider(((FeedReplyModel)element.Tag).ID.ToString(), (FeedReplyModel)element.Tag));
-                    break;
-                default:
-                    _ = element.OpenLinkAsync((sender as FrameworkElement).Tag.ToString());
-                    break;
-            }
-        }
-
-        private void FeedButton_Click(object sender, RoutedEventArgs e)
-        {
-            FeedCommandService.HandleFeedButtonClick(sender as FrameworkElement, sender as FrameworkElement);
-        }
-
         private async void DeviceHyperlink_Click(Hyperlink sender, HyperlinkClickEventArgs args)
         {
             await ProductService.NavigateToProductAsync(sender, sender);
-        }
-
-        private void CopyMenuItem_Click(object sender, RoutedEventArgs e)
-        {
-            ClipboardHelper.SetText((sender as FrameworkElement).Tag.ToString());
         }
 
         private static readonly ConditionalWeakTable<UserControl, FrameworkElement> BtnsPanelCache = new ConditionalWeakTable<UserControl, FrameworkElement>();
@@ -95,6 +71,14 @@ namespace CoolapkUWP.Controls.DataTemplates
         private void UserControl_Loaded(object sender, RoutedEventArgs e)
         {
             UserControl_SizeChanged(sender, null);
+        }
+
+        private void FeedRoot_DataContextChanged(FrameworkElement sender, DataContextChangedEventArgs args)
+        {
+            if (args.NewValue is FeedModelBase feed)
+            {
+                _ = LinkPreviewService.LoadIntoAsync(feed);
+            }
         }
 
         private void UserControl_SizeChanged(object sender, SizeChangedEventArgs e)

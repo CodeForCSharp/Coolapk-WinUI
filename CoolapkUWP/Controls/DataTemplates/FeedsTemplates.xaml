@@ -43,6 +43,7 @@
         <UserControl
             x:Name="Root"
             Background="{StaticResource SystemControlTransparentBrush}"
+            DataContextChanged="FeedRoot_DataContextChanged"
             Tag="{x:Bind Url, Mode=OneWay}"
             Tapped="OnRootTapped">
             <UserControl.Resources>
@@ -69,22 +70,22 @@
                             IsChecked="{x:Bind IsCopyEnabled, Mode=TwoWay}" />
                         <MenuFlyoutItem
                             x:Uid="/Feed/CopyLink"
-                            Click="CopyMenuItem_Click"
-                            Tag="{x:Bind ShareUrl, Mode=OneWay}" />
+                            Command="{StaticResource CopyTextCommand}"
+                            CommandParameter="{x:Bind ShareUrl, Mode=OneWay}" />
                         <MenuFlyoutItem
                             x:Uid="/Feed/CopyAll"
-                            Click="CopyMenuItem_Click"
-                            Tag="{x:Bind Message, Converter={StaticResource HTMLToTextConverter}, Mode=OneWay}" />
+                            Command="{StaticResource CopyTextCommand}"
+                            CommandParameter="{x:Bind Message, Converter={StaticResource HTMLToTextConverter}, Mode=OneWay}" />
                         <MenuFlyoutItem
-                            Click="CopyMenuItem_Click"
-                            Tag="{x:Bind UserInfo.UserName, Converter={StaticResource StringFormatConverter}, ConverterParameter='@{0}', Mode=OneWay}"
+                            Command="{StaticResource CopyTextCommand}"
+                            CommandParameter="{x:Bind UserInfo.UserName, Converter={StaticResource StringFormatConverter}, ConverterParameter='@{0}', Mode=OneWay}"
                             Text="{x:Bind UserInfo.UserName, Converter={StaticResource StringFormatConverter}, ConverterParameter='复制 @{0}', Mode=OneWay}" />
                     </MenuFlyoutSubItem>
                     <MenuFlyoutItem
                         x:Name="PinTileButton"
                         x:Uid="/Feed/PinTile"
-                        Click="FeedButton_Click"
-                        Tag="{x:Bind}">
+                        Command="{StaticResource DisableCopyCommand}"
+                        CommandParameter="{x:Bind}">
                         <MenuFlyoutItem.Icon>
                             <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE840;" />
                         </MenuFlyoutItem.Icon>
@@ -92,8 +93,8 @@
                     <MenuFlyoutItem
                         x:Name="ReportButton"
                         x:Uid="/Feed/Report"
-                        Click="FeedButton_Click"
-                        Tag="{x:Bind ID, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://m.coolapk.com/mp/do?c=feed&amp;m=report&amp;type=feed&amp;id={0}', Mode=OneWay}">
+                        Command="{StaticResource OpenBrowserCommand}"
+                        CommandParameter="{x:Bind ID, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://m.coolapk.com/mp/do?c=feed&amp;m=report&amp;type=feed&amp;id={0}', Mode=OneWay}">
                         <MenuFlyoutItem.Icon>
                             <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE8F8;" />
                         </MenuFlyoutItem.Icon>
@@ -152,9 +153,9 @@
                         Padding="0"
                         VerticalAlignment="Center"
                         Background="{ThemeResource SystemControlTransparentBrush}"
-                        Click="Button_Click"
-                        Style="{StaticResource TransparentButtonStyle}"
-                        Tag="{x:Bind UserInfo.Url, Mode=OneWay}">
+                        Command="{StaticResource OpenLinkCommand}"
+                        CommandParameter="{x:Bind UserInfo.Url, Mode=OneWay}"
+                        Style="{StaticResource TransparentButtonStyle}">
                         <Border Width="40" Height="40" CornerRadius="20">
                             <controls:ImageEx
                                 Model="{x:Bind UserInfo.UserAvatar, Mode=OneWay}"
@@ -640,9 +641,9 @@
                         x:Uid="/Feed/LikeButton"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch"
-                        Click="FeedButton_Click"
-                        Style="{StaticResource TransparentButtonStyle}"
-                        Tag="{x:Bind}">
+                        Command="{StaticResource LikeFeedCommand}"
+                        CommandParameter="{x:Bind}"
+                        Style="{StaticResource TransparentButtonStyle}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon
                                 FontFamily="{StaticResource SymbolThemeFontFamily}"
@@ -669,9 +670,9 @@
                         Grid.Column="1"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch"
-                        Click="FeedButton_Click"
-                        Style="{StaticResource TransparentButtonStyle}"
-                        Tag="{x:Bind}">
+                        Command="{StaticResource ReplyFeedCommand}"
+                        CommandParameter="{x:Bind}"
+                        Style="{StaticResource TransparentButtonStyle}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon
                                 FontFamily="{StaticResource SymbolThemeFontFamily}"
@@ -691,10 +692,10 @@
                         Grid.Column="2"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch"
-                        Click="FeedButton_Click"
+                        Command="{StaticResource DisableCopyCommand}"
+                        CommandParameter="{x:Bind}"
                         Flyout="{StaticResource QRCodeFlyout}"
-                        Style="{StaticResource TransparentButtonStyle}"
-                        Tag="{x:Bind ShareUrl, Mode=OneWay}">
+                        Style="{StaticResource TransparentButtonStyle}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon
                                 FontFamily="{StaticResource SymbolThemeFontFamily}"
@@ -743,22 +744,22 @@
                             IsChecked="{x:Bind IsCopyEnabled, Mode=TwoWay}" />
                         <MenuFlyoutItem
                             x:Uid="/Feed/CopyLink"
-                            Click="CopyMenuItem_Click"
-                            Tag="{x:Bind ShareUrl, Mode=OneWay}" />
+                            Command="{StaticResource CopyTextCommand}"
+                            CommandParameter="{x:Bind ShareUrl, Mode=OneWay}" />
                         <MenuFlyoutItem
                             x:Uid="/Feed/CopyAll"
-                            Click="CopyMenuItem_Click"
-                            Tag="{x:Bind Message, Converter={StaticResource HTMLToTextConverter}, Mode=OneWay}" />
+                            Command="{StaticResource CopyTextCommand}"
+                            CommandParameter="{x:Bind Message, Converter={StaticResource HTMLToTextConverter}, Mode=OneWay}" />
                         <MenuFlyoutItem
-                            Click="CopyMenuItem_Click"
-                            Tag="{x:Bind UserInfo.UserName, Converter={StaticResource StringFormatConverter}, ConverterParameter='@{0}', Mode=OneWay}"
+                            Command="{StaticResource CopyTextCommand}"
+                            CommandParameter="{x:Bind UserInfo.UserName, Converter={StaticResource StringFormatConverter}, ConverterParameter='@{0}', Mode=OneWay}"
                             Text="{x:Bind UserInfo.UserName, Converter={StaticResource StringFormatConverter}, ConverterParameter='复制 @{0}', Mode=OneWay}" />
                     </MenuFlyoutSubItem>
                     <MenuFlyoutItem
                         x:Name="PinTileButton"
                         x:Uid="/Feed/PinTile"
-                        Click="FeedButton_Click"
-                        Tag="{x:Bind}">
+                        Command="{StaticResource DisableCopyCommand}"
+                        CommandParameter="{x:Bind}">
                         <MenuFlyoutItem.Icon>
                             <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE840;" />
                         </MenuFlyoutItem.Icon>
@@ -766,8 +767,8 @@
                     <MenuFlyoutItem
                         x:Name="ReportButton"
                         x:Uid="/Feed/Report"
-                        Click="FeedButton_Click"
-                        Tag="{x:Bind ID, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://m.coolapk.com/mp/do?c=feed&amp;m=report&amp;type=feed&amp;id={0}', Mode=OneWay}">
+                        Command="{StaticResource OpenBrowserCommand}"
+                        CommandParameter="{x:Bind ID, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://m.coolapk.com/mp/do?c=feed&amp;m=report&amp;type=feed&amp;id={0}', Mode=OneWay}">
                         <MenuFlyoutItem.Icon>
                             <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE8F8;" />
                         </MenuFlyoutItem.Icon>
@@ -800,9 +801,9 @@
                         Padding="0"
                         VerticalAlignment="Center"
                         Background="{ThemeResource SystemControlTransparentBrush}"
-                        Click="Button_Click"
-                        Style="{StaticResource TransparentButtonStyle}"
-                        Tag="{x:Bind UserInfo.Url, Mode=OneWay}">
+                        Command="{StaticResource OpenLinkCommand}"
+                        CommandParameter="{x:Bind UserInfo.Url, Mode=OneWay}"
+                        Style="{StaticResource TransparentButtonStyle}">
                         <Border Width="40" Height="40" CornerRadius="20">
                             <controls:ImageEx
                                 Model="{x:Bind UserInfo.UserAvatar, Mode=OneWay}"
@@ -938,9 +939,9 @@
                         x:Uid="/Feed/LikeButton"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch"
-                        Click="FeedButton_Click"
-                        Style="{StaticResource TransparentButtonStyle}"
-                        Tag="{x:Bind}">
+                        Command="{StaticResource LikeFeedCommand}"
+                        CommandParameter="{x:Bind}"
+                        Style="{StaticResource TransparentButtonStyle}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon
                                 FontFamily="{StaticResource SymbolThemeFontFamily}"
@@ -967,9 +968,9 @@
                         Grid.Column="1"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch"
-                        Click="FeedButton_Click"
-                        Style="{StaticResource TransparentButtonStyle}"
-                        Tag="{x:Bind}">
+                        Command="{StaticResource ReplyFeedCommand}"
+                        CommandParameter="{x:Bind}"
+                        Style="{StaticResource TransparentButtonStyle}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon
                                 FontFamily="{StaticResource SymbolThemeFontFamily}"
@@ -989,10 +990,10 @@
                         Grid.Column="2"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch"
-                        Click="FeedButton_Click"
+                        Command="{StaticResource DisableCopyCommand}"
+                        CommandParameter="{x:Bind}"
                         Flyout="{StaticResource QRCodeFlyout}"
-                        Style="{StaticResource TransparentButtonStyle}"
-                        Tag="{x:Bind ShareUrl, Mode=OneWay}">
+                        Style="{StaticResource TransparentButtonStyle}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon
                                 FontFamily="{StaticResource SymbolThemeFontFamily}"
@@ -1030,22 +1031,22 @@
                             IsChecked="{x:Bind IsCopyEnabled, Mode=TwoWay}" />
                         <MenuFlyoutItem
                             x:Uid="/Feed/CopyLink"
-                            Click="CopyMenuItem_Click"
-                            Tag="{x:Bind ShareUrl, Mode=OneWay}" />
+                            Command="{StaticResource CopyTextCommand}"
+                            CommandParameter="{x:Bind ShareUrl, Mode=OneWay}" />
                         <MenuFlyoutItem
                             x:Uid="/Feed/CopyAll"
-                            Click="CopyMenuItem_Click"
-                            Tag="{x:Bind Message, Converter={StaticResource HTMLToTextConverter}, Mode=OneWay}" />
+                            Command="{StaticResource CopyTextCommand}"
+                            CommandParameter="{x:Bind Message, Converter={StaticResource HTMLToTextConverter}, Mode=OneWay}" />
                         <MenuFlyoutItem
-                            Click="CopyMenuItem_Click"
-                            Tag="{x:Bind UserInfo.UserName, Converter={StaticResource StringFormatConverter}, ConverterParameter='@{0}', Mode=OneWay}"
+                            Command="{StaticResource CopyTextCommand}"
+                            CommandParameter="{x:Bind UserInfo.UserName, Converter={StaticResource StringFormatConverter}, ConverterParameter='@{0}', Mode=OneWay}"
                             Text="{x:Bind UserInfo.UserName, Converter={StaticResource StringFormatConverter}, ConverterParameter='复制 @{0}', Mode=OneWay}" />
                     </MenuFlyoutSubItem>
                     <MenuFlyoutItem
                         x:Name="ReportButton"
                         x:Uid="/Feed/Report"
-                        Click="FeedButton_Click"
-                        Tag="{x:Bind EntityID, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://m.coolapk.com/mp/do?c=feed&amp;m=report&amp;type=feed&amp;id={0}', Mode=OneWay}">
+                        Command="{StaticResource OpenBrowserCommand}"
+                        CommandParameter="{x:Bind EntityID, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://m.coolapk.com/mp/do?c=feed&amp;m=report&amp;type=feed&amp;id={0}', Mode=OneWay}">
                         <MenuFlyoutItem.Icon>
                             <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE8F8;" />
                         </MenuFlyoutItem.Icon>
@@ -1070,10 +1071,10 @@
                     <Button
                         Margin="4"
                         Padding="2"
-                        Click="FeedButton_Click"
+                        Command="{StaticResource OpenLinkCommand}"
+                        CommandParameter="{x:Bind UserInfo.Url, Mode=OneWay}"
                         Content="{x:Bind UserInfo.UserName, Mode=OneWay}"
-                        Style="{StaticResource TransparentButtonStyle}"
-                        Tag="{x:Bind UserInfo.Url, Mode=OneWay}" />
+                        Style="{StaticResource TransparentButtonStyle}" />
                     <TextBlock
                         Margin="4"
                         HorizontalAlignment="Left"
@@ -1124,18 +1125,18 @@
                             IsChecked="{x:Bind IsCopyEnabled, Mode=TwoWay}" />
                         <MenuFlyoutItem
                             x:Uid="/Feed/CopyAll"
-                            Click="CopyMenuItem_Click"
-                            Tag="{x:Bind Message, Converter={StaticResource HTMLToTextConverter}, Mode=OneWay}" />
+                            Command="{StaticResource CopyTextCommand}"
+                            CommandParameter="{x:Bind Message, Converter={StaticResource HTMLToTextConverter}, Mode=OneWay}" />
                         <MenuFlyoutItem
-                            Click="CopyMenuItem_Click"
-                            Tag="{x:Bind UserInfo.UserName, Converter={StaticResource StringFormatConverter}, ConverterParameter='@{0}', Mode=OneWay}"
+                            Command="{StaticResource CopyTextCommand}"
+                            CommandParameter="{x:Bind UserInfo.UserName, Converter={StaticResource StringFormatConverter}, ConverterParameter='@{0}', Mode=OneWay}"
                             Text="{x:Bind UserInfo.UserName, Converter={StaticResource StringFormatConverter}, ConverterParameter='复制 @{0}', Mode=OneWay}" />
                     </MenuFlyoutSubItem>
                     <MenuFlyoutItem
                         x:Name="ReportButton"
                         x:Uid="/Feed/Report"
-                        Click="FeedButton_Click"
-                        Tag="{x:Bind ID, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://m.coolapk.com/mp/do?c=feed&amp;m=report&amp;type=feed_reply&amp;id={0}', Mode=OneWay}">
+                        Command="{StaticResource OpenBrowserCommand}"
+                        CommandParameter="{x:Bind ID, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://m.coolapk.com/mp/do?c=feed&amp;m=report&amp;type=feed_reply&amp;id={0}', Mode=OneWay}">
                         <MenuFlyoutItem.Icon>
                             <FontIcon Glyph="&#xE8F8;" />
                         </MenuFlyoutItem.Icon>
@@ -1157,9 +1158,9 @@
                     Padding="0"
                     VerticalAlignment="Top"
                     Background="{ThemeResource SystemControlTransparentBrush}"
-                    Click="Button_Click"
-                    Style="{StaticResource TransparentButtonStyle}"
-                    Tag="{x:Bind UserInfo.Url, Mode=OneWay}">
+                    Command="{StaticResource OpenLinkCommand}"
+                    CommandParameter="{x:Bind UserInfo.Url, Mode=OneWay}"
+                    Style="{StaticResource TransparentButtonStyle}">
                     <Border Width="36" Height="36" CornerRadius="18">
                         <controls:ImageEx
                             Model="{x:Bind UserInfo.UserAvatar, Mode=OneWay}"
@@ -1239,9 +1240,9 @@
                                 MinWidth="0"
                                 Height="28"
                                 Padding="6,0"
-                                Click="FeedButton_Click"
-                                Style="{StaticResource TransparentButtonStyle}"
-                                Tag="{x:Bind}">
+                                Command="{StaticResource LikeFeedCommand}"
+                                CommandParameter="{x:Bind}"
+                                Style="{StaticResource TransparentButtonStyle}">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                     <FontIcon
                                         FontFamily="{StaticResource SymbolThemeFontFamily}"
@@ -1268,9 +1269,9 @@
                                 MinWidth="0"
                                 Height="28"
                                 Padding="6,0"
-                                Click="FeedButton_Click"
-                                Style="{StaticResource TransparentButtonStyle}"
-                                Tag="{x:Bind}">
+                                Command="{StaticResource ReplyFeedCommand}"
+                                CommandParameter="{x:Bind}"
+                                Style="{StaticResource TransparentButtonStyle}">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                     <FontIcon
                                         FontFamily="{StaticResource SymbolThemeFontFamily}"
@@ -1309,9 +1310,9 @@
                                 Padding="0"
                                 HorizontalAlignment="Left"
                                 HorizontalContentAlignment="Left"
-                                Click="Button_Click"
+                                Command="{StaticResource ShowRepliesCommand}"
+                                CommandParameter="{x:Bind}"
                                 Style="{StaticResource TransparentButtonStyle}"
-                                Tag="{x:Bind}"
                                 Visibility="{x:Bind ShowSeeAllReplies, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
                                 <TextBlock FontSize="15" Foreground="{ThemeResource CoolapkAccentBrush}">
                                     <Run Text="查看更多回复" />

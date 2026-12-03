@@ -24,19 +24,7 @@ namespace CoolapkUWP.Pages.FeedPages
     /// </summary>
     public sealed partial class NotificationsPage : PivotPageBase
     {
-        private NotificationsModel _notificationsModel = NotificationsModel.Instance;
-        public NotificationsModel NotificationsModel
-        {
-            get => _notificationsModel;
-            set
-            {
-                if (_notificationsModel != value)
-                {
-                    _notificationsModel = value;
-                    RaisePropertyChangedEvent();
-                }
-            }
-        }
+        public NotificationsModel NotificationsModel => AppServices.NotificationPolling.Model;
 
         public NotificationsPage() => InitializeComponent();
 
@@ -44,7 +32,7 @@ namespace CoolapkUWP.Pages.FeedPages
 
         protected override ObservableCollection<PivotItem> GetMainItems() => null;
 
-        protected override void OnPivotLoaded() => _ = NotificationsModel?.Update();
+        protected override void OnPivotLoaded() => _ = AppServices.NotificationPolling.RefreshAsync();
 
         protected override void NavigateToPage(PivotItem item, Frame frame)
         {
@@ -99,7 +87,7 @@ namespace CoolapkUWP.Pages.FeedPages
 
         private async Task Refresh(bool reset = false)
         {
-            await NotificationsModel?.Update();
+            await AppServices.NotificationPolling.RefreshAsync();
             if (refresh != null)
             {
                 await refresh(reset);

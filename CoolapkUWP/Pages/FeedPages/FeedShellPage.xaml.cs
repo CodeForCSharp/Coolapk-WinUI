@@ -52,16 +52,6 @@ namespace CoolapkUWP.Pages.FeedPages
             await Task.Delay(30);
         }
 
-        private void FeedButton_Click(object sender, RoutedEventArgs e)
-        {
-            FeedCommandService.HandleFeedButtonClick(sender as FrameworkElement, this);
-        }
-
-        private void CopyMenuItem_Click(object sender, RoutedEventArgs e)
-        {
-            ClipboardHelper.SetText((sender as FrameworkElement).Tag.ToString());
-        }
-
         private void ReplyFilter_Click(object sender, RoutedEventArgs e)
         {
             if (Provider.ItemSource?.FirstOrDefault()?.ItemSource is ReplyItemSource replies

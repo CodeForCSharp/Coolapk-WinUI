@@ -3,13 +3,23 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:converter="using:CoolapkUWP.Helpers.Converters"
-    xmlns:converters="using:CommunityToolkit.WinUI.Converters">
+    xmlns:converters="using:CommunityToolkit.WinUI.Converters"
+    xmlns:templates="using:CoolapkUWP.Controls.DataTemplates">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources />
                 <ResourceDictionary Source="ms-appx:///Themes/CustomStyles.xaml" />
             </ResourceDictionary.MergedDictionaries>
+
+            <templates:CopyTextCommand x:Key="CopyTextCommand" />
+            <templates:OpenLinkCommand x:Key="OpenLinkCommand" />
+            <templates:OpenBrowserCommand x:Key="OpenBrowserCommand" />
+            <templates:LikeFeedCommand x:Key="LikeFeedCommand" />
+            <templates:FollowEntityCommand x:Key="FollowEntityCommand" />
+            <templates:ReplyFeedCommand x:Key="ReplyFeedCommand" />
+            <templates:ShowRepliesCommand x:Key="ShowRepliesCommand" />
+            <templates:DisableCopyCommand x:Key="DisableCopyCommand" />
 
             <x:Double x:Key="Breakpoint640Plus">641</x:Double>
 

@@ -49,6 +49,7 @@ namespace CoolapkUWP
         protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {
             MainWindow = new Window();
+            MainWindow.Closed += (_, _) => (AppServices.NotificationPolling as IDisposable)?.Dispose();
             WindowHandle = WinRT.Interop.WindowNative.GetWindowHandle(MainWindow);
 
             var rootFrame = new Frame();

@@ -92,6 +92,7 @@
                         VerticalAlignment="Center"
                         IsTabStop="True"
                         ItemTemplateSelector="{StaticResource SearchTemplateSelector}"
+                        ItemsSource="{x:Bind ViewModel.SearchSuggestions, Mode=OneWay}"
                         QuerySubmitted="AutoSuggestBox_QuerySubmitted"
                         TextChanged="AutoSuggestBox_TextChanged">
                         <AutoSuggestBox.QueryIcon>
@@ -124,12 +125,12 @@
                                 Click="MenuFlyoutItem_Click"
                                 Tag="CreateFeed"
                                 Text="写动态"
-                                Visibility="{x:Bind UserName, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}">
+                                Visibility="{x:Bind ViewModel.UserName, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}">
                                 <MenuFlyoutItem.Icon>
                                     <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE932;" />
                                 </MenuFlyoutItem.Icon>
                             </MenuFlyoutItem>
-                            <MenuFlyoutSeparator Visibility="{x:Bind UserName, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}" />
+                            <MenuFlyoutSeparator Visibility="{x:Bind ViewModel.UserName, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}" />
                             <MenuFlyoutItem
                                 Click="MenuFlyoutItem_Click"
                                 Tag="Settings"
@@ -142,7 +143,7 @@
                                 Click="MenuFlyoutItem_Click"
                                 Tag="Logout"
                                 Text="注销"
-                                Visibility="{x:Bind UserName, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}">
+                                Visibility="{x:Bind ViewModel.UserName, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}">
                                 <MenuFlyoutItem.Icon>
                                     <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xF3B1;" />
                                 </MenuFlyoutItem.Icon>
@@ -151,7 +152,7 @@
                                 Click="MenuFlyoutItem_Click"
                                 Tag="Login"
                                 Text="登录"
-                                Visibility="{x:Bind UserName, Converter={StaticResource StringVisibilityConverter}, ConverterParameter='true', Mode=OneWay}">
+                                Visibility="{x:Bind ViewModel.UserName, Converter={StaticResource StringVisibilityConverter}, ConverterParameter='true', Mode=OneWay}">
                                 <MenuFlyoutItem.Icon>
                                     <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE78B;" />
                                 </MenuFlyoutItem.Icon>
@@ -174,7 +175,7 @@
                     </Button.Flyout>
                     <Border Width="28" Height="28" CornerRadius="14">
                         <controls:ImageEx
-                            Model="{x:Bind UserAvatar, Mode=OneWay}"
+                            Model="{x:Bind ViewModel.UserAvatar, Mode=OneWay}"
                             CornerRadius="14"
                             Stretch="Fill" />
                     </Border>
@@ -215,7 +216,7 @@
                         <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE8BD;" />
                     </muxc:NavigationViewItem.Icon>
                     <muxc:NavigationViewItem.InfoBadge>
-                        <muxc:InfoBadge Visibility="{x:Bind NotificationsModel.BadgeNum, Converter={StaticResource DoubleToVisibilityConverter}, Mode=OneWay}" Value="{x:Bind NotificationsModel.BadgeNum, Mode=OneWay}" />
+                        <muxc:InfoBadge Visibility="{x:Bind ViewModel.Notifications.BadgeNum, Converter={StaticResource DoubleToVisibilityConverter}, Mode=OneWay}" Value="{x:Bind ViewModel.Notifications.BadgeNum, Mode=OneWay}" />
                     </muxc:NavigationViewItem.InfoBadge>
                 </muxc:NavigationViewItem>
                 <muxc:NavigationViewItem x:Uid="/MainPage/Settings" Tag="Settings">

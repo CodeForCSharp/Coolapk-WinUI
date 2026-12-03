@@ -45,24 +45,14 @@ namespace CoolapkUWP.Controls
         public FeedShellDetailControl()
         {
             InitializeComponent();
-            DataContextChanged += (_, _) => FeedDetail = DataContext as FeedDetailModel;
-        }
-
-        private void Button_Click(object sender, RoutedEventArgs e)
-        {
-            FrameworkElement element = sender as FrameworkElement;
-            switch (element.Name)
+            DataContextChanged += (_, _) =>
             {
-                case "ReportButton":
-                    _ = this.NavigateAsync(typeof(BrowserPage), new BrowserViewModel(element.Tag.ToString()));
-                    break;
-                case "FollowButton":
-                    _ = FeedActionsService.ChangeFollowAsync(element.Tag as ICanFollow);
-                    break;
-                default:
-                    _ = this.OpenLinkAsync((sender as FrameworkElement).Tag as string);
-                    break;
-            }
+                FeedDetail = DataContext as FeedDetailModel;
+                if (FeedDetail != null)
+                {
+                    _ = LinkPreviewService.LoadIntoAsync(FeedDetail);
+                }
+            };
         }
 
         private void RelationFollowButton_Click(object sender, RoutedEventArgs e)
@@ -99,11 +89,6 @@ namespace CoolapkUWP.Controls
         private async void DeviceHyperlink_Click(Hyperlink sender, HyperlinkClickEventArgs args)
         {
             await ProductService.NavigateToProductAsync(this, sender);
-        }
-
-        private void CopyMenuItem_Click(object sender, RoutedEventArgs e)
-        {
-            ClipboardHelper.SetText((sender as FrameworkElement).Tag.ToString());
         }
 
         private void Flyout_Opened(object sender, object _)

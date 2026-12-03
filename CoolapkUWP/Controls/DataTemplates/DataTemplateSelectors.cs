@@ -139,24 +139,24 @@ namespace CoolapkUWP.Controls.DataTemplates
         {
             if (item is UserModel user)
             {
-                return user.Layout == EntityLayout.Mini ? MiniUser : User;
+                return EntityPresentationMapper.GetLayout(user) == EntityLayout.Mini ? MiniUser : User;
             }
             else if (item is SourceFeedModel feed)
             {
                 if (feed.IsRatingFeed) { return Rating; }
-                return feed.Layout == EntityLayout.FeedImageText ? FeedImageText : Feed;
+                return EntityPresentationMapper.GetLayout(feed) == EntityLayout.FeedImageText ? FeedImageText : Feed;
             }
             else if (item is CollectionModel collection)
             {
-                return collection.Layout == EntityLayout.Mini ? MiniIconLink : List;
+                return EntityPresentationMapper.GetLayout(collection) == EntityLayout.Mini ? MiniIconLink : List;
             }
             else if (item is FeedReplyModel) { return FeedReply; }
             else if (item is IndexPageModel indexPage)
             {
-                switch (indexPage.Kind)
+                switch (EntityPresentationMapper.GetKind(indexPage))
                 {
                     case EntityKind.Icon:
-                        return indexPage.Layout switch
+                        return EntityPresentationMapper.GetLayout(indexPage) switch
                         {
                             EntityLayout.SquareLink => SquareLinkCard,
                             EntityLayout.List => List,
@@ -273,7 +273,7 @@ namespace CoolapkUWP.Controls.DataTemplates
             }
             else if (item is IndexPageModel indexPage)
             {
-                switch (indexPage.Kind)
+                switch (EntityPresentationMapper.GetKind(indexPage))
                 {
                     case EntityKind.Icon: return IconLink;
                     case EntityKind.TextLink: return TextLink;

@@ -4,20 +4,14 @@ using CoolapkUWP.Data.Dtos;
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models.Images;
 using CoolapkUWP.Models.Users;
-using CoolapkUWP.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.WinUI;
 using CommunityToolkit.WinUI.Helpers;
-using Microsoft.Extensions.Logging;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net.Http;
-using System.Text.RegularExpressions;
 using System.Threading;
-using System.Threading.Tasks;
 using Microsoft.UI;
 using Windows.UI;
 
@@ -25,12 +19,6 @@ namespace CoolapkUWP.Models.Feeds
 {
     public partial class FeedModelBase : SourceFeedModel, ICanFollow, ICanLike, ICanReply, ICanStar
     {
-        [GeneratedRegex(@"/t.*?/([\d|\w]+)")]
-        private static partial Regex BilibiliFeedIdRegex();
-
-        [GeneratedRegex(@"[%26|%3F]id%3D([\d|\w]+)")]
-        private static partial Regex ITHomeFeedIdRegex();
-
         [ObservableProperty]
         public partial int LikeNum { get; set; }
 
@@ -124,23 +112,8 @@ namespace CoolapkUWP.Models.Feeds
         public ImageModel MediaPic { get; private set; }
         public SourceFeedModel SourceFeed { get; private set; }
 
-        private LinkFeedModel _linkSourceFeed;
-        public LinkFeedModel LinkSourceFeed
-        {
-            get
-            {
-                EnsureLinkSourceFeedLoaded();
-                return _linkSourceFeed;
-            }
-            private set
-            {
-                if (!ReferenceEquals(_linkSourceFeed, value))
-                {
-                    _linkSourceFeed = value;
-                    OnPropertyChanged();
-                }
-            }
-        }
+        [ObservableProperty]
+        public partial LinkFeedModel LinkSourceFeed { get; private set; }
 
         public List<VoteItem> VoteRows { get; private set; } = new List<VoteItem>();
         public List<RelationRowsItem> RelationRows { get; private set; } = new List<RelationRowsItem>();
@@ -336,84 +309,21 @@ namespace CoolapkUWP.Models.Feeds
         }
         private int _linkSourceFeedLoadState;
 
-        private void EnsureLinkSourceFeedLoaded()
+        internal bool TryBeginLoadLinkPreview()
+            => Interlocked.CompareExchange(ref _linkSourceFeedLoadState, 1, 0) == 0;
+
+        internal void ApplyLinkPreview(string resolvedUrl, string subtitle, LinkFeedModel previewModel, bool showPreview)
         {
-            if (string.IsNullOrEmpty(ExtraUrl)) { return; }
-            if (Interlocked.CompareExchange(ref _linkSourceFeedLoadState, 1, 0) != 0) { return; }
-            _ = LoadLinkSourceFeedAsync();
-        }
-
-        private async Task LoadLinkSourceFeedAsync()
-        {
-            try
+            if (!string.IsNullOrEmpty(resolvedUrl))
             {
-                if (ExtraUrl.Contains("b23.tv") || ExtraUrl.Contains("t.cn"))
-                {
-                    await ExpandShortUrlAsync();
-                }
-                else
-                {
-                    await BuildLinkSourceFeedAsync();
-                }
+                ExtraUrl = resolvedUrl;
             }
-            catch (Exception ex)
+            ExtraSubtitle = subtitle;
+            if (previewModel != null)
             {
-                AppServices.CreateLogger(nameof(FeedModelBase)).LogWarning(ex, ex.ExceptionToMessage());
+                LinkSourceFeed = previewModel;
             }
-        }
-
-        private async Task ExpandShortUrlAsync()
-        {
-            string expandedUrl = null;
-            try
-            {
-                Uri uri = ExtraUrl.ValidateAndGetUri();
-                if (uri != null)
-                {
-                    expandedUrl = await uri.ExpandShortUrlAsync();
-                }
-            }
-            catch (Exception ex)
-            {
-                AppServices.CreateLogger(nameof(FeedModelBase)).LogWarning(ex, ex.ExceptionToMessage());
-            }
-
-            await WindowContext.DispatcherQueue.EnqueueAsync(() =>
-            {
-                if (!string.IsNullOrEmpty(expandedUrl))
-                {
-                    ExtraUrl = expandedUrl;
-                }
-                _ = BuildLinkSourceFeedAsync();
-            });
-        }
-
-        private async Task BuildLinkSourceFeedAsync()
-        {
-            await WindowContext.DispatcherQueue.EnqueueAsync(async () =>
-            {
-                ExtraSubtitle = ExtraUrl.ValidateAndGetUri() is Uri ExtraUri && ExtraUri != null ? ExtraUri.Host : ExtraUrl;
-
-                if (ExtraUrl.Contains("coolapk") && ExtraUrl.Contains("feed"))
-                {
-                    LinkSourceFeed = new LinkFeedModel(await LinkPreviewService.LoadAsync(new Uri(ExtraUrl), LinkType.Coolapk), LinkType.Coolapk);
-                    ShowLinkSourceFeed = true;
-                }
-                else if (ExtraUrl.Contains("bilibili") && ExtraUrl.Contains("t.bilibili"))
-                {
-                    string id = BilibiliFeedIdRegex().Match(ExtraUrl).Groups[1].Value;
-                    Uri uri = CoolapkEndpoints.External.BilibiliFeed();
-                    MultipartFormDataContent content = new MultipartFormDataContent { { new StringContent(id), "dynamic_id" } };
-                    LinkSourceFeed = new LinkFeedModel(await LinkPreviewService.LoadAsync(uri, LinkType.Bilibili, true, content), LinkType.Bilibili);
-                    ShowLinkSourceFeed = true;
-                }
-                else if (ExtraUrl.Contains("ithome") && ExtraUrl.Contains("qcontent"))
-                {
-                    Uri uri = CoolapkEndpoints.External.ITHomeFeed(ITHomeFeedIdRegex().Match(ExtraUrl).Groups[1].Value);
-                    LinkSourceFeed = new LinkFeedModel(await LinkPreviewService.LoadAsync(uri, LinkType.ITHome), LinkType.ITHome);
-                    ShowLinkSourceFeed = true;
-                }
-            });
+            ShowLinkSourceFeed = showPreview;
         }
     }
 

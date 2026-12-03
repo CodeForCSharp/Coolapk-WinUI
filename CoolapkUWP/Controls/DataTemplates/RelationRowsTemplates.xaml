@@ -13,10 +13,10 @@
             MinHeight="0"
             Padding="0"
             VerticalAlignment="Center"
-            Click="Button_Click"
+            Command="{StaticResource OpenLinkCommand}"
+            CommandParameter="{x:Bind Url, Mode=OneWay}"
             CornerRadius="6"
-            Style="{StaticResource CoolapkCardButtonStyle}"
-            Tag="{x:Bind Url, Mode=OneWay}">
+            Style="{StaticResource CoolapkCardButtonStyle}">
             <Grid Margin="4,2">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />

@@ -174,22 +174,22 @@
                     </MenuFlyoutSubItem.Icon>
                     <MenuFlyoutItem
                         x:Uid="/Feed/CopyLink"
-                        Click="CopyMenuItem_Click"
-                        Tag="{x:Bind FeedDetail.ShareUrl, Mode=OneWay}" />
+                        Command="{StaticResource CopyTextCommand}"
+                        CommandParameter="{x:Bind FeedDetail.ShareUrl, Mode=OneWay}" />
                     <MenuFlyoutItem
                         x:Uid="/Feed/CopyAll"
-                        Click="CopyMenuItem_Click"
-                        Tag="{x:Bind FeedDetail.Message, Converter={StaticResource HTMLToTextConverter}, Mode=OneWay}" />
+                        Command="{StaticResource CopyTextCommand}"
+                        CommandParameter="{x:Bind FeedDetail.Message, Converter={StaticResource HTMLToTextConverter}, Mode=OneWay}" />
                     <MenuFlyoutItem
-                        Click="CopyMenuItem_Click"
-                        Tag="{x:Bind FeedDetail.UserInfo.UserName, Converter={StaticResource StringFormatConverter}, ConverterParameter='@{0}', Mode=OneWay}"
+                        Command="{StaticResource CopyTextCommand}"
+                        CommandParameter="{x:Bind FeedDetail.UserInfo.UserName, Converter={StaticResource StringFormatConverter}, ConverterParameter='@{0}', Mode=OneWay}"
                         Text="{x:Bind FeedDetail.UserInfo.UserName, Converter={StaticResource StringFormatConverter}, ConverterParameter='复制 @{0}', Mode=OneWay}" />
                 </MenuFlyoutSubItem>
                 <MenuFlyoutItem
                     x:Name="PinTileButton"
                     x:Uid="/Feed/PinTile"
-                    Click="Button_Click"
-                    Tag="{x:Bind FeedDetail, Mode=OneWay}">
+                    Command="{StaticResource DisableCopyCommand}"
+                    CommandParameter="{x:Bind FeedDetail, Mode=OneWay}">
                     <MenuFlyoutItem.Icon>
                         <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE840;" />
                     </MenuFlyoutItem.Icon>
@@ -197,8 +197,8 @@
                 <MenuFlyoutItem
                     x:Name="ReportButton"
                     x:Uid="/Feed/Report"
-                    Click="Button_Click"
-                    Tag="{x:Bind FeedDetail.ID, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://m.coolapk.com/mp/do?c=feed&amp;m=report&amp;type=feed&amp;id={0}', Mode=OneWay}">
+                    Command="{StaticResource OpenBrowserCommand}"
+                    CommandParameter="{x:Bind FeedDetail.ID, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://m.coolapk.com/mp/do?c=feed&amp;m=report&amp;type=feed&amp;id={0}', Mode=OneWay}">
                     <MenuFlyoutItem.Icon>
                         <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE8F8;" />
                     </MenuFlyoutItem.Icon>
@@ -359,9 +359,9 @@
                 <Button
                     Padding="0"
                     Background="{ThemeResource SystemControlTransparentBrush}"
-                    Click="Button_Click"
-                    Style="{StaticResource TransparentButtonStyle}"
-                    Tag="{x:Bind FeedDetail.UserInfo.Url, Mode=OneWay}">
+                    Command="{StaticResource OpenLinkCommand}"
+                    CommandParameter="{x:Bind FeedDetail.UserInfo.Url, Mode=OneWay}"
+                    Style="{StaticResource TransparentButtonStyle}">
                     <Grid Width="42" Height="42">
                         <Border Width="42" Height="42" CornerRadius="21">
                             <local:ImageEx
@@ -430,12 +430,12 @@
                     Padding="14,0"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Center"
-                    Click="Button_Click"
+                    Command="{StaticResource FollowEntityCommand}"
+                    CommandParameter="{x:Bind FeedDetail, Mode=OneWay}"
                     Content="{x:Bind FeedDetail.UserAction.FollowStatus, Mode=OneWay}"
                     CornerRadius="15"
                     FontSize="13"
                     Style="{StaticResource CoolapkOutlineButtonStyle}"
-                    Tag="{x:Bind FeedDetail, Mode=OneWay}"
                     ToolTipService.ToolTip="{x:Bind FeedDetail.UserAction.FollowStatus, Mode=OneWay}" />
             </Grid>
 

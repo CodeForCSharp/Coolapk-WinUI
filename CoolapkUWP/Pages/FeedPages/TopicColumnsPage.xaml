@@ -23,6 +23,8 @@
             x:Name="ColumnList"
             Grid.Column="0"
             ItemTemplate="{StaticResource ColumnTemplate}"
+            ItemsSource="{x:Bind ViewModel.ColumnTitles, Mode=OneWay}"
+            SelectedIndex="{x:Bind ViewModel.SelectedColumnIndex, Mode=OneWay}"
             SelectionChanged="ColumnList_SelectionChanged"
             SelectionMode="Single" />
         <Frame

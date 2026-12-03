@@ -34,6 +34,8 @@ namespace CoolapkUWP.Services
 
         public static INotificationApi Notifications { get; } = new NotificationApi(RequestClient);
 
+        public static INotificationPollingService NotificationPolling { get; } = new NotificationPollingService(Notifications, Auth, Settings, LoggerFactory);
+
         public static INavigationService Navigation { get; } = new NavigationService(Settings, HttpClient, ShellStatus, LoggerFactory);
 
         private static readonly Lazy<IImageCacheService> _imageCache =
