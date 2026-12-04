@@ -30,6 +30,7 @@ namespace CoolapkUWP.Controls
         private PivotHeader _pivotHeader;
         private ScrollViewer _scrollViewer;
         private EntityItemSource _watchedSource;
+        private bool _isUpdatingHeaderSelection;
 
         private double _topheight;
         private CompositionPropertySet _propSet;
@@ -288,6 +289,11 @@ namespace CoolapkUWP.Controls
             if (_listViewHeader != null)
             {
                 _listViewHeader.Loaded -= ListViewHeader_Loaded;
+                _listViewHeader.Unloaded -= ListViewHeader_Unloaded;
+            }
+            if (_scrollViewer != null)
+            {
+                _scrollViewer.ViewChanged -= ScrollViewer_ViewChanged;
             }
 
             _topHeader = (Grid)GetTemplateChild("TopHeader");
@@ -301,7 +307,6 @@ namespace CoolapkUWP.Controls
             }
             if (_pivotHeader != null)
             {
-                _pivotHeader.SelectedIndex = 0;
                 _pivotHeader.SelectionChanged += PivotHeader_SelectionChanged;
                 ApplyFlatTabs();
                 if (ShyHeaderItemSource != null)
@@ -311,6 +316,7 @@ namespace CoolapkUWP.Controls
             }
             if (_scrollViewer != null)
             {
+                _scrollViewer.ViewChanged += ScrollViewer_ViewChanged;
                 if (_progressProvider != null)
                 {
                     _progressProvider.ScrollViewer = _scrollViewer;
@@ -362,7 +368,10 @@ namespace CoolapkUWP.Controls
 
         private void PivotHeader_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (sender is not ListBox list || ShyHeaderItemSource == null) { return; }
+            if (_isUpdatingHeaderSelection || sender is not ListBox list || ShyHeaderItemSource == null || list.SelectedIndex < 0)
+            {
+                return;
+            }
 
             ShyHeaderSelectedIndex = list.SelectedIndex;
             IList<object> AddedItems = (from item in ShyHeaderItemSource
@@ -405,22 +414,36 @@ namespace CoolapkUWP.Controls
         {
             items = items ?? ShyHeaderItemSource;
             if (items == null) { return; }
+
+            // 先快照预期选中下标：给 PivotHeader.ItemsSource 重新赋值时 ListBox 会先把 SelectedIndex 清成 -1 并触发 SelectionChanged。
+            int index = ShyHeaderSelectedIndex;
+            if (index < 0 || index >= items.Count) { index = 0; }
+
             if (_pivotHeader != null)
             {
-                _pivotHeader.ItemsSource = (from item in items
-                                            select item?.Header ?? string.Empty).ToArray();
+                _isUpdatingHeaderSelection = true;
+                try
+                {
+                    _pivotHeader.ItemsSource = (from item in items
+                                                select item?.Header ?? string.Empty).ToArray();
+                    if (items.Count > 0)
+                    {
+                        _pivotHeader.SelectedIndex = index;
+                    }
+                }
+                finally
+                {
+                    _isUpdatingHeaderSelection = false;
+                }
             }
             bool showHeader = items.Count > 1;
             HeaderVisibility = showHeader ? Visibility.Visible : Visibility.Collapsed;
             HeaderRowHeight = showHeader ? GridLength.Auto : new GridLength(0);
             if (items.Count == 0) { return; }
 
-            // 选中下标可能在标签到达之前就被设过，而且数字没变时不会再通知。这里直接按当前下标绑一次列表。
-            int index = ShyHeaderSelectedIndex;
-            if (index < 0 || index >= items.Count) { index = 0; }
-            if (_pivotHeader != null && _pivotHeader.SelectedIndex != index)
+            if (ShyHeaderSelectedIndex != index)
             {
-                _pivotHeader.SelectedIndex = index;
+                ShyHeaderSelectedIndex = index;
             }
             else
             {
@@ -434,6 +457,19 @@ namespace CoolapkUWP.Controls
             if (index == null) { index = ShyHeaderSelectedIndex; }
             IList<FeedTabItem> items = ShyHeaderItemSource;
             if (items == null || index < 0 || index >= items.Count) { return; }
+
+            if (_pivotHeader != null && _pivotHeader.SelectedIndex != index.Value)
+            {
+                _isUpdatingHeaderSelection = true;
+                try
+                {
+                    _pivotHeader.SelectedIndex = index.Value;
+                }
+                finally
+                {
+                    _isUpdatingHeaderSelection = false;
+                }
+            }
 
             FeedTabItem item = items[index.Value];
             if (item == null) { return; }
@@ -486,6 +522,17 @@ namespace CoolapkUWP.Controls
             if (source is EntityItemSource entitySource && entitySource.Count == 0 && entitySource.HasMoreItems)
             {
                 _ = entitySource.Refresh();
+            }
+        }
+
+        private void ScrollViewer_ViewChanged(object sender, ScrollViewerViewChangedEventArgs e)
+        {
+            if (_scrollViewer == null || _scrollViewer.ScrollableHeight <= 0) { return; }
+            if (_scrollViewer.VerticalOffset >= _scrollViewer.ScrollableHeight - 240
+                && ItemsSource is ISupportIncrementalLoading { HasMoreItems: true } loader
+                && loader is not DataSourceBase { IsLoading: true })
+            {
+                _ = loader.LoadMoreItemsAsync(20);
             }
         }
 

@@ -8,6 +8,7 @@ using CommunityToolkit.WinUI.Helpers;
 using Microsoft.Extensions.Logging;
 using System.Text.Json.Nodes;
 using System;
+using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Runtime.InteropServices;
@@ -48,7 +49,15 @@ namespace CoolapkUWP
 
         protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {
-            MainWindow = new Window();
+            MainWindow = new Window
+            {
+                Title = ResourceLoader.GetForViewIndependentUse().GetString("AppName") ?? "酷安"
+            };
+            string iconPath = Path.Combine(AppContext.BaseDirectory, "favicon.ico");
+            if (File.Exists(iconPath))
+            {
+                MainWindow.AppWindow.SetIcon(iconPath);
+            }
             MainWindow.Closed += (_, _) => (AppServices.NotificationPolling as IDisposable)?.Dispose();
             WindowHandle = WinRT.Interop.WindowNative.GetWindowHandle(MainWindow);
 

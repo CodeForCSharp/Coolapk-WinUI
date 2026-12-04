@@ -109,9 +109,10 @@ namespace CoolapkUWP.ViewModels.DataSource
             }
             finally
             {
+                _busy = false;
+                _loading = null;
                 IsLoading = false;
                 LoadMoreCompleted?.Invoke();
-                _busy = false;
             }
         }
 

@@ -8,6 +8,8 @@
     <AssemblyTitle>CoolapkUWP</AssemblyTitle>
     <AssemblyDescription>一个基于 WinUI 3 平台的第三方酷安客户端</AssemblyDescription>
     <AssemblyProduct>CoolapkUWP</AssemblyProduct>
+    <Authors>HuiZhi</Authors>
+    <Company>HuiZhi</Company>
     <AssemblyCopyright>Copyright © 2017 - 2026 Coolapk UWP Project. All Rights Reserved.</AssemblyCopyright>
     <DefaultLanguage>zh-CN</DefaultLanguage>
     <ApplicationIcon>favicon.ico</ApplicationIcon>
@@ -77,6 +79,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="favicon.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <!-- Token V3 的签名数据表，见 Protocol/TokenCreator.cs。 -->
     <EmbeddedResource Include="Protocol\auth_blob.b64" LogicalName="CoolapkUWP.Protocol.auth_blob.b64" />
   </ItemGroup>

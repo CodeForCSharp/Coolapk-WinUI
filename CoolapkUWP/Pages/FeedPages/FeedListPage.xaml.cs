@@ -5,6 +5,7 @@ using CoolapkUWP.Models;
 using CoolapkUWP.Models.Images;
 using CoolapkUWP.Models.Pages;
 using CoolapkUWP.Pages.BrowserPages;
+using CoolapkUWP.ViewModels;
 using CoolapkUWP.ViewModels.BrowserPages;
 using CoolapkUWP.ViewModels.DataSource;
 using CoolapkUWP.ViewModels.FeedPages;
@@ -85,6 +86,7 @@ namespace CoolapkUWP.Pages.FeedPages
                 && Provider?.IsEqual(ViewModel) != true)
             {
                 Provider = ViewModel;
+                AttachLoadMoreHandlers(Provider);
                 if (Resources["FeedItemStyleSelector"] is FeedItemStyleSelector itemStyle)
                 {
                     itemStyle.UseFlatLayout = UseFlatLayout;
@@ -104,10 +106,15 @@ namespace CoolapkUWP.Pages.FeedPages
                 DataTemplateSelector selector = Resources["DetailTemplateSelector"] as DataTemplateSelector;
                 DetailControl.ContentTemplate = selector?.SelectTemplate(DetailControl.Content);
             }
+            else if (Provider != null)
+            {
+                AttachLoadMoreHandlers(Provider);
+            }
         }
 
         protected override void OnNavigatedFrom(NavigationEventArgs e)
         {
+            DetachLoadMoreHandlers(Provider);
             if (Provider != null && ListView.ShyHeaderSelectedIndex >= 0)
             {
                 Provider.SelectedTabIndex = ListView.ShyHeaderSelectedIndex;
@@ -117,14 +124,42 @@ namespace CoolapkUWP.Pages.FeedPages
 
         private async Task Refresh(bool reset = false)
         {
+            object previousSource = ListView.ItemsSource;
+            DetachLoadMoreHandlers(Provider);
             await Provider.Refresh(reset);
+            AttachLoadMoreHandlers(Provider);
             if (reset && Provider.ItemSource != null && Provider.ItemSource.Count > 0)
             {
                 ListView.ShyHeaderSelectedIndex = Provider.SelectedTabIndex;
             }
-            if (ListView.ItemsSource is EntityItemSource entities)
+            if (ListView.ItemsSource is EntityItemSource entities
+                && (ReferenceEquals(entities, previousSource) || (!entities.HasLoaded && !entities.IsLoading)))
             {
-                _ = entities.Refresh(true);
+                _ = entities.Refresh(reset);
+            }
+        }
+
+        private static void AttachLoadMoreHandlers(FeedListViewModel provider)
+        {
+            if (provider?.ItemSource == null) { return; }
+            foreach (FeedTabItem tab in provider.ItemSource)
+            {
+                if (tab?.ItemSource is not EntityItemSource source) { continue; }
+                source.LoadMoreStarted -= AppServices.ShellStatus.ShowProgressBar;
+                source.LoadMoreCompleted -= AppServices.ShellStatus.HideProgressBar;
+                source.LoadMoreStarted += AppServices.ShellStatus.ShowProgressBar;
+                source.LoadMoreCompleted += AppServices.ShellStatus.HideProgressBar;
+            }
+        }
+
+        private static void DetachLoadMoreHandlers(FeedListViewModel provider)
+        {
+            if (provider?.ItemSource == null) { return; }
+            foreach (FeedTabItem tab in provider.ItemSource)
+            {
+                if (tab?.ItemSource is not EntityItemSource source) { continue; }
+                source.LoadMoreStarted -= AppServices.ShellStatus.ShowProgressBar;
+                source.LoadMoreCompleted -= AppServices.ShellStatus.HideProgressBar;
             }
         }
 

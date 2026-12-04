@@ -108,9 +108,10 @@ namespace CoolapkUWP.ViewModels.FeedPages
 
         private static bool IsDetailTabSelected(string selected, ProductTab tab)
         {
-            if (string.IsNullOrEmpty(selected)) { return false; }
-            return string.Equals(selected, tab.PageName, StringComparison.Ordinal)
-                || string.Equals(selected, tab.Title, StringComparison.Ordinal);
+            if (string.IsNullOrWhiteSpace(selected)) { return false; }
+            string trimmed = selected.Trim();
+            return string.Equals(trimmed, tab.PageName, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(trimmed, tab.Title, StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary>
