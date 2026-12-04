@@ -39,23 +39,40 @@ namespace CoolapkUWP.Pages.FeedPages
             if (e.Parameter is AdaptiveViewModel ViewModel
                 && Provider?.IsEqual(ViewModel) != true)
             {
-                if (Provider != null)
-                {
-                    Provider.LoadMoreStarted -= AppServices.ShellStatus.ShowProgressBar;
-                    Provider.LoadMoreCompleted -= AppServices.ShellStatus.HideProgressBar;
-                }
+                DetachLoadMoreHandlers(Provider);
                 Provider = ViewModel;
-                Provider.LoadMoreStarted += AppServices.ShellStatus.ShowProgressBar;
-                Provider.LoadMoreCompleted += AppServices.ShellStatus.HideProgressBar;
-                await Refresh(true);
+                AttachLoadMoreHandlers(Provider);
+                if (e.NavigationMode != NavigationMode.Back || (!ViewModel.HasLoaded && !ViewModel.HasTabs))
+                {
+                    await Refresh(true);
+                }
+            }
+            else if (Provider != null)
+            {
+                AttachLoadMoreHandlers(Provider);
             }
         }
 
         protected override void OnNavigatedFrom(NavigationEventArgs e)
         {
             base.OnNavigatedFrom(e);
-            Provider.LoadMoreStarted -= AppServices.ShellStatus.ShowProgressBar;
-            Provider.LoadMoreCompleted -= AppServices.ShellStatus.HideProgressBar;
+            DetachLoadMoreHandlers(Provider);
+        }
+
+        private static void AttachLoadMoreHandlers(AdaptiveViewModel provider)
+        {
+            if (provider == null) { return; }
+            provider.LoadMoreStarted -= AppServices.ShellStatus.ShowProgressBar;
+            provider.LoadMoreCompleted -= AppServices.ShellStatus.HideProgressBar;
+            provider.LoadMoreStarted += AppServices.ShellStatus.ShowProgressBar;
+            provider.LoadMoreCompleted += AppServices.ShellStatus.HideProgressBar;
+        }
+
+        private static void DetachLoadMoreHandlers(AdaptiveViewModel provider)
+        {
+            if (provider == null) { return; }
+            provider.LoadMoreStarted -= AppServices.ShellStatus.ShowProgressBar;
+            provider.LoadMoreCompleted -= AppServices.ShellStatus.HideProgressBar;
         }
 
         private void Page_Loaded(object sender, RoutedEventArgs e)

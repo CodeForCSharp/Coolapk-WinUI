@@ -27,6 +27,8 @@ namespace CoolapkUWP.ViewModels.FeedPages
         [ObservableProperty]
         public partial List<FeedTabItem> ItemSource { get; protected set; }
 
+        public bool HasLoaded => FeedDetail != null && ItemSource != null;
+
         protected FeedShellViewModel(string id)
         {
             if (string.IsNullOrEmpty(id)) { throw new ArgumentException(nameof(id)); }

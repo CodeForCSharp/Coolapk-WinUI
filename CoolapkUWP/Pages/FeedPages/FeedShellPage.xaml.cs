@@ -47,7 +47,10 @@ namespace CoolapkUWP.Pages.FeedPages
                 && Provider?.IsEqual(ViewModel) != true)
             {
                 Provider = ViewModel;
-                await Provider.Refresh(true);
+                if (e.NavigationMode != NavigationMode.Back || !ViewModel.HasLoaded)
+                {
+                    await Provider.Refresh(true);
+                }
             }
             await Task.Delay(30);
         }

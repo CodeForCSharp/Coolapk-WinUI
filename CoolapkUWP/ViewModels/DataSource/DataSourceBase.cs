@@ -25,6 +25,8 @@ namespace CoolapkUWP.ViewModels.DataSource
 
         public bool HasMoreItems => _hasMoreItems;
 
+        public bool HasLoaded { get; private set; }
+
         private bool any;
         public bool Any
         {
@@ -88,6 +90,7 @@ namespace CoolapkUWP.ViewModels.DataSource
                 if (items != null)
                 {
                     _currentPage++;
+                    HasLoaded = true;
                 }
                 _hasMoreItems = items != null && items.Count > 0;
 
@@ -166,6 +169,7 @@ namespace CoolapkUWP.ViewModels.DataSource
 
             _currentPage = 1;
             _hasMoreItems = true;
+            HasLoaded = false;
 
             Clear();
             await LoadMoreItemsAsync(20);

@@ -90,7 +90,17 @@ namespace CoolapkUWP.Pages.FeedPages
                     itemStyle.UseFlatLayout = UseFlatLayout;
                     itemStyle.IsTopic = IsTopic;
                 }
-                await Refresh(true);
+                if (e.NavigationMode == NavigationMode.Back && ViewModel.HasLoaded)
+                {
+                    if (Provider.ItemSource != null && Provider.ItemSource.Count > 0)
+                    {
+                        ListView.ShyHeaderSelectedIndex = Provider.SelectedTabIndex;
+                    }
+                }
+                else
+                {
+                    await Refresh(true);
+                }
                 DataTemplateSelector selector = Resources["DetailTemplateSelector"] as DataTemplateSelector;
                 DetailControl.ContentTemplate = selector?.SelectTemplate(DetailControl.Content);
             }
@@ -98,6 +108,10 @@ namespace CoolapkUWP.Pages.FeedPages
 
         protected override void OnNavigatedFrom(NavigationEventArgs e)
         {
+            if (Provider != null && ListView.ShyHeaderSelectedIndex >= 0)
+            {
+                Provider.SelectedTabIndex = ListView.ShyHeaderSelectedIndex;
+            }
             base.OnNavigatedFrom(e);
         }
 

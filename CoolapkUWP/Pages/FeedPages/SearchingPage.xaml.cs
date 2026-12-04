@@ -54,7 +54,7 @@ namespace CoolapkUWP.Pages.FeedPages
                     }
                     else
                     {
-                        LoadSelectedTab(reset: true);
+                        LoadSelectedTab(reset: e.NavigationMode != NavigationMode.Back);
                     }
                 }
             }
@@ -75,7 +75,7 @@ namespace CoolapkUWP.Pages.FeedPages
             BindSource(source);
             refresh = resetFlag => source.Refresh(resetFlag);
             // 数据源必须先绑到列表上。否则这次加载结束时列表还看不到它，会把增量加载关掉。
-            if (reset || keywordChanged || source.Count == 0)
+            if (reset || (!source.HasLoaded && (keywordChanged || source.Count == 0)))
             {
                 _ = source.Refresh(true);
             }

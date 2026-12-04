@@ -38,7 +38,10 @@ namespace CoolapkUWP.Pages.FeedPages
         protected override async void OnNavigatedTo(NavigationEventArgs e)
         {
             base.OnNavigatedTo(e);
-            await Refresh(true);
+            if (e.NavigationMode != NavigationMode.Back || !Provider.HasTabs)
+            {
+                await Refresh(true);
+            }
             TabListView.SelectedIndex = Provider.SelectedIndex;
         }
 

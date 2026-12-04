@@ -139,7 +139,9 @@ namespace CoolapkUWP.ViewModels.FeedPages
         /// 打开页面时要停在的标签。没有指定时是第一项。
         /// </summary>
         [ObservableProperty]
-        public partial int SelectedTabIndex { get; protected set; }
+        public partial int SelectedTabIndex { get; set; }
+
+        public bool HasLoaded => Detail != null || (ItemSource != null && ItemSource.Count > 0);
 
         public abstract Task<FeedListDetailBase> GetDetail();
 
