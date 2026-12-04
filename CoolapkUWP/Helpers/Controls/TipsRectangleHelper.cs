@@ -307,26 +307,30 @@ namespace CoolapkUWP.Helpers
             {
                 object targetItem = e.AddedItems.FirstOrDefault();
                 TargetItemContainer = pivot.ContainerFromItem(targetItem);
-                if (TargetItemContainer == null) { return; }
-                UIElementCollection targetItemHeaders = pivot?.FindDescendant<PivotHeaderPanel>().Children;
+                if (TargetItemContainer is not PivotItem targetPivotItem) { return; }
+                UIElementCollection targetItemHeaders = pivot?.FindDescendant<PivotHeaderPanel>()?.Children;
+                if (targetItemHeaders == null) { return; }
+                string targetHeaderText = targetPivotItem.Header?.ToString();
                 foreach (UIElement header in targetItemHeaders)
                 {
-                    if (header is PivotHeaderItem item && item?.FindDescendant<TextBlock>().Text == (TargetItemContainer as PivotItem).Header.ToString())
+                    if (header is PivotHeaderItem item && item.FindDescendant<TextBlock>()?.Text == targetHeaderText)
                     {
-                        TargetItemTips = item?.FindDescendant(name);
+                        TargetItemTips = item.FindDescendant(name);
                         break;
                     }
                 }
 
                 object sourceItem = e.RemovedItems.FirstOrDefault();
                 SourceItemContainer = pivot.ContainerFromItem(sourceItem);
-                if (SourceItemContainer == null) { return; }
-                UIElementCollection sourceItemHeaders = pivot?.FindDescendant<PivotHeaderPanel>().Children;
+                if (SourceItemContainer is not PivotItem sourcePivotItem) { return; }
+                UIElementCollection sourceItemHeaders = pivot?.FindDescendant<PivotHeaderPanel>()?.Children;
+                if (sourceItemHeaders == null) { return; }
+                string sourceHeaderText = sourcePivotItem.Header?.ToString();
                 foreach (UIElement header in sourceItemHeaders)
                 {
-                    if (header is PivotHeaderItem item && item?.FindDescendant<TextBlock>().Text == (SourceItemContainer as PivotItem).Header.ToString())
+                    if (header is PivotHeaderItem item && item.FindDescendant<TextBlock>()?.Text == sourceHeaderText)
                     {
-                        SourceItemTips = item?.FindDescendant(name);
+                        SourceItemTips = item.FindDescendant(name);
                         break;
                     }
                 }

@@ -13,6 +13,17 @@
         x:Name="Pivot"
         Loaded="Pivot_Loaded"
         SelectionChanged="Pivot_SelectionChanged">
+        <Pivot.HeaderTemplate>
+            <DataTemplate x:DataType="feedpages:NotificationTabHeader">
+                <controls:StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBlock Text="{x:Bind Title}" />
+                    <muxc:InfoBadge
+                        VerticalAlignment="Center"
+                        Visibility="{x:Bind Count, Converter={StaticResource DoubleToVisibilityConverter}, Mode=OneWay}"
+                        Value="{x:Bind Count, Mode=OneWay}" />
+                </controls:StackPanel>
+            </DataTemplate>
+        </Pivot.HeaderTemplate>
         <Pivot.RightHeader>
             <Button
                 x:Name="RefreshButton"
@@ -27,75 +38,21 @@
             </Button>
         </Pivot.RightHeader>
         <PivotItem Tag="CommentMe">
-            <PivotItem.Header>
-                <controls:StackPanel Orientation="Horizontal" Spacing="4">
-                    <TextBlock x:Uid="/NotificationsPage/CommentMe" />
-                    <muxc:InfoBadge
-                        VerticalAlignment="Center"
-                        Visibility="{x:Bind NotificationsModel.CommentMeNum, Converter={StaticResource DoubleToVisibilityConverter}, Mode=OneWay}"
-                        Value="{x:Bind NotificationsModel.CommentMeNum, Mode=OneWay}" />
-                </controls:StackPanel>
-            </PivotItem.Header>
             <Frame />
         </PivotItem>
         <PivotItem Tag="AtMe">
-            <PivotItem.Header>
-                <controls:StackPanel Orientation="Horizontal" Spacing="4">
-                    <TextBlock x:Uid="/NotificationsPage/AtMe" />
-                    <muxc:InfoBadge
-                        VerticalAlignment="Center"
-                        Visibility="{x:Bind NotificationsModel.AtMeNum, Converter={StaticResource DoubleToVisibilityConverter}, Mode=OneWay}"
-                        Value="{x:Bind NotificationsModel.AtMeNum, Mode=OneWay}" />
-                </controls:StackPanel>
-            </PivotItem.Header>
             <Frame />
         </PivotItem>
         <PivotItem Tag="AtCommentMe">
-            <PivotItem.Header>
-                <controls:StackPanel Orientation="Horizontal" Spacing="4">
-                    <TextBlock x:Uid="/NotificationsPage/AtCommentMe" />
-                    <muxc:InfoBadge
-                        VerticalAlignment="Center"
-                        Visibility="{x:Bind NotificationsModel.AtCommentMeNum, Converter={StaticResource DoubleToVisibilityConverter}, Mode=OneWay}"
-                        Value="{x:Bind NotificationsModel.AtCommentMeNum, Mode=OneWay}" />
-                </controls:StackPanel>
-            </PivotItem.Header>
             <Frame />
         </PivotItem>
         <PivotItem Tag="FeedLike">
-            <PivotItem.Header>
-                <controls:StackPanel Orientation="Horizontal" Spacing="4">
-                    <TextBlock x:Uid="/NotificationsPage/FeedLike" />
-                    <muxc:InfoBadge
-                        VerticalAlignment="Center"
-                        Visibility="{x:Bind NotificationsModel.FeedLikeNum, Converter={StaticResource DoubleToVisibilityConverter}, Mode=OneWay}"
-                        Value="{x:Bind NotificationsModel.FeedLikeNum, Mode=OneWay}" />
-                </controls:StackPanel>
-            </PivotItem.Header>
             <Frame />
         </PivotItem>
         <PivotItem Tag="Follow">
-            <PivotItem.Header>
-                <controls:StackPanel Orientation="Horizontal" Spacing="4">
-                    <TextBlock x:Uid="/NotificationsPage/Follow" />
-                    <muxc:InfoBadge
-                        VerticalAlignment="Center"
-                        Visibility="{x:Bind NotificationsModel.FollowNum, Converter={StaticResource DoubleToVisibilityConverter}, Mode=OneWay}"
-                        Value="{x:Bind NotificationsModel.FollowNum, Mode=OneWay}" />
-                </controls:StackPanel>
-            </PivotItem.Header>
             <Frame />
         </PivotItem>
         <PivotItem Tag="Message">
-            <PivotItem.Header>
-                <controls:StackPanel Orientation="Horizontal" Spacing="4">
-                    <TextBlock x:Uid="/NotificationsPage/Message" />
-                    <muxc:InfoBadge
-                        VerticalAlignment="Center"
-                        Visibility="{x:Bind NotificationsModel.MessageNum, Converter={StaticResource DoubleToVisibilityConverter}, Mode=OneWay}"
-                        Value="{x:Bind NotificationsModel.MessageNum, Mode=OneWay}" />
-                </controls:StackPanel>
-            </PivotItem.Header>
             <Frame />
         </PivotItem>
     </Pivot>

@@ -1,22 +1,22 @@
 using CommunityToolkit.WinUI;
 using System;
+using System.Collections;
+using System.Collections.Specialized;
 using System.Linq;
 using System.Numerics;
-using System.Runtime.InteropServices.WindowsRuntime;
-using System.Threading;
-using System.Threading.Tasks;
 using Windows.Foundation;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Controls.Primitives;
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Services;
 using Microsoft.Extensions.Logging;
-using Microsoft.UI.Xaml.Data;
+using Microsoft.UI.Input;
 using Microsoft.UI.Xaml.Hosting;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
+using Windows.Foundation.Collections;
 
 // The Templated Control item template is documented at https://go.microsoft.com/fwlink/?LinkId=234235
 
@@ -24,7 +24,10 @@ namespace CoolapkUWP.Controls
 {
     public sealed partial class PivotHeader : ListBox
     {
-        private CancellationTokenSource cts;
+        private ScrollViewer _scrollViewer;
+        private long _pivotItemsSourceToken;
+        private INotifyCollectionChanged _pivotItemsCollection;
+        private bool _isSyncingSelection;
 
         #region Const Values
 
@@ -52,7 +55,9 @@ namespace CoolapkUWP.Controls
         {
             if (e.NewValue != e.OldValue)
             {
-                ((PivotHeader)d).SetPivot();
+                PivotHeader header = (PivotHeader)d;
+                header.DetachPivot(e.OldValue as Pivot);
+                header.SetPivot();
             }
         }
 
@@ -60,36 +65,222 @@ namespace CoolapkUWP.Controls
         {
             DefaultStyleKey = typeof(PivotHeader);
             SelectionChanged += ShyHeader_SelectionChanged;
+            Loaded += PivotHeader_Loaded;
+            SizeChanged += PivotHeader_SizeChanged;
+        }
+
+        protected override void OnApplyTemplate()
+        {
+            base.OnApplyTemplate();
+            _scrollViewer = GetTemplateChild("ScrollViewer") as ScrollViewer;
+            ScrollSelectedIntoView();
+        }
+
+        protected override void OnPointerWheelChanged(PointerRoutedEventArgs e)
+        {
+            if (_scrollViewer != null && _scrollViewer.ScrollableWidth > 0)
+            {
+                PointerPointProperties props = e.GetCurrentPoint(this).Properties;
+                if (!props.IsHorizontalMouseWheel && props.MouseWheelDelta != 0)
+                {
+                    // 纵向滚轮直接映射为横向滚动，方便桌面端鼠标浏览长标签栏。
+                    double target = Math.Clamp(
+                        _scrollViewer.HorizontalOffset - props.MouseWheelDelta,
+                        0,
+                        _scrollViewer.ScrollableWidth);
+                    if (Math.Abs(target - _scrollViewer.HorizontalOffset) > 0.5)
+                    {
+                        _scrollViewer.ChangeView(target, null, null, false);
+                        e.Handled = true;
+                        return;
+                    }
+                }
+            }
+
+            base.OnPointerWheelChanged(e);
+        }
+
+        private void PivotHeader_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (Pivot == null && Name == "ScrollablePivotHeader")
+            {
+                Pivot = this.FindAscendant<Pivot>();
+            }
+            if (Pivot != null)
+            {
+                SyncPivotHeaders();
+            }
+            ScrollSelectedIntoView();
+        }
+
+        private void PivotHeader_SizeChanged(object sender, SizeChangedEventArgs e)
+            => ScrollSelectedIntoView();
+
+        private void DetachPivot(Pivot oldPivot)
+        {
+            if (oldPivot == null) { return; }
+
+            if (_pivotItemsSourceToken != 0)
+            {
+                oldPivot.UnregisterPropertyChangedCallback(ItemsControl.ItemsSourceProperty, _pivotItemsSourceToken);
+                _pivotItemsSourceToken = 0;
+            }
+            if (_pivotItemsCollection != null)
+            {
+                _pivotItemsCollection.CollectionChanged -= PivotItemsSource_CollectionChanged;
+                _pivotItemsCollection = null;
+            }
+            oldPivot.Items.VectorChanged -= Pivot_ItemsVectorChanged;
+            oldPivot.SelectionChanged -= Pivot_SelectionChanged;
+            oldPivot.Loaded -= Pivot_Loaded;
         }
 
         private void SetPivot()
         {
             if (Pivot == null) { return; }
-            SetBinding(SelectedIndexProperty, new Binding
-            {
-                Source = Pivot,
-                Mode = BindingMode.TwoWay,
-                Path = new PropertyPath(nameof(SelectedIndex))
-            });
-            ItemCollection items = Pivot.Items;
-            ItemsSource = (from item in items
-                           where item is PivotItem
-                           select ((PivotItem)item).Header ?? string.Empty).ToArray();
-            HidePivotHeader();
+
+            _pivotItemsSourceToken = Pivot.RegisterPropertyChangedCallback(ItemsControl.ItemsSourceProperty, OnPivotItemsSourceChanged);
+            Pivot.Items.VectorChanged += Pivot_ItemsVectorChanged;
+            Pivot.SelectionChanged += Pivot_SelectionChanged;
+            Pivot.Loaded += Pivot_Loaded;
+            UpdatePivotItemsCollection();
+            SyncPivotHeaders();
         }
 
-        private async void HidePivotHeader()
+        private void UpdatePivotItemsCollection()
         {
-            cts?.Cancel();
-
-            cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
-            PivotPanel PivotPanel = (PivotPanel)await WaitForLoaded(Pivot, () => Pivot?.FindDescendant<PivotPanel>() as FrameworkElement, c => c != null, cts.Token);
-            Grid PivotLayoutElement = PivotPanel?.FindDescendant<Grid>();
-            if (PivotLayoutElement != null)
+            if (_pivotItemsCollection != null)
             {
-                PivotLayoutElement.RowDefinitions.First().Height = new GridLength(0, GridUnitType.Pixel);
+                _pivotItemsCollection.CollectionChanged -= PivotItemsSource_CollectionChanged;
+                _pivotItemsCollection = null;
+            }
+
+            if (Pivot?.ItemsSource is INotifyCollectionChanged notify)
+            {
+                _pivotItemsCollection = notify;
+                _pivotItemsCollection.CollectionChanged += PivotItemsSource_CollectionChanged;
             }
         }
+
+        private void Pivot_Loaded(object sender, RoutedEventArgs e) => SyncPivotHeaders();
+
+        private void OnPivotItemsSourceChanged(DependencyObject sender, DependencyProperty dp)
+        {
+            UpdatePivotItemsCollection();
+            SyncPivotHeaders();
+        }
+
+        private void PivotItemsSource_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e) => SyncPivotHeaders();
+
+        private void Pivot_ItemsVectorChanged(IObservableVector<object> sender, IVectorChangedEventArgs @event) => SyncPivotHeaders();
+
+        private void SyncPivotHeaders()
+        {
+            if (Pivot == null) { return; }
+
+            if (Pivot.HeaderTemplate != null && ItemTemplate != Pivot.HeaderTemplate)
+            {
+                ItemTemplate = Pivot.HeaderTemplate;
+            }
+
+            // WinUI 3 在 ItemsSource 属性变更回调触发时 Pivot.Items 可能尚未同步完成，优先直接枚举 ItemsSource。
+            object[] rawItems = Pivot.ItemsSource is IEnumerable source
+                ? source.Cast<object>().ToArray()
+                : Pivot.Items.ToArray();
+            if (rawItems.Length == 0 && Pivot.Items.Count > 0)
+            {
+                rawItems = Pivot.Items.ToArray();
+            }
+
+            object[] headers = rawItems
+                .Select(item => item is PivotItem pi ? (pi.Header ?? string.Empty) : (item ?? string.Empty))
+                .ToArray();
+
+            if (ItemsSource is object[] existing && existing.SequenceEqual(headers))
+            {
+                if (Pivot.SelectedIndex >= 0 && Pivot.SelectedIndex < headers.Length && SelectedIndex != Pivot.SelectedIndex)
+                {
+                    _isSyncingSelection = true;
+                    try { SelectedIndex = Pivot.SelectedIndex; }
+                    finally { _isSyncingSelection = false; }
+                    ScrollSelectedIntoView();
+                }
+                return;
+            }
+
+            _isSyncingSelection = true;
+            try
+            {
+                ItemsSource = headers;
+                int targetIndex = Pivot.SelectedIndex;
+                if (targetIndex >= 0 && targetIndex < headers.Length)
+                {
+                    SelectedIndex = targetIndex;
+                }
+            }
+            finally
+            {
+                _isSyncingSelection = false;
+            }
+
+            ScrollSelectedIntoView();
+        }
+
+        private void Pivot_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (Pivot == null || _isSyncingSelection) { return; }
+
+            if (Items.Count == 0 && (Pivot.ItemsSource != null || Pivot.Items.Count > 0))
+            {
+                SyncPivotHeaders();
+            }
+
+            int index = Pivot.SelectedIndex;
+            if (index >= 0 && index < Items.Count && SelectedIndex != index)
+            {
+                _isSyncingSelection = true;
+                try
+                {
+                    SelectedIndex = index;
+                }
+                finally
+                {
+                    _isSyncingSelection = false;
+                }
+            }
+        }
+
+        private void ScrollSelectedIntoView()
+        {
+            object selected = SelectedItem;
+            if (selected == null || _scrollViewer == null) { return; }
+
+            if (ContainerFromItem(selected) is FrameworkElement container)
+            {
+                BringContainerIntoView(container);
+            }
+            else
+            {
+                _ = DispatcherQueue?.TryEnqueue(() =>
+                {
+                    if (SelectedItem is object current && ContainerFromItem(current) is FrameworkElement realized)
+                    {
+                        BringContainerIntoView(realized);
+                    }
+                    else if (SelectedItem != null)
+                    {
+                        ScrollIntoView(SelectedItem);
+                    }
+                });
+            }
+        }
+
+        private static void BringContainerIntoView(FrameworkElement container)
+            => container.StartBringIntoView(new BringIntoViewOptions
+            {
+                AnimationDesired = true,
+                HorizontalAlignmentRatio = 0.5
+            });
 
         private void ShyHeader_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
@@ -97,6 +288,21 @@ namespace CoolapkUWP.Controls
             {
                 return;
             }
+
+            if (Pivot != null && !_isSyncingSelection && SelectedIndex >= 0 && SelectedIndex < Pivot.Items.Count && Pivot.SelectedIndex != SelectedIndex)
+            {
+                _isSyncingSelection = true;
+                try
+                {
+                    Pivot.SelectedIndex = SelectedIndex;
+                }
+                finally
+                {
+                    _isSyncingSelection = false;
+                }
+            }
+
+            ScrollSelectedIntoView();
 
             // 产品页的下划线是固定短线。这条缩放动画会把线留在隔壁标签上，清掉偏移后不再播。
             if (Style != null)
@@ -139,71 +345,9 @@ namespace CoolapkUWP.Controls
             }
 
             DependencyObject container = ContainerFromItem(item);
-            return container == null
+            return container == null || VisualTreeHelper.GetChildrenCount(container) == 0
                 ? null
                 : !(VisualTreeHelper.GetChild(container, 0) is Grid grid) ? null : grid.FindName("Indicator") as Rectangle;
-        }
-
-        private async Task<T> WaitForLoaded<T>(FrameworkElement element, Func<T> func, Predicate<T> pre, CancellationToken cancellationToken)
-        {
-            TaskCompletionSource<T> tcs = null;
-            try
-            {
-                tcs = new TaskCompletionSource<T>();
-                cancellationToken.ThrowIfCancellationRequested();
-                T result = func.Invoke();
-                if (pre(result))
-                {
-                    return result;
-                }
-
-                element.Loaded += Element_Loaded;
-
-                return await tcs.Task;
-
-            }
-            catch (Exception ex)
-            {
-                AppServices.CreateLogger(nameof(PivotHeader)).LogDebug(ex, ex.ExceptionToMessage());
-                element.Loaded -= Element_Loaded;
-                T result = func.Invoke();
-                if (pre(result))
-                {
-                    return result;
-                }
-            }
-
-            return default;
-
-
-            void Element_Loaded(object sender, RoutedEventArgs e)
-            {
-                if (tcs == null)
-                {
-                    return;
-                }
-
-                try
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    element.Loaded -= Element_Loaded;
-                    T _result = func.Invoke();
-                    if (pre(_result))
-                    {
-                        tcs.SetResult(_result);
-                    }
-                    else
-                    {
-                        tcs.SetCanceled();
-                    }
-                }
-                catch (Exception ex)
-                {
-                    AppServices.CreateLogger(nameof(PivotHeader)).LogDebug(ex, ex.ExceptionToMessage());
-                    System.Diagnostics.Debug.WriteLine("canceled");
-                }
-            }
-
         }
 
         private void TryStartAnimationWithScale(FrameworkElement newIndicator, FrameworkElement oldIndicator)
@@ -219,6 +363,10 @@ namespace CoolapkUWP.Controls
 
             Vector2 oldSize = new Vector2((float)oldIndicator.ActualWidth, (float)oldIndicator.ActualHeight);
             Vector2 newSize = new Vector2((float)newIndicator.ActualWidth, (float)newIndicator.ActualHeight);
+            if (oldSize.X <= 0 || oldSize.Y <= 0 || newSize.X <= 0 || newSize.Y <= 0)
+            {
+                return;
+            }
 
             Vector2 oldScale = oldSize / newSize;
             if (oldScale.Y < 0)

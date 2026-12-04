@@ -35,6 +35,8 @@
                 <Style TargetType="ListBoxItem">
                     <Setter Property="TabNavigation" Value="Local" />
                     <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="Padding" Value="12,8" />
+                    <Setter Property="MinHeight" Value="40" />
                     <Setter Property="VerticalAlignment" Value="Center" />
                     <Setter Property="HorizontalAlignment" Value="Center" />
                     <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -91,7 +93,7 @@
                                     <Border
                                         x:Name="IndicatorBorder"
                                         Grid.RowSpan="1"
-                                        Margin="16,0,16,4"
+                                        Margin="12,0,12,4"
                                         HorizontalAlignment="Center"
                                         VerticalAlignment="Bottom">
                                         <Rectangle
@@ -150,7 +152,7 @@
                                                         <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource TopNavigationViewItemForegroundSelected}" />
                                                     </ObjectAnimationUsingKeyFrames>
                                                     <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Indicator" Storyboard.TargetProperty="Fill">
-                                                        <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource NavigationViewSelectionIndicatorForeground}" />
+                                                        <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource CoolapkAccentBrush}" />
                                                     </ObjectAnimationUsingKeyFrames>
                                                 </Storyboard>
                                             </VisualState>
@@ -164,7 +166,7 @@
                                                         <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource TopNavigationViewItemForegroundSelected}" />
                                                     </ObjectAnimationUsingKeyFrames>
                                                     <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Indicator" Storyboard.TargetProperty="Fill">
-                                                        <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource NavigationViewSelectionIndicatorForeground}" />
+                                                        <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource CoolapkAccentBrush}" />
                                                     </ObjectAnimationUsingKeyFrames>
                                                 </Storyboard>
                                             </VisualState>
@@ -178,7 +180,7 @@
                                                         <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource TopNavigationViewItemForegroundSelectedPointerOver}" />
                                                     </ObjectAnimationUsingKeyFrames>
                                                     <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Indicator" Storyboard.TargetProperty="Fill">
-                                                        <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource NavigationViewSelectionIndicatorForeground}" />
+                                                        <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource CoolapkAccentBrush}" />
                                                     </ObjectAnimationUsingKeyFrames>
                                                 </Storyboard>
                                             </VisualState>
@@ -192,7 +194,7 @@
                                                         <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource TopNavigationViewItemForegroundSelectedPressed}" />
                                                     </ObjectAnimationUsingKeyFrames>
                                                     <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Indicator" Storyboard.TargetProperty="Fill">
-                                                        <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource NavigationViewSelectionIndicatorForeground}" />
+                                                        <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource CoolapkAccentBrush}" />
                                                     </ObjectAnimationUsingKeyFrames>
                                                 </Storyboard>
                                             </VisualState>
