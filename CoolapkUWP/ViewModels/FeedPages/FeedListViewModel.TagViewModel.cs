@@ -18,13 +18,21 @@ namespace CoolapkUWP.ViewModels.FeedPages
                     Detail = await GetDetail();
                     Title = (Detail as TopicDetail)?.Title;
                 }
-                if (ItemSource == null)
+                if (ItemSource == null || reset)
                 {
-                    List<FeedTabItem> ItemSource = new List<FeedTabItem>();
-                    AddTab(ItemSource, "最近回复", (p, firstItem, lastItem) => CoolapkEndpoints.Discovery.TagFeeds(ID, "lastupdate_desc", p, firstItem, lastItem));
-                    AddTab(ItemSource, "最近发布", (p, firstItem, lastItem) => CoolapkEndpoints.Discovery.TagFeeds(ID, "dateline_desc", p, firstItem, lastItem));
-                    AddTab(ItemSource, "热门动态", (p, firstItem, lastItem) => CoolapkEndpoints.Discovery.TagFeeds(ID, "popular", p, firstItem, lastItem));
-                    base.ItemSource = ItemSource;
+                    List<FeedTabItem> tabs = new List<FeedTabItem>();
+                    TopicDetail detail = Detail as TopicDetail;
+                    if (detail != null && detail.Tabs.Count > 0)
+                    {
+                        AddDetailTabs(tabs, detail.Tabs, detail.SelectedTabName);
+                    }
+                    else
+                    {
+                        AddTab(tabs, "最近回复", (p, firstItem, lastItem) => CoolapkEndpoints.Discovery.TagFeeds(ID, "lastupdate_desc", p, firstItem, lastItem));
+                        AddTab(tabs, "最近发布", (p, firstItem, lastItem) => CoolapkEndpoints.Discovery.TagFeeds(ID, "dateline_desc", p, firstItem, lastItem));
+                        AddTab(tabs, "热门动态", (p, firstItem, lastItem) => CoolapkEndpoints.Discovery.TagFeeds(ID, "popular", p, firstItem, lastItem));
+                    }
+                    ItemSource = tabs;
                 }
             }
 

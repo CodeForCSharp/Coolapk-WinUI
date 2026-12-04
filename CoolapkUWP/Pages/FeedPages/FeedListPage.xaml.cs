@@ -3,6 +3,7 @@ using CoolapkUWP.Helpers;
 using CoolapkUWP.Helpers.Controls;
 using CoolapkUWP.Models;
 using CoolapkUWP.Models.Images;
+using CoolapkUWP.Models.Pages;
 using CoolapkUWP.Pages.BrowserPages;
 using CoolapkUWP.ViewModels.BrowserPages;
 using CoolapkUWP.ViewModels.DataSource;
@@ -12,9 +13,11 @@ using System;
 using System.ComponentModel;
 using System.Threading.Tasks;
 using Windows.ApplicationModel.DataTransfer;
+using Windows.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 
 // https://go.microsoft.com/fwlink/?LinkId=234238 上介绍了“空白页”项模板
@@ -37,6 +40,8 @@ namespace CoolapkUWP.Pages.FeedPages
                     _provider = value;
                     RaisePropertyChangedEvent();
                     RaisePropertyChangedEvent(nameof(IsProduct));
+                    RaisePropertyChangedEvent(nameof(IsTopic));
+                    RaisePropertyChangedEvent(nameof(UseFlatLayout));
                     RaisePropertyChangedEvent(nameof(TabHeight));
                     RaisePropertyChangedEvent(nameof(ListPadding));
                 }
@@ -45,9 +50,13 @@ namespace CoolapkUWP.Pages.FeedPages
 
         public bool IsProduct => Provider is FeedListViewModel.ProductViewModel;
 
-        public double TabHeight => IsProduct ? 48 : 42;
+        public bool IsTopic => Provider is FeedListViewModel.TagViewModel;
 
-        public Thickness ListPadding => IsProduct ? new Thickness(0, 0, 0, 4) : new Thickness(12, 0, 12, 4);
+        public bool UseFlatLayout => IsProduct || IsTopic;
+
+        public double TabHeight => IsTopic ? 40 : (IsProduct ? 48 : 42);
+
+        public Thickness ListPadding => UseFlatLayout ? new Thickness(0, 0, 0, 4) : new Thickness(12, 0, 12, 4);
 
         public static CornerRadius LeftControlCornerRadius
         {
@@ -78,7 +87,8 @@ namespace CoolapkUWP.Pages.FeedPages
                 Provider = ViewModel;
                 if (Resources["FeedItemStyleSelector"] is FeedItemStyleSelector itemStyle)
                 {
-                    itemStyle.Product = IsProduct;
+                    itemStyle.UseFlatLayout = UseFlatLayout;
+                    itemStyle.IsTopic = IsTopic;
                 }
                 await Refresh(true);
                 DataTemplateSelector selector = Resources["DetailTemplateSelector"] as DataTemplateSelector;
@@ -193,6 +203,70 @@ namespace CoolapkUWP.Pages.FeedPages
             }
         }
 
+        private void TopicBanner_Loaded(object sender, RoutedEventArgs e)
+            => _ = ApplyTopicBannerColorAsync(sender as Border);
+
+        private void TopicBanner_DataContextChanged(FrameworkElement sender, DataContextChangedEventArgs args)
+            => _ = ApplyTopicBannerColorAsync(sender as Border);
+
+        private static async Task ApplyTopicBannerColorAsync(Border border)
+        {
+            if (border?.DataContext is not TopicDetail detail) { return; }
+
+            string uri = detail.Logo?.Uri;
+            if (string.IsNullOrEmpty(uri)) { return; }
+
+            Color? color = await ImageColorHelper.GetDominantColorAsync(uri);
+            if (color is Color c && border.IsLoaded && (border.DataContext as TopicDetail)?.Logo?.Uri == uri)
+            {
+                border.Background = CreateTopicBannerBrush(c);
+            }
+        }
+
+        private static Brush CreateTopicBannerBrush(Color c)
+        {
+            // 压暗过亮的主色调并垫高极暗色调，保证白色文字与半透明评分卡始终清晰。
+            double lum = (c.R * 299 + c.G * 587 + c.B * 114) / 1000.0;
+            if (lum > 115)
+            {
+                double scale = 115.0 / lum;
+                c = Color.FromArgb(255, (byte)(c.R * scale), (byte)(c.G * scale), (byte)(c.B * scale));
+            }
+            else if (lum < 36)
+            {
+                int boost = 36 - (int)lum;
+                c = Color.FromArgb(255, (byte)Math.Min(255, c.R + boost), (byte)Math.Min(255, c.G + boost), (byte)Math.Min(255, c.B + boost));
+            }
+
+            Color bottom = Color.FromArgb(
+                255,
+                (byte)(c.R * 0.85),
+                (byte)(c.G * 0.85),
+                (byte)(c.B * 0.85));
+
+            return new LinearGradientBrush
+            {
+                StartPoint = new Windows.Foundation.Point(0, 0),
+                EndPoint = new Windows.Foundation.Point(0, 1),
+                GradientStops =
+                {
+                    new GradientStop { Color = c, Offset = 0 },
+                    new GradientStop { Color = bottom, Offset = 1 }
+                }
+            };
+        }
+
+        private void TopicCreatorButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is FrameworkElement element && element.Tag is string url && !string.IsNullOrEmpty(url))
+            {
+                _ = this.OpenLinkAsync(url);
+            }
+        }
+
+        private void TopicRateButton_Click(object sender, RoutedEventArgs e)
+            => AppServices.ShellStatus.ShowMessage("暂不支持在此直接打分");
+
         private void RefreshButton_Click(object sender, RoutedEventArgs e) => _ = Refresh(true);
 
         private async void ListView_RefreshRequested(object sender, EventArgs e) => await Refresh(true);
@@ -211,14 +285,19 @@ namespace CoolapkUWP.Pages.FeedPages
 
         public Style ProductCard { get; set; }
 
+        public Style TopicCard { get; set; }
+
         public Style Flat { get; set; }
 
-        public bool Product { get; set; }
+        public bool UseFlatLayout { get; set; }
+
+        public bool IsTopic { get; set; }
 
         protected override Style SelectStyleCore(object item, DependencyObject container)
         {
-            if (Product && item is SortSelectCardModel) { return Flat ?? Card; }
-            return Product ? ProductCard ?? Card : Card;
+            if (UseFlatLayout && item is SortSelectCardModel) { return Flat ?? Card; }
+            if (IsTopic) { return TopicCard ?? ProductCard ?? Card; }
+            return UseFlatLayout ? ProductCard ?? Card : Card;
         }
     }
 }

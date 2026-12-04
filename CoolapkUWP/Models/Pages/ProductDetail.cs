@@ -157,43 +157,6 @@ namespace CoolapkUWP.Models.Pages
             return detail;
         }
 
-        private static List<ProductTab> ReadTabs(JsonObject json, out string selected)
-        {
-            selected = null;
-            List<ProductTab> tabs = new List<ProductTab>();
-            if (json == null) { return tabs; }
-
-            selected = json["selectedTab"]?.ToString() ?? json["selected_tab"]?.ToString();
-            AddTabs(tabs, AsArray(json["tabList"] ?? json["tab_list"]));
-            // 续航、到手价、跑分这类机型才有。Pixel 7 这份是空数组，标签就只有 tabList 那 6 个。
-            AddTabs(tabs, AsArray(json["subTab"] ?? json["sub_tab"]));
-            return tabs;
-        }
-
-        private static void AddTabs(List<ProductTab> tabs, JsonArray array)
-        {
-            if (array == null) { return; }
-
-            foreach (JsonObject item in array.OfType<JsonObject>())
-            {
-                string title = item["title"]?.ToString();
-                string url = item["url"]?.ToString() ?? item["pageUrl"]?.ToString() ?? item["page_url"]?.ToString();
-                string pageName = item["page_name"]?.ToString() ?? item["pageName"]?.ToString();
-                string subTitle = item["subTitle"]?.ToString() ?? item["sub_title"]?.ToString();
-                if (string.IsNullOrEmpty(title) && string.IsNullOrEmpty(pageName)) { continue; }
-                tabs.Add(new ProductTab(string.IsNullOrEmpty(title) ? pageName : title, url, pageName, subTitle));
-            }
-        }
-
-        private static JsonArray AsArray(JsonNode node)
-        {
-            if (node is JsonArray array) { return array; }
-            string text = node?.ToString();
-            if (string.IsNullOrEmpty(text) || text[0] != '[') { return null; }
-            try { return JsonNode.Parse(text) as JsonArray; }
-            catch (JsonException) { return null; }
-        }
-
         private static List<ProductRatingBar> ReadRatingBars(JsonObject json)
         {
             List<ProductRatingBar> bars = new List<ProductRatingBar>();
@@ -280,28 +243,6 @@ namespace CoolapkUWP.Models.Pages
             Name = name;
             Score = score;
             ScoreText = score.ToString("0.0");
-        }
-    }
-
-    /// <summary>
-    /// 产品详情 tabList 里的一项。没有 url 的标签只显示标题，不去猜列表地址。
-    /// </summary>
-    public class ProductTab
-    {
-        public string Title { get; }
-
-        public string Url { get; }
-
-        public string PageName { get; }
-
-        public string SubTitle { get; }
-
-        public ProductTab(string title, string url, string pageName, string subTitle)
-        {
-            Title = title ?? string.Empty;
-            Url = url ?? string.Empty;
-            PageName = pageName ?? string.Empty;
-            SubTitle = subTitle ?? string.Empty;
         }
     }
 

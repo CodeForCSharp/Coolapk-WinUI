@@ -82,6 +82,60 @@ namespace CoolapkUWP.ViewModels.FeedPages
         }
 
         /// <summary>
+        /// 将详情页下发的 tabList 填充到 <paramref name="tabs"/>，并定位默认选中标签。
+        /// </summary>
+        protected void AddDetailTabs(List<FeedTabItem> tabs, IReadOnlyList<ProductTab> detailTabs, string selectedTabName)
+        {
+            int selected = 0;
+            for (int i = 0; i < detailTabs.Count; i++)
+            {
+                ProductTab tab = detailTabs[i];
+                if (string.IsNullOrEmpty(tab.Url))
+                {
+                    tabs.Add(new FeedTabItem { Header = tab.Title, ItemSource = new FeedListItemSource(ID, null) });
+                }
+                else
+                {
+                    string url = tab.Url;
+                    string title = tab.Title;
+                    string subTitle = tab.SubTitle;
+                    AddTab(tabs, title, (p, firstItem, lastItem) => BuildDetailTabUri(url, title, subTitle, p, firstItem, lastItem));
+                }
+                if (IsDetailTabSelected(selectedTabName, tab)) { selected = i; }
+            }
+            SelectedTabIndex = selected;
+        }
+
+        private static bool IsDetailTabSelected(string selected, ProductTab tab)
+        {
+            if (string.IsNullOrEmpty(selected)) { return false; }
+            return string.Equals(selected, tab.PageName, StringComparison.Ordinal)
+                || string.Equals(selected, tab.Title, StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// 标签地址原样放进 dataList 的 url。空地址不会走到这里。
+        /// </summary>
+        private static Uri BuildDetailTabUri(string url, string title, string subTitle, int page, string firstItem, string lastItem)
+        {
+            string paging = page > 1
+                ? UriHelper.GetOptionalArg("firstItem", firstItem) + UriHelper.GetOptionalArg("lastItem", lastItem)
+                : string.Empty;
+            if (url.StartsWith("/v6/", StringComparison.Ordinal))
+            {
+                return CoolapkEndpoints.Discovery.IndexPage(url.Substring(3), page, paging);
+            }
+
+            string extra = "&title=" + Uri.EscapeDataString(title ?? string.Empty);
+            if (!string.IsNullOrEmpty(subTitle))
+            {
+                extra += "&subTitle=" + Uri.EscapeDataString(subTitle);
+            }
+            extra += "&page=" + page + paging;
+            return CoolapkEndpoints.Discovery.DataList(Uri.EscapeDataString(url), extra);
+        }
+
+        /// <summary>
         /// 打开页面时要停在的标签。没有指定时是第一项。
         /// </summary>
         [ObservableProperty]
