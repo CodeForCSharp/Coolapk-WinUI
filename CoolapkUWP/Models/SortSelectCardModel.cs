@@ -6,7 +6,7 @@ using System.Text.Json.Nodes;
 namespace CoolapkUWP.Models
 {
     [INotifyPropertyChanged]
-    internal partial class SortSelectCardModel : IndexPageHasEntitiesModel
+    public partial class SortSelectCardModel : IndexPageHasEntitiesModel
     {
         [ObservableProperty]
         public partial int SelectedIndex { get; set; }

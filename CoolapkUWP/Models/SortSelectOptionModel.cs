@@ -9,7 +9,7 @@ using System.Text.Json.Nodes;
 namespace CoolapkUWP.Models
 {
     [INotifyPropertyChanged]
-    internal partial class SortSelectOptionModel : IndexPageModel
+    public partial class SortSelectOptionModel : IndexPageModel
     {
         [ObservableProperty]
         public partial bool IsSelected { get; set; }

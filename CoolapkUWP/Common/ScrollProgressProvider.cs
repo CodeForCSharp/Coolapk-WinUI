@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 
 namespace CoolapkUWP.Common
 {
-    public class ScrollProgressProvider : DependencyObject
+    public partial class ScrollProgressProvider : DependencyObject
     {
         private readonly CompositionPropertySet propSet;
         private readonly ExpressionAnimation progressBind;

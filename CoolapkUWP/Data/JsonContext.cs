@@ -50,6 +50,10 @@ namespace CoolapkUWP.Data
     [JsonSerializable(typeof(UploadFileFragment))]
     [JsonSerializable(typeof(System.Collections.Generic.List<UploadFileFragment>))]
     [JsonSerializable(typeof(UploadFileFragment[]))]
+    [JsonSerializable(typeof(string))]
+    [JsonSerializable(typeof(bool))]
+    [JsonSerializable(typeof(int))]
+    [JsonSerializable(typeof(System.DateTime))]
     [JsonSerializable(typeof(Microsoft.UI.Xaml.ElementTheme))]
     internal partial class JsonContext : JsonSerializerContext
     {

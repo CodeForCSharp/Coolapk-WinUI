@@ -11,7 +11,7 @@ using System.Collections.Generic;
 
 namespace CoolapkUWP.Models
 {
-    internal class IndexPageHasEntitiesModel : Entity, IHasDescription
+    public class IndexPageHasEntitiesModel : Entity, IHasDescription
     {
         public string Url { get; private set; }
         public string Title { get; private set; }

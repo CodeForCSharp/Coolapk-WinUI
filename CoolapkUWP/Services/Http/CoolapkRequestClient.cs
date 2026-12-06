@@ -179,7 +179,7 @@ namespace CoolapkUWP.Services
                         if (!imageMap.TryGetValue(info.MD5, out UploadFileFragment image)) { continue; }
                         using (Stream stream = image.Bytes.GetStream())
                         {
-                            string response = await Task.Run(() => OSSUploadHelper.OssUpload(data.UploadPrepareInfo, info, stream, "image/png")).ConfigureAwait(false);
+                            string response = await OSSUploadHelper.OssUploadAsync(data.UploadPrepareInfo, info, stream, "image/png").ConfigureAwait(false);
                             if (!string.IsNullOrEmpty(response))
                             {
                                 try

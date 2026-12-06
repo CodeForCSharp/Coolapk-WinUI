@@ -5,6 +5,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using Windows.Storage;
 
 namespace CoolapkUWP.Services
@@ -27,6 +28,8 @@ namespace CoolapkUWP.Services
             EnsureDefaults();
         }
 
+        private JsonTypeInfo<T> GetTypeInfo<T>() => (JsonTypeInfo<T>)_options.GetTypeInfo(typeof(T));
+
         public T Get<T>(string key)
         {
             if (_cache.TryGetValue(key, out object cached))
@@ -39,7 +42,7 @@ namespace CoolapkUWP.Services
             {
                 try
                 {
-                    T deserialized = JsonSerializer.Deserialize<T>(str, _options);
+                    T deserialized = JsonSerializer.Deserialize(str, GetTypeInfo<T>());
                     _cache[key] = deserialized is null ? MissingSentinel : deserialized;
                     return deserialized;
                 }
@@ -64,7 +67,7 @@ namespace CoolapkUWP.Services
             }
             else
             {
-                _settings.Values[key] = JsonSerializer.Serialize(value, _options);
+                _settings.Values[key] = JsonSerializer.Serialize(value, GetTypeInfo<T>());
                 _cache[key] = value;
             }
         }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 
 namespace CoolapkUWP.Data
 {
@@ -19,28 +20,31 @@ namespace CoolapkUWP.Data
             Converters = { new LenientStringConverter(), new LenientNumberConverterFactory() }
         };
 
+        private static JsonTypeInfo<T> GetTypeInfo<T>()
+            => (JsonTypeInfo<T>)Options.GetTypeInfo(typeof(T));
+
         /// <summary>
         /// 单个节点反序列化为指定 DTO。
         /// </summary>
         public static TDto Deserialize<TDto>(JsonNode node)
-            => JsonSerializer.Deserialize<TDto>(node, Options);
+            => JsonSerializer.Deserialize(node, GetTypeInfo<TDto>());
 
         /// <summary>
         /// 直接从 JsonElement 反序列化为指定 DTO（避免经由 JsonNode 的二次解析）。
         /// </summary>
         public static TDto Deserialize<TDto>(JsonElement element)
-            => JsonSerializer.Deserialize<TDto>(element, Options);
+            => JsonSerializer.Deserialize(element, GetTypeInfo<TDto>());
 
         /// <summary>
         /// 一次性反序列化整个数组，避免逐节点对每个元素反复做"序列化 + 再解析"的往返。
         /// </summary>
         public static List<T> DeserializeList<T>(JsonNode node)
-            => JsonSerializer.Deserialize<List<T>>(node, Options) ?? new List<T>();
+            => JsonSerializer.Deserialize(node, GetTypeInfo<List<T>>()) ?? new List<T>();
 
         /// <summary>
         /// 直接从 JsonElement 反序列化整个数组。
         /// </summary>
         public static List<T> DeserializeList<T>(JsonElement element)
-            => JsonSerializer.Deserialize<List<T>>(element, Options) ?? new List<T>();
+            => JsonSerializer.Deserialize(element, GetTypeInfo<List<T>>()) ?? new List<T>();
     }
 }

@@ -10,7 +10,7 @@ using Windows.ApplicationModel.Resources;
 
 namespace CoolapkUWP.Models
 {
-    internal enum EntityType
+    public enum EntityType
     {
         Image,
         Others,

@@ -14,7 +14,7 @@ namespace CoolapkUWP.Pages.FeedPages
     /// <summary>
     /// 以 Pivot 为主体的标签页基类：统一"索引记忆 + 惰性导航 + 刷新委托"流程。
     /// </summary>
-    public abstract class PivotPageBase : Page, INotifyPropertyChanged
+    public abstract partial class PivotPageBase : Page, INotifyPropertyChanged
     {
         private static readonly ConcurrentDictionary<Type, int> pivotIndices = new ConcurrentDictionary<Type, int>();
 

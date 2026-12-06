@@ -8,7 +8,7 @@ using System.Text.Json.Nodes;
 
 namespace CoolapkUWP.Models
 {
-    internal class IndexPageModel : Entity, IHasDescription
+    public class IndexPageModel : Entity, IHasDescription
     {
         public string Url { get; private set; }
         public string Title { get; private set; }

@@ -328,7 +328,7 @@ namespace CoolapkUWP.Pages.FeedPages
         }
     }
 
-    public class FeedItemStyleSelector : StyleSelector
+    public sealed partial class FeedItemStyleSelector : StyleSelector
     {
         public Style Card { get; set; }
 

@@ -9,7 +9,7 @@ using System.Text.Json.Nodes;
 namespace CoolapkUWP.Models
 {
     [INotifyPropertyChanged]
-    internal partial class SelectorLinkModel : IndexPageModel
+    public partial class SelectorLinkModel : IndexPageModel
     {
         private const byte GreenR = 0x00;
         private const byte GreenG = 0xAA;

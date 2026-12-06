@@ -7,7 +7,7 @@ using System.Text.Json.Nodes;
 namespace CoolapkUWP.Models
 {
     [INotifyPropertyChanged]
-    internal partial class SelectorLinkCardModel : IndexPageHasEntitiesModel
+    public partial class SelectorLinkCardModel : IndexPageHasEntitiesModel
     {
         [ObservableProperty]
         public partial int SelectedIndex { get; set; }

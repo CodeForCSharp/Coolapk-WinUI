@@ -16,7 +16,7 @@ namespace CoolapkUWP.Helpers
     /// <summary>
     /// Based on <see cref="Material Libs" href="https://github.com/cnbluefire/MaterialLibs"./>
     /// </summary>
-    public class TipsRectangleHelper : DependencyObject
+    public partial class TipsRectangleHelper : DependencyObject
     {
         private static readonly Dictionary<string, TipsRectangleServiceItem> TokenRectangles = new Dictionary<string, TipsRectangleServiceItem>();
         private static readonly Collection<WeakReference<Selector>> Selectors = new Collection<WeakReference<Selector>>();
