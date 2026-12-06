@@ -9,8 +9,8 @@ namespace CoolapkUWP.Services
     public interface ICoolapkHttpClient
     {
         HttpClient Client { get; }
-        void SetSemaphoreSlim(int initialCount);
         void SetRequestHeaders();
+        void ApplyDefaultHeaders(HttpRequestMessage request);
         void SetLoginCookie();
         void SetLoginCookie(string uid, string userName, string token);
         void RemoveLoginCookie();

@@ -21,7 +21,6 @@ namespace CoolapkUWP.Services
         private readonly HttpClientHandler _clientHandler;
         private readonly Action<UISettingChangedType> _uiSettingChangedHandler;
         private readonly object _headerLock = new object();
-        private SemaphoreSlim _semaphoreSlim;
 
         public HttpClient Client { get; }
 
@@ -31,7 +30,6 @@ namespace CoolapkUWP.Services
             _tokenCreator = tokenCreator ?? throw new ArgumentNullException(nameof(tokenCreator));
             _logger = (loggerFactory ?? throw new ArgumentNullException(nameof(loggerFactory))).CreateLogger(nameof(CoolapkHttpClient));
 
-            _semaphoreSlim = new SemaphoreSlim(Math.Max(1, _settings.Get<int>(SettingKeys.SemaphoreSlimCount)));
             _clientHandler = new HttpClientHandler { CookieContainer = new CookieContainer() };
             var loggingHandler = new HttpLoggingHandler(loggerFactory, _clientHandler);
             var authHandler = new CoolapkAuthHandler(_settings, _tokenCreator, loggerFactory, SetRequestHeaders, loggingHandler);
@@ -47,11 +45,6 @@ namespace CoolapkUWP.Services
             ThemeHelper.UISettingChanged.Add(_uiSettingChangedHandler);
 
             SetRequestHeaders();
-        }
-
-        public void SetSemaphoreSlim(int initialCount)
-        {
-            Interlocked.Exchange(ref _semaphoreSlim, new SemaphoreSlim(Math.Max(1, initialCount)));
         }
 
         public void SetLoginCookie()
@@ -108,6 +101,24 @@ namespace CoolapkUWP.Services
                 Client.DefaultRequestHeaders.Add("X-App-Supported", TokenCreator.AppCode.ToString());
                 Client.DefaultRequestHeaders.Add("X-App-Code", TokenCreator.AppCode.ToString());
                 Client.DefaultRequestHeaders.Add("X-Api-Version", "16");
+            }
+        }
+
+        public void ApplyDefaultHeaders(HttpRequestMessage request)
+        {
+            if (request == null) { return; }
+
+            lock (_headerLock)
+            {
+                foreach (KeyValuePair<string, IEnumerable<string>> header in Client.DefaultRequestHeaders)
+                {
+                    if (string.Equals(header.Key, "User-Agent", StringComparison.OrdinalIgnoreCase)) { continue; }
+                    request.Headers.TryAddWithoutValidation(header.Key, header.Value);
+                }
+                foreach (ProductInfoHeaderValue ua in Client.DefaultRequestHeaders.UserAgent)
+                {
+                    request.Headers.UserAgent.Add(ua);
+                }
             }
         }
 

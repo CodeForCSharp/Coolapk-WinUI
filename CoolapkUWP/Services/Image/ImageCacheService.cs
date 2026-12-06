@@ -53,12 +53,12 @@ namespace CoolapkUWP.Services
         private BitmapImage _darkNoPicMode;
         private BitmapImage _whiteNoPicMode;
 
-        private Task<StorageFolder> _cacheFolderTask;
-        private Task _maintainTask;
+        private string _cacheFolderPath;
+        private int _maintainStarted;
 
         // 强缓存会被 UI 线程（读）与后台解码线程（写）同时访问，所有访问均需持有 _cacheLock。
         private readonly object _cacheLock = new object();
-        private readonly Dictionary<string, BitmapImage> _strongCache = new Dictionary<string, BitmapImage>();
+        private readonly Dictionary<string, (BitmapImage Bitmap, long Bytes)> _strongCache = new Dictionary<string, (BitmapImage, long)>();
         private readonly LinkedList<string> _lru = new LinkedList<string>();
         private readonly Dictionary<string, LinkedListNode<string>> _lruNodes = new Dictionary<string, LinkedListNode<string>>();
         // 按文件名聚合的宽度索引：fileName -> (decodePixelWidth -> cacheKey)，用于 O(宽度数) 查找最佳已缓存尺寸。
@@ -66,7 +66,7 @@ namespace CoolapkUWP.Services
         private long _strongCacheBytes;
 
         private readonly ConcurrentDictionary<string, Task<BitmapImage>> _inflightDecodes = new ConcurrentDictionary<string, Task<BitmapImage>>();
-        private readonly ConcurrentDictionary<string, Task<StorageFile>> _inflightDownloads = new ConcurrentDictionary<string, Task<StorageFile>>();
+        private readonly ConcurrentDictionary<string, Task<string>> _inflightDownloads = new ConcurrentDictionary<string, Task<string>>();
 
         private SemaphoreSlim _decodeSemaphore;
 
@@ -89,7 +89,6 @@ namespace CoolapkUWP.Services
 
             _decodeSemaphore = new SemaphoreSlim(Math.Max(1, _settings.Get<int>(SettingKeys.SemaphoreSlimCount)));
             _httpClient = new HttpClient();
-            CopyHeadersFromCoolapkHttp();
 
             DispatcherQueue dispatcher = WindowContext.DispatcherQueue;
             if (dispatcher != null)
@@ -112,23 +111,10 @@ namespace CoolapkUWP.Services
             Interlocked.Exchange(ref _decodeSemaphore, new SemaphoreSlim(Math.Max(1, initialCount)));
         }
 
-        private void CopyHeadersFromCoolapkHttp()
+        public async Task<BitmapImage> GetImageAsync(ImageType type, string url, bool isForce = false, int decodePixelWidth = 0, CancellationToken cancellationToken = default)
         {
-            HttpRequestHeaders headers = _httpClient.DefaultRequestHeaders;
-            headers.Clear();
-            foreach (KeyValuePair<string, IEnumerable<string>> header in _coolapkHttpClient.Client.DefaultRequestHeaders)
-            {
-                headers.Add(header.Key, header.Value);
-            }
-            headers.UserAgent.Clear();
-            foreach (ProductInfoHeaderValue ua in _coolapkHttpClient.Client.DefaultRequestHeaders.UserAgent)
-            {
-                headers.UserAgent.Add(ua);
-            }
-        }
+            cancellationToken.ThrowIfCancellationRequested();
 
-        public async Task<BitmapImage> GetImageAsync(ImageType type, string url, bool isForce = false, int decodePixelWidth = 0)
-        {
             url = SanitizeUrl(url);
             Uri uri = url.ValidateAndGetUri();
             if (uri == null) { return NoPic; }
@@ -154,7 +140,11 @@ namespace CoolapkUWP.Services
                 BitmapImage bitmap = null;
                 try
                 {
-                    bitmap = await GetBitmapAsync(uri, decodePixelWidth);
+                    bitmap = await GetBitmapAsync(uri, decodePixelWidth, cancellationToken);
+                }
+                catch (OperationCanceledException)
+                {
+                    throw;
                 }
                 catch (Exception ex)
                 {
@@ -232,30 +222,26 @@ namespace CoolapkUWP.Services
                 : url;
         }
 
-        private Task<StorageFolder> GetCacheFolderAsync()
+        private string GetCacheFolderPath()
         {
-            return _cacheFolderTask ??= GetCacheFolderCoreAsync();
-        }
+            string path = _cacheFolderPath;
+            if (path != null) { return path; }
 
-        private static async Task<StorageFolder> GetCacheFolderCoreAsync()
-        {
-            StorageFolder root = ApplicationData.Current.LocalCacheFolder;
-            string path = Path.Combine(root.Path, "ImageCache");
-            await root.CreateFolderAsync("ImageCache", CreationCollisionOption.OpenIfExists);
-            return await StorageFolder.GetFolderFromPathAsync(path);
+            path = Path.Combine(ApplicationData.Current.LocalCacheFolder.Path, "ImageCache");
+            Directory.CreateDirectory(path);
+            _cacheFolderPath = path;
+            return path;
         }
 
         private static string GetCacheFileName(Uri uri)
-        {
-            using SHA256 sha256 = SHA256.Create();
-            byte[] hash = sha256.ComputeHash(Encoding.UTF8.GetBytes(uri.ToString()));
-            return Convert.ToHexString(hash);
-        }
+            => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(uri.ToString())));
 
         private static string GetCacheKey(string fileName, int decodePixelWidth) => $"{fileName}|{decodePixelWidth}";
 
-        public async Task<BitmapImage> GetBitmapAsync(Uri uri, int decodePixelWidth)
+        public async Task<BitmapImage> GetBitmapAsync(Uri uri, int decodePixelWidth, CancellationToken cancellationToken = default)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             if (decodePixelWidth > MaxDecodePixelWidth) { decodePixelWidth = MaxDecodePixelWidth; }
 
             string fileName = GetCacheFileName(uri);
@@ -265,40 +251,59 @@ namespace CoolapkUWP.Services
             if (cached == null && decodePixelWidth > 0) { cached = GetBestFromStrongCache(fileName, decodePixelWidth); }
             if (cached != null) { return cached; }
 
-            if (_inflightDecodes.TryGetValue(key, out Task<BitmapImage> pending)) { return await pending; }
+            if (_inflightDecodes.TryGetValue(key, out Task<BitmapImage> pending))
+            {
+                return await pending.WaitAsync(cancellationToken);
+            }
 
             Task<BitmapImage> task = _inflightDecodes.GetOrAdd(key, _ => LoadAndCacheAsync(uri, fileName, decodePixelWidth, key));
             try
             {
-                return await task;
+                return await task.WaitAsync(cancellationToken);
             }
             finally
             {
-                // 用 TryRemove(KeyValuePair) 而非按 key 移除，避免误删并发加入的新任务。
-                _inflightDecodes.TryRemove(new KeyValuePair<string, Task<BitmapImage>>(key, task));
+                // 仅在共享任务已结束时清理；若仅当前调用方取消，由共享任务完成后的回调清理。
+                if (task.IsCompleted)
+                {
+                    _inflightDecodes.TryRemove(new KeyValuePair<string, Task<BitmapImage>>(key, task));
+                }
+                else
+                {
+                    _ = task.ContinueWith(
+                        static (t, state) =>
+                        {
+                            var (dict, k) = ((ConcurrentDictionary<string, Task<BitmapImage>>, string))state;
+                            dict.TryRemove(new KeyValuePair<string, Task<BitmapImage>>(k, t));
+                        },
+                        (_inflightDecodes, key),
+                        CancellationToken.None,
+                        TaskContinuationOptions.ExecuteSynchronously,
+                        TaskScheduler.Default);
+                }
             }
         }
 
         private async Task<BitmapImage> LoadAndCacheAsync(Uri uri, string fileName, int decodePixelWidth, string key)
         {
-            StorageFile file = await GetFileFromCacheAsync(uri);
-            BitmapImage bitmap = await DecodeAndCacheAsync(file, fileName, decodePixelWidth, key);
+            string filePath = await GetCacheFilePathAsync(uri);
+            BitmapImage bitmap = await DecodeAndCacheAsync(filePath, fileName, decodePixelWidth, key);
             if (bitmap != null) { return bitmap; }
 
             // 解码失败：文件头校验通过说明文件完好（可能为瞬态解码失败），仅重试一次解码；
             // 只有确认文件损坏才删除缓存并重新下载，避免破坏完好的缓存。
-            if (await TryValidateImageHeaderAsync(file))
+            if (await TryValidateImageHeaderAsync(filePath))
             {
-                return await DecodeAndCacheAsync(file, fileName, decodePixelWidth, key);
+                return await DecodeAndCacheAsync(filePath, fileName, decodePixelWidth, key);
             }
 
-            await file.DeleteAsync();
-            StorageFile fresh = await GetFileFromCacheAsync(uri);
-            bitmap = await DecodeAndCacheAsync(fresh, fileName, decodePixelWidth, key);
+            TryDeleteFile(filePath);
+            string freshPath = await GetCacheFilePathAsync(uri);
+            bitmap = await DecodeAndCacheAsync(freshPath, fileName, decodePixelWidth, key);
             if (bitmap != null) { return bitmap; }
-            if (!await TryValidateImageHeaderAsync(fresh))
+            if (!await TryValidateImageHeaderAsync(freshPath))
             {
-                await fresh.DeleteAsync();
+                TryDeleteFile(freshPath);
             }
             return null;
         }
@@ -307,19 +312,15 @@ namespace CoolapkUWP.Services
         /// 校验缓存文件的文件头是否为已知图片格式（PNG/JPEG/GIF/WebP/BMP），
         /// 用于区分"下载不完整的损坏文件"与"完好的但解码失败的文件"。
         /// </summary>
-        private async Task<bool> TryValidateImageHeaderAsync(StorageFile file)
+        private async Task<bool> TryValidateImageHeaderAsync(string filePath)
         {
             try
             {
-                using (IRandomAccessStream stream = await file.OpenReadAsync())
-                using (DataReader reader = new DataReader(stream.GetInputStreamAt(0)))
-                {
-                    uint loaded = await reader.LoadAsync(ImageHeaderLength);
-                    if (loaded < 4) { return false; }
-                    byte[] bytes = new byte[loaded];
-                    reader.ReadBytes(bytes);
-                    return HasImageSignature(bytes);
-                }
+                byte[] buffer = new byte[ImageHeaderLength];
+                using FileStream stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read, ImageHeaderLength, useAsync: true);
+                int read = await stream.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false);
+                if (read < 4) { return false; }
+                return HasImageSignature(buffer, read);
             }
             catch (Exception ex)
             {
@@ -328,35 +329,35 @@ namespace CoolapkUWP.Services
             }
         }
 
-        private static bool HasImageSignature(byte[] b)
+        private static bool HasImageSignature(byte[] b, int length)
         {
-            if (b.Length >= 8 && b[0] == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47 && b[4] == 0x0D)
+            if (length >= 8 && b[0] == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47 && b[4] == 0x0D)
             {
                 return true; // PNG
             }
-            if (b.Length >= 3 && b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF)
+            if (length >= 3 && b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF)
             {
                 return true; // JPEG
             }
-            if (b.Length >= 4 && b[0] == 'G' && b[1] == 'I' && b[2] == 'F' && b[3] == '8')
+            if (length >= 4 && b[0] == 'G' && b[1] == 'I' && b[2] == 'F' && b[3] == '8')
             {
                 return true; // GIF
             }
-            if (b.Length >= 12 && b[0] == 'R' && b[1] == 'I' && b[2] == 'F' && b[3] == 'F'
+            if (length >= 12 && b[0] == 'R' && b[1] == 'I' && b[2] == 'F' && b[3] == 'F'
                 && b[8] == 'W' && b[9] == 'E' && b[10] == 'B' && b[11] == 'P')
             {
                 return true; // WebP
             }
-            if (b.Length >= 2 && b[0] == 'B' && b[1] == 'M')
+            if (length >= 2 && b[0] == 'B' && b[1] == 'M')
             {
                 return true; // BMP
             }
             return false;
         }
 
-        private async Task<BitmapImage> DecodeAndCacheAsync(StorageFile file, string fileName, int decodePixelWidth, string key)
+        private async Task<BitmapImage> DecodeAndCacheAsync(string filePath, string fileName, int decodePixelWidth, string key)
         {
-            BitmapImage bitmap = await DecodeImageAsync(file, decodePixelWidth);
+            BitmapImage bitmap = await DecodeImageAsync(filePath, decodePixelWidth);
             if (bitmap != null)
             {
                 AddToStrongCache(fileName, decodePixelWidth, key, bitmap);
@@ -364,7 +365,7 @@ namespace CoolapkUWP.Services
             return bitmap;
         }
 
-        private async Task<BitmapImage> DecodeImageAsync(StorageFile file, int decodePixelWidth)
+        private async Task<BitmapImage> DecodeImageAsync(string filePath, int decodePixelWidth)
         {
             SemaphoreSlim semaphore = _decodeSemaphore;
             await semaphore.WaitAsync();
@@ -373,7 +374,8 @@ namespace CoolapkUWP.Services
                 try
                 {
                     BitmapImage bitmap = new BitmapImage();
-                    using (IRandomAccessStream stream = await file.OpenReadAsync())
+                    using (FileStream fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true))
+                    using (IRandomAccessStream stream = fileStream.AsRandomAccessStream())
                     {
                         (int width, int height) = await GetDecodeDimensionsAsync(stream, decodePixelWidth);
                         if (width > 0 && height > 0)
@@ -436,10 +438,10 @@ namespace CoolapkUWP.Services
         {
             lock (_cacheLock)
             {
-                if (_strongCache.TryGetValue(key, out BitmapImage bitmap))
+                if (_strongCache.TryGetValue(key, out (BitmapImage Bitmap, long Bytes) entry))
                 {
                     TouchLru(key);
-                    return bitmap;
+                    return entry.Bitmap;
                 }
                 return null;
             }
@@ -458,10 +460,10 @@ namespace CoolapkUWP.Services
                 foreach (KeyValuePair<int, string> entry in byWidth)
                 {
                     if (entry.Key < decodePixelWidth) { continue; }
-                    if (_strongCache.TryGetValue(entry.Value, out BitmapImage bitmap))
+                    if (_strongCache.TryGetValue(entry.Value, out (BitmapImage Bitmap, long Bytes) cached))
                     {
                         TouchLru(entry.Value);
-                        return bitmap;
+                        return cached.Bitmap;
                     }
                 }
                 return null;
@@ -481,7 +483,7 @@ namespace CoolapkUWP.Services
                 long size = EstimateBytes(bitmap);
                 if (size <= 0 || size > MaxCacheableImageBytes) { return; }
 
-                _strongCache[key] = bitmap;
+                _strongCache[key] = (bitmap, size);
                 _lruNodes[key] = _lru.AddFirst(key);
                 _strongCacheBytes += size;
 
@@ -508,9 +510,9 @@ namespace CoolapkUWP.Services
 
         private void RemoveFromStrongCache(string key)
         {
-            if (!_strongCache.Remove(key, out BitmapImage bitmap)) { return; }
+            if (!_strongCache.Remove(key, out (BitmapImage Bitmap, long Bytes) entry)) { return; }
             if (_lruNodes.Remove(key, out LinkedListNode<string> node)) { _lru.Remove(node); }
-            _strongCacheBytes -= EstimateBytes(bitmap);
+            _strongCacheBytes = Math.Max(0, _strongCacheBytes - entry.Bytes);
             RemoveFromFileIndex(key);
         }
 
@@ -553,47 +555,58 @@ namespace CoolapkUWP.Services
 
         public async Task<StorageFile> GetFileFromCacheAsync(Uri uri)
         {
-            _ = EnsureMaintainCacheAsync();
+            string filePath = await GetCacheFilePathAsync(uri).ConfigureAwait(false);
+            return await StorageFile.GetFileFromPathAsync(filePath);
+        }
 
-            StorageFolder folder = await GetCacheFolderAsync();
+        private Task<string> GetCacheFilePathAsync(Uri uri)
+        {
+            EnsureMaintainCacheStarted();
+
+            string folderPath = GetCacheFolderPath();
             string fileName = GetCacheFileName(uri);
-            StorageFile file = await folder.TryGetItemAsync(fileName) as StorageFile;
+            string filePath = Path.Combine(folderPath, fileName);
 
-            if (file != null)
+            if (File.Exists(filePath))
             {
-                StorageFile meta = await folder.TryGetItemAsync(GetMetaFileName(fileName)) as StorageFile;
-                StorageFile freshItem = meta ?? file;
-                Windows.Storage.FileProperties.BasicProperties props = await freshItem.GetBasicPropertiesAsync();
-                if (DateTimeOffset.Now - props.DateModified < CacheDuration)
+                string metaPath = Path.Combine(folderPath, GetMetaFileName(fileName));
+                DateTime lastWriteUtc = File.Exists(metaPath)
+                    ? File.GetLastWriteTimeUtc(metaPath)
+                    : File.GetLastWriteTimeUtc(filePath);
+
+                if (DateTime.UtcNow - lastWriteUtc < CacheDuration)
                 {
-                    return file;
+                    return Task.FromResult(filePath);
                 }
             }
 
-            return await DownloadToFileAsync(uri, folder, fileName);
+            return DownloadToFileAsync(uri, folderPath, fileName);
         }
 
-        private async Task<StorageFile> DownloadToFileAsync(Uri uri, StorageFolder folder, string fileName)
+        private async Task<string> DownloadToFileAsync(Uri uri, string folderPath, string fileName)
         {
-            Task<StorageFile> task = _inflightDownloads.GetOrAdd(fileName, _ => DownloadToFileCoreAsync(uri, folder, fileName));
+            Task<string> task = _inflightDownloads.GetOrAdd(fileName, _ => DownloadToFileCoreAsync(uri, folderPath, fileName));
             try
             {
-                return await task;
+                return await task.ConfigureAwait(false);
             }
             finally
             {
-                _inflightDownloads.TryRemove(new KeyValuePair<string, Task<StorageFile>>(fileName, task));
+                _inflightDownloads.TryRemove(new KeyValuePair<string, Task<string>>(fileName, task));
             }
         }
 
-        private async Task<StorageFile> DownloadToFileCoreAsync(Uri uri, StorageFolder folder, string fileName)
+        private async Task<string> DownloadToFileCoreAsync(Uri uri, string folderPath, string fileName)
         {
-            StorageFile existing = await folder.TryGetItemAsync(fileName) as StorageFile;
+            string filePath = Path.Combine(folderPath, fileName);
+            bool hasExisting = File.Exists(filePath);
 
             using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, uri);
-            if (existing != null)
+            _coolapkHttpClient.ApplyDefaultHeaders(request);
+
+            if (hasExisting)
             {
-                (string etag, DateTimeOffset lastModified) = await ReadMetaAsync(folder, fileName);
+                (string etag, DateTimeOffset lastModified) = await ReadMetaAsync(folderPath, fileName).ConfigureAwait(false);
                 if (!string.IsNullOrEmpty(etag) && EntityTagHeaderValue.TryParse(etag, out EntityTagHeaderValue etagValue))
                 {
                     request.Headers.IfNoneMatch.Add(etagValue);
@@ -604,34 +617,38 @@ namespace CoolapkUWP.Services
                 }
             }
 
-            using HttpResponseMessage response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+            using HttpResponseMessage response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
 
-            if (response.StatusCode == HttpStatusCode.NotModified && existing != null)
+            if (response.StatusCode == HttpStatusCode.NotModified && hasExisting)
             {
-                await WriteMetaAsync(folder, fileName, response.Headers.ETag?.ToString(), response.Content.Headers.LastModified);
-                return existing;
+                bool wroteMeta = await WriteMetaAsync(folderPath, fileName, response.Headers.ETag?.ToString(), response.Content.Headers.LastModified).ConfigureAwait(false);
+                if (!wroteMeta)
+                {
+                    try { File.SetLastWriteTimeUtc(filePath, DateTime.UtcNow); } catch { /* 刷新时间戳失败可忽略 */ }
+                }
+                return filePath;
             }
 
             response.EnsureSuccessStatusCode();
 
-            // 先写入临时文件，成功后再替换正式缓存文件，避免下载中断留下截断的坏文件。
-            StorageFile tempFile = await folder.CreateFileAsync(GetTempFileName(fileName), CreationCollisionOption.ReplaceExisting);
+            // 先写入临时文件，成功后再原子替换正式缓存文件，避免下载中断留下截断的坏文件。
+            string tempPath = Path.Combine(folderPath, GetTempFileName(fileName));
             try
             {
-                using (Stream networkStream = await response.Content.ReadAsStreamAsync())
-                using (Stream fileStream = await tempFile.OpenStreamForWriteAsync())
+                using (Stream networkStream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
+                using (FileStream fileStream = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true))
                 {
-                    await networkStream.CopyToAsync(fileStream);
-                    await fileStream.FlushAsync();
+                    await networkStream.CopyToAsync(fileStream).ConfigureAwait(false);
+                    await fileStream.FlushAsync().ConfigureAwait(false);
                 }
 
-                await tempFile.RenameAsync(fileName, NameCollisionOption.ReplaceExisting);
-                await WriteMetaAsync(folder, fileName, response.Headers.ETag?.ToString(), response.Content.Headers.LastModified);
-                return tempFile;
+                File.Move(tempPath, filePath, overwrite: true);
+                await WriteMetaAsync(folderPath, fileName, response.Headers.ETag?.ToString(), response.Content.Headers.LastModified).ConfigureAwait(false);
+                return filePath;
             }
             catch
             {
-                try { await tempFile.DeleteAsync(); } catch { /* 清理临时文件失败可忽略 */ }
+                TryDeleteFile(tempPath);
                 throw;
             }
         }
@@ -640,14 +657,14 @@ namespace CoolapkUWP.Services
 
         private static string GetMetaFileName(string fileName) => fileName + ".meta";
 
-        private async Task<(string ETag, DateTimeOffset LastModified)> ReadMetaAsync(StorageFolder folder, string fileName)
+        private async Task<(string ETag, DateTimeOffset LastModified)> ReadMetaAsync(string folderPath, string fileName)
         {
             try
             {
-                StorageFile meta = await folder.TryGetItemAsync(GetMetaFileName(fileName)) as StorageFile;
-                if (meta == null) { return (null, DateTimeOffset.MinValue); }
+                string metaPath = Path.Combine(folderPath, GetMetaFileName(fileName));
+                if (!File.Exists(metaPath)) { return (null, DateTimeOffset.MinValue); }
 
-                string json = await FileIO.ReadTextAsync(meta);
+                string json = await File.ReadAllTextAsync(metaPath).ConfigureAwait(false);
                 JsonNode node = JsonNode.Parse(json);
                 string etag = node?["etag"]?.GetValue<string>();
                 string lastModified = node?["lastModified"]?.GetValue<string>();
@@ -660,49 +677,49 @@ namespace CoolapkUWP.Services
             }
         }
 
-        private async Task WriteMetaAsync(StorageFolder folder, string fileName, string etag, DateTimeOffset? lastModified)
+        private async Task<bool> WriteMetaAsync(string folderPath, string fileName, string etag, DateTimeOffset? lastModified)
         {
             try
             {
                 JsonObject obj = new JsonObject();
                 if (!string.IsNullOrEmpty(etag)) { obj["etag"] = etag; }
                 if (lastModified.HasValue) { obj["lastModified"] = lastModified.Value.ToString("O"); }
-                if (obj.Count == 0) { return; }
+                if (obj.Count == 0) { return false; }
 
-                StorageFile meta = await folder.CreateFileAsync(GetMetaFileName(fileName), CreationCollisionOption.ReplaceExisting);
-                await FileIO.WriteTextAsync(meta, obj.ToJsonString());
+                string metaPath = Path.Combine(folderPath, GetMetaFileName(fileName));
+                await File.WriteAllTextAsync(metaPath, obj.ToJsonString()).ConfigureAwait(false);
+                return true;
             }
             catch (Exception ex)
             {
                 _logger.LogDebug(ex, ex.ExceptionToMessage());
+                return false;
             }
         }
 
-        private Task EnsureMaintainCacheAsync()
+        private void EnsureMaintainCacheStarted()
         {
-            if (_maintainTask == null)
+            if (Interlocked.CompareExchange(ref _maintainStarted, 1, 0) == 0)
             {
-                _maintainTask = Task.Run(MaintainCacheAsync);
+                _ = Task.Run(MaintainCache);
             }
-            return _maintainTask;
         }
 
-        private async Task MaintainCacheAsync()
+        private void MaintainCache()
         {
             try
             {
-                StorageFolder folder = await GetCacheFolderAsync();
-                IReadOnlyList<StorageFile> files = await folder.GetFilesAsync();
+                DirectoryInfo directory = new DirectoryInfo(GetCacheFolderPath());
+                if (!directory.Exists) { return; }
 
-                List<(StorageFile File, DateTimeOffset Modified, long Size)> entries = new List<(StorageFile, DateTimeOffset, long)>();
+                List<(FileInfo File, DateTime ModifiedUtc, long Size)> entries = new List<(FileInfo, DateTime, long)>();
                 long totalBytes = 0;
-                foreach (StorageFile file in files)
+                foreach (FileInfo file in directory.EnumerateFiles())
                 {
                     try
                     {
-                        Windows.Storage.FileProperties.BasicProperties props = await file.GetBasicPropertiesAsync();
-                        long size = (long)props.Size;
-                        entries.Add((file, props.DateModified, size));
+                        long size = file.Length;
+                        entries.Add((file, file.LastWriteTimeUtc, size));
                         totalBytes += size;
                     }
                     catch (Exception ex)
@@ -711,13 +728,13 @@ namespace CoolapkUWP.Services
                     }
                 }
 
-                DateTimeOffset now = DateTimeOffset.Now;
+                DateTime nowUtc = DateTime.UtcNow;
 
-                foreach ((StorageFile file, _, long size) in entries.Where(e => now - e.Modified > DiskCacheMaxAge).ToList())
+                foreach ((FileInfo file, _, long size) in entries.Where(e => nowUtc - e.ModifiedUtc > DiskCacheMaxAge))
                 {
                     try
                     {
-                        await file.DeleteAsync();
+                        file.Delete();
                         totalBytes -= size;
                     }
                     catch (Exception ex)
@@ -728,12 +745,12 @@ namespace CoolapkUWP.Services
 
                 if (totalBytes > DiskCacheMaxBytes)
                 {
-                    foreach ((StorageFile file, _, long size) in entries.Where(e => now - e.Modified <= DiskCacheMaxAge).OrderBy(e => e.Modified))
+                    foreach ((FileInfo file, _, long size) in entries.Where(e => nowUtc - e.ModifiedUtc <= DiskCacheMaxAge).OrderBy(e => e.ModifiedUtc))
                     {
                         if (totalBytes <= DiskCacheMaxBytes) { break; }
                         try
                         {
-                            await file.DeleteAsync();
+                            file.Delete();
                             totalBytes -= size;
                         }
                         catch (Exception ex)
@@ -749,31 +766,45 @@ namespace CoolapkUWP.Services
             }
         }
 
-        public async Task RemoveAsync(Uri[] uris)
+        private static void TryDeleteFile(string path)
         {
-            StorageFolder folder = await GetCacheFolderAsync();
-            foreach (Uri uri in uris)
+            try
             {
-                string fileName = GetCacheFileName(uri);
-                foreach (string name in new[] { fileName, GetMetaFileName(fileName), GetTempFileName(fileName) })
-                {
-                    StorageFile file = await folder.TryGetItemAsync(name) as StorageFile;
-                    if (file != null)
-                    {
-                        await file.DeleteAsync();
-                    }
-                }
+                if (File.Exists(path)) { File.Delete(path); }
             }
+            catch
+            {
+                // 清理失败可忽略
+            }
+        }
+
+        public Task RemoveAsync(Uri[] uris)
+        {
+            string folderPath = GetCacheFolderPath();
+            return Task.Run(() =>
+            {
+                foreach (Uri uri in uris)
+                {
+                    string fileName = GetCacheFileName(uri);
+                    TryDeleteFile(Path.Combine(folderPath, fileName));
+                    TryDeleteFile(Path.Combine(folderPath, GetMetaFileName(fileName)));
+                    TryDeleteFile(Path.Combine(folderPath, GetTempFileName(fileName)));
+                }
+            });
         }
 
         public async Task ClearAsync()
         {
-            StorageFolder folder = await GetCacheFolderAsync();
-            IReadOnlyList<StorageFile> files = await folder.GetFilesAsync();
-            foreach (StorageFile file in files)
+            string folderPath = GetCacheFolderPath();
+            await Task.Run(() =>
             {
-                await file.DeleteAsync();
-            }
+                DirectoryInfo directory = new DirectoryInfo(folderPath);
+                if (!directory.Exists) { return; }
+                foreach (FileInfo file in directory.EnumerateFiles())
+                {
+                    try { file.Delete(); } catch { /* 占用中的文件跳过 */ }
+                }
+            }).ConfigureAwait(false);
 
             lock (_cacheLock)
             {

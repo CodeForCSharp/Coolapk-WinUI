@@ -2,6 +2,7 @@ using CoolapkUWP.Data;
 using CoolapkUWP.Helpers;
 using Microsoft.UI.Xaml;
 using System;
+using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Windows.Storage;
@@ -10,11 +11,13 @@ namespace CoolapkUWP.Services
 {
     public sealed class LocalSettingsService : ISettingsService
     {
+        private static readonly object MissingSentinel = new object();
+
         private readonly ApplicationDataContainer _settings;
+        private readonly ConcurrentDictionary<string, object> _cache = new ConcurrentDictionary<string, object>(StringComparer.Ordinal);
         private readonly JsonSerializerOptions _options = new JsonSerializerOptions
         {
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-            WriteIndented = true,
             TypeInfoResolver = JsonContext.Default
         };
 
@@ -26,10 +29,29 @@ namespace CoolapkUWP.Services
 
         public T Get<T>(string key)
         {
+            if (_cache.TryGetValue(key, out object cached))
+            {
+                if (ReferenceEquals(cached, MissingSentinel)) { return default; }
+                if (cached is T typed) { return typed; }
+            }
+
             if (_settings.Values.TryGetValue(key, out object value) && value is string str)
             {
-                return JsonSerializer.Deserialize<T>(str, _options);
+                try
+                {
+                    T deserialized = JsonSerializer.Deserialize<T>(str, _options);
+                    _cache[key] = deserialized is null ? MissingSentinel : deserialized;
+                    return deserialized;
+                }
+                catch (JsonException)
+                {
+                    _settings.Values.Remove(key);
+                    _cache[key] = MissingSentinel;
+                    return default;
+                }
             }
+
+            _cache[key] = MissingSentinel;
             return default;
         }
 
@@ -38,16 +60,29 @@ namespace CoolapkUWP.Services
             if (value == null)
             {
                 _settings.Values.Remove(key);
+                _cache[key] = MissingSentinel;
             }
             else
             {
                 _settings.Values[key] = JsonSerializer.Serialize(value, _options);
+                _cache[key] = value;
             }
         }
 
-        public bool Contains(string key) => _settings.Values.ContainsKey(key);
+        public bool Contains(string key)
+        {
+            if (_cache.TryGetValue(key, out object cached))
+            {
+                return !ReferenceEquals(cached, MissingSentinel);
+            }
+            return _settings.Values.ContainsKey(key);
+        }
 
-        public void Clear() => _settings.Values.Clear();
+        public void Clear()
+        {
+            _settings.Values.Clear();
+            _cache.Clear();
+        }
 
         public void ResetToDefaults()
         {
