@@ -162,17 +162,38 @@ namespace CoolapkUWP.ViewModels.DataSource
         /// </summary>
         public virtual async Task Reset()
         {
+            await ResetKeepPrefixAsync(0);
+        }
+
+        /// <summary>
+        /// 保留前 <paramref name="keepCount"/> 项，移除其后的条目并从第一页重新加载。
+        /// </summary>
+        protected async Task ResetKeepPrefixAsync(int keepCount, Action beforeReload = null)
+        {
             // 先等进行中的加载结束，否则它的结果会在清空之后写进来，页码也会接着旧的走。
             if (_busy && _loading != null)
             {
                 _ = await _loading;
             }
 
+            beforeReload?.Invoke();
+
             _currentPage = 1;
             _hasMoreItems = true;
             HasLoaded = false;
 
-            Clear();
+            if (keepCount <= 0)
+            {
+                Clear();
+            }
+            else
+            {
+                while (Count > keepCount)
+                {
+                    RemoveAt(Count - 1);
+                }
+            }
+
             await LoadMoreItemsAsync(20);
         }
 

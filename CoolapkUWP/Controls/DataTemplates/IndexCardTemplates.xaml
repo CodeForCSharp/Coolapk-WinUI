@@ -1541,15 +1541,15 @@
                 Grid.Column="1"
                 Padding="3"
                 VerticalAlignment="Center"
-                Background="{ThemeResource SubtleFillColorTertiaryBrush}"
-                CornerRadius="32">
+                Background="{ThemeResource ControlAltFillColorTertiaryBrush}"
+                CornerRadius="16">
                 <ItemsControl
                     ItemTemplate="{StaticResource SortSelectOptionTemplate}"
                     ItemsSource="{x:Bind Entities, Mode=OneWay}"
                     Visibility="{x:Bind ShowEntities, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <StackPanel Orientation="Horizontal" Spacing="0" />
+                            <StackPanel Orientation="Horizontal" Spacing="2" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                 </ItemsControl>
@@ -1561,14 +1561,18 @@
         <Button
             Background="Transparent"
             Click="SortOptionButton_Click"
+            CornerRadius="13"
             Padding="0"
             Style="{ThemeResource TransparentButtonStyle}"
             Tag="{x:Bind}">
             <Border
-                Padding="14,6"
+                Height="26"
+                Padding="12,0"
                 Background="{x:Bind PillBackground, Mode=OneWay}"
-                CornerRadius="16">
+                CornerRadius="13">
                 <TextBlock
+                    VerticalAlignment="Center"
+                    FontSize="13"
                     Foreground="{x:Bind PillForeground, Mode=OneWay}"
                     Text="{x:Bind Title, Mode=OneWay}" />
             </Border>
@@ -1585,7 +1589,7 @@
                 Visibility="{x:Bind ShowEntities, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <ItemsWrapGrid Orientation="Horizontal" />
+                        <control:WrapPanel />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
             </ItemsControl>
@@ -1597,14 +1601,17 @@
             Margin="0,0,8,8"
             Background="Transparent"
             Click="Button_Click"
+            CornerRadius="14"
             Padding="0"
             Style="{ThemeResource TransparentButtonStyle}"
             Tag="{x:Bind}">
             <Border
-                Padding="12,5"
-                Background="{ThemeResource SubtleFillColorTertiaryBrush}"
-                CornerRadius="20">
+                Height="28"
+                Padding="12,0"
+                Background="{ThemeResource ControlAltFillColorTertiaryBrush}"
+                CornerRadius="14">
                 <TextBlock
+                    VerticalAlignment="Center"
                     FontSize="12"
                     Text="{x:Bind Title, Mode=OneWay}" />
             </Border>

@@ -4,6 +4,7 @@ using CoolapkUWP.Models;
 using CoolapkUWP.Models.Feeds;
 using CoolapkUWP.Models.Images;
 using CoolapkUWP.Services;
+using CoolapkUWP.ViewModels.DataSource;
 using System;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -119,12 +120,40 @@ namespace CoolapkUWP.Controls.DataTemplates
         {
             if (sender is FrameworkElement element && element.Tag is SortSelectOptionModel option)
             {
-                if (option.Parent is SortSelectCardModel card)
+                SortSelectCardModel card = option.Parent;
+                if (card != null && card.SelectedIndex == option.Index)
+                {
+                    return;
+                }
+
+                if (card != null)
                 {
                     card.SelectedIndex = option.Index;
                 }
+
+                EntityItemSource source = FindOwningEntitySource(element);
+                if (source != null)
+                {
+                    _ = source.SwitchSortAsync(card, option);
+                    return;
+                }
+
                 AppServices.Navigation.HandleCardTap(element, option);
             }
+        }
+
+        private static EntityItemSource FindOwningEntitySource(DependencyObject element)
+        {
+            DependencyObject current = element;
+            while (current != null)
+            {
+                if (current is ItemsControl itemsControl && itemsControl.ItemsSource is EntityItemSource source)
+                {
+                    return source;
+                }
+                current = VisualTreeHelper.GetParent(current);
+            }
+            return null;
         }
 
         private void SelectorLinkButton_Click(object sender, RoutedEventArgs e)

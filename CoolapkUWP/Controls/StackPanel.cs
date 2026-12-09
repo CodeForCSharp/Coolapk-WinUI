@@ -35,7 +35,7 @@ namespace CoolapkUWP.Controls
                 nameof(Padding),
                 typeof(Thickness),
                 typeof(StackPanel),
-                new PropertyMetadata(null, OnLayoutPropertyChanged));
+                new PropertyMetadata(default(Thickness), OnLayoutPropertyChanged));
 
         /// <summary>
         /// Gets or sets a value that indicates the dimension by which child elements are
@@ -81,9 +81,9 @@ namespace CoolapkUWP.Controls
 
         private static void OnLayoutPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            if (e.NewValue != e.OldValue)
+            if (!Equals(e.NewValue, e.OldValue))
             {
-                (d as StackPanel).InvalidateArrange();
+                (d as StackPanel)?.InvalidateMeasure();
             }
         }
 
@@ -102,15 +102,25 @@ namespace CoolapkUWP.Controls
             bool fHorizontal = Orientation == Orientation.Horizontal;
             double spacing = Spacing;
             Thickness padding = Padding;
+            double horizontalPadding = padding.Left + padding.Right;
+            double verticalPadding = padding.Top + padding.Bottom;
             bool hasVisibleChild = false;
 
             if (fHorizontal)
             {
                 layoutSlotSize.Width = double.PositiveInfinity;
+                if (!double.IsInfinity(layoutSlotSize.Height))
+                {
+                    layoutSlotSize.Height = Math.Max(0, layoutSlotSize.Height - verticalPadding);
+                }
             }
             else
             {
                 layoutSlotSize.Height = double.PositiveInfinity;
+                if (!double.IsInfinity(layoutSlotSize.Width))
+                {
+                    layoutSlotSize.Width = Math.Max(0, layoutSlotSize.Width - horizontalPadding);
+                }
             }
 
             for (int i = 0, count = children.Count; i < count; ++i)
@@ -169,7 +179,9 @@ namespace CoolapkUWP.Controls
             UIElementCollection children = Children;
             bool fHorizontal = Orientation == Orientation.Horizontal;
             Thickness padding = Padding;
-            Rect rcChild = new Rect(padding.Left, padding.Top, arrangeSize.Width - padding.Left - padding.Right, arrangeSize.Height - padding.Top - padding.Bottom);
+            double innerWidth = Math.Max(0, arrangeSize.Width - padding.Left - padding.Right);
+            double innerHeight = Math.Max(0, arrangeSize.Height - padding.Top - padding.Bottom);
+            Rect rcChild = new Rect(padding.Left, padding.Top, innerWidth, innerHeight);
             double previousChildSize = 0.0;
             double spacing = Spacing;
 
@@ -184,14 +196,14 @@ namespace CoolapkUWP.Controls
                     rcChild.X += previousChildSize;
                     previousChildSize = child.DesiredSize.Width;
                     rcChild.Width = previousChildSize;
-                    rcChild.Height = Math.Max(arrangeSize.Height - padding.Top - padding.Bottom, child.DesiredSize.Height);
+                    rcChild.Height = Math.Max(innerHeight, child.DesiredSize.Height);
                 }
                 else
                 {
                     rcChild.Y += previousChildSize;
                     previousChildSize = child.DesiredSize.Height;
                     rcChild.Height = previousChildSize;
-                    rcChild.Width = Math.Max(arrangeSize.Width - padding.Left - padding.Right, child.DesiredSize.Width);
+                    rcChild.Width = Math.Max(innerWidth, child.DesiredSize.Width);
                 }
 
                 if (child.Visibility != Visibility.Collapsed)
