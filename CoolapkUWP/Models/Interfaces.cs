@@ -2,6 +2,7 @@ using CoolapkUWP.Helpers;
 using CoolapkUWP.Models.Images;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Windows.UI;
 
 namespace CoolapkUWP.Models
 {
@@ -12,7 +13,7 @@ namespace CoolapkUWP.Models
     }
 
     /// <summary>
-    /// 榜单条目(产品/话题)：logo、标题、热度、讨论数与琥珀色星级评分。
+    /// 榜单条目(产品/话题)：logo、标题、热度、讨论数、排名与评分/发布时间。
     /// </summary>
     public interface IStarRating
     {
@@ -24,6 +25,14 @@ namespace CoolapkUWP.Models
         List<bool> TargetStars { get; }
         string RightScore { get; }
         string RightLabel { get; }
+        string ReleaseDateText { get; }
+        bool ShowRatingScore { get; }
+        bool ShowReleaseDate { get; }
+        bool IsUnreleased { get; }
+        int Rank { get; set; }
+        bool HasRank { get; }
+        string RankText { get; }
+        Color RankBadgeColor { get; }
     }
 
     public interface IHasTitle

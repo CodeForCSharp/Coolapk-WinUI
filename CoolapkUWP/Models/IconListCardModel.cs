@@ -1,6 +1,5 @@
 using CoolapkUWP.Data;
 using CoolapkUWP.Data.Dtos;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace CoolapkUWP.Models
@@ -12,5 +11,13 @@ namespace CoolapkUWP.Models
 
         public static IconListCardModel FromJson(JsonObject json)
             => new IconListCardModel(DtoJson.Deserialize<IndexPageHasEntitiesDto>(json));
+
+        protected override Entity CreateEntity(JsonObject itemObj, string entityType)
+            => entityType switch
+            {
+                "product" => ProductModel.FromJson(itemObj),
+                "topic" => TopicModel.FromJson(itemObj),
+                _ => base.CreateEntity(itemObj, entityType),
+            };
     }
 }

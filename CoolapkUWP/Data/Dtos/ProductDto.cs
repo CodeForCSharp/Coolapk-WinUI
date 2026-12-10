@@ -21,6 +21,10 @@ namespace CoolapkUWP.Data.Dtos
         public string PriceCurrency { get; set; }
         [JsonPropertyName("rating_average_score")]
         public string RatingAverageScore { get; set; }
+        [JsonPropertyName("owner_star_average_score")]
+        public string OwnerStarAverageScore { get; set; }
+        [JsonPropertyName("allow_rating")]
+        public int? AllowRating { get; set; }
         [JsonPropertyName("feed_comment_num_txt")]
         public string FeedCommentNumTxt { get; set; }
         [JsonPropertyName("hot_num_txt")]

@@ -33,5 +33,9 @@ namespace CoolapkUWP.Data.Dtos
         public string UserAvatar { get; set; }
         [JsonPropertyName("block_status")]
         public int BlockStatus { get; set; }
+        [JsonPropertyName("verify_status")]
+        public int VerifyStatus { get; set; }
+        [JsonPropertyName("userAction")]
+        public UserActionDto UserAction { get; set; }
     }
 }

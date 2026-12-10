@@ -120,11 +120,13 @@ namespace CoolapkUWP.Services
 
                 if (path.StartsWith("/page/dataList", StringComparison.Ordinal))
                 {
+                    path = EncodeRawInnerUrlIfNeeded(path, "/page/dataList?url=");
                     return AppendTitleParams(path, title, subTitle).Replace("#", "%23");
                 }
                 if (path.StartsWith("/page?", StringComparison.Ordinal) || path == "/page")
                 {
                     path = "/page/dataList" + path.Substring(5);
+                    path = EncodeRawInnerUrlIfNeeded(path, "/page/dataList?url=");
                     return AppendTitleParams(path, title, subTitle).Replace("#", "%23");
                 }
 
@@ -133,10 +135,23 @@ namespace CoolapkUWP.Services
                     return path.Replace("#", "%23");
                 }
 
-                string encodedUrl = path.StartsWith('#')
-                    ? path.Replace("#", "%23")
-                    : Uri.EscapeDataString(path);
+                string encodedUrl = Uri.EscapeDataString(path);
                 return AppendTitleParams("/page/dataList?url=" + encodedUrl, title, subTitle);
+            }
+
+            /// <summary>
+            /// 若 /page/dataList?url= 后直接跟着未转义的 #/... 或 /...，把整个内层地址做一次转义，
+            /// 防止其中的 ? 与 &amp; 泄露成外层 dataList 的查询参数。
+            /// </summary>
+            private static string EncodeRawInnerUrlIfNeeded(string path, string prefix)
+            {
+                if (!path.StartsWith(prefix, StringComparison.Ordinal)) { return path; }
+                string inner = path.Substring(prefix.Length);
+                if (inner.StartsWith('#') || inner.StartsWith('/'))
+                {
+                    return prefix + Uri.EscapeDataString(inner);
+                }
+                return path;
             }
 
             public static Uri ResolveListUri(
@@ -153,13 +168,14 @@ namespace CoolapkUWP.Services
             }
 
             private static bool IsDirectApiPath(string path)
-                => path.Contains("/main/", StringComparison.Ordinal)
-                || path.Contains("/user/", StringComparison.Ordinal)
-                || path.Contains("/apk/", StringComparison.Ordinal)
-                || path.Contains("/appForum/", StringComparison.Ordinal)
-                || path.Contains("/picture/", StringComparison.Ordinal)
-                || path.Contains("/topic/", StringComparison.Ordinal)
-                || path.Contains("/discovery/", StringComparison.Ordinal);
+                => path.StartsWith('/')
+                && (path.StartsWith("/main/", StringComparison.Ordinal)
+                    || path.StartsWith("/user/", StringComparison.Ordinal)
+                    || path.StartsWith("/apk/", StringComparison.Ordinal)
+                    || path.StartsWith("/appForum/", StringComparison.Ordinal)
+                    || path.StartsWith("/picture/", StringComparison.Ordinal)
+                    || path.StartsWith("/topic/", StringComparison.Ordinal)
+                    || path.StartsWith("/discovery/", StringComparison.Ordinal));
 
             private static string AppendTitleParams(string path, string title, string subTitle)
             {

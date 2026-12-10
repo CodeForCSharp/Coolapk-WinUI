@@ -236,15 +236,17 @@ namespace CoolapkUWP.ViewModels.FeedPages
                 string title = (string)tab["title"];
                 string url = (string)tab["url"];
                 if (string.IsNullOrEmpty(url)) { continue; }
-                string normalized = CoolapkEndpoints.Discovery.NormalizeListPath(url, title);
+                string tabUrl = url;
+                string tabTitle = title;
                 FeedListItemSource source = new FeedListItemSource(
-                    title,
+                    tabTitle,
                     new CoolapkListProvider(
-                        (p, _, __) => CoolapkEndpoints.Discovery.IndexPage(normalized, p),
+                        (p, firstItem, lastItem) => CoolapkEndpoints.Discovery.ResolveListUri(tabUrl, tabTitle, page: p, firstItem: firstItem, lastItem: lastItem, preferDataList: true),
                         GetEntities,
                         "entityId"),
-                    Dispatcher);
-                items.Add(new FeedTabItem { Header = title, ItemSource = source });
+                    Dispatcher,
+                    assignProductRank: true);
+                items.Add(new FeedTabItem { Header = tabTitle, ItemSource = source });
             }
 
             if (items.Count > 0)

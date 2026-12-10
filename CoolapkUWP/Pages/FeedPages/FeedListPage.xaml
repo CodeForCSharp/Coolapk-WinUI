@@ -1161,6 +1161,7 @@
                 List="{StaticResource ListDefaultTemplate}"
                 ListCard="{StaticResource ListCardTemplate}"
                 Others="{StaticResource Empty}"
+                Product="{StaticResource ProductItemTemplate}"
                 ProductTimelineListCard="{StaticResource ProductTimelineListCardTemplate}"
                 Rating="{StaticResource IconListFeedItemRatingTemplate}"
                 SortSelectCard="{StaticResource SortSelectCardTemplate}"

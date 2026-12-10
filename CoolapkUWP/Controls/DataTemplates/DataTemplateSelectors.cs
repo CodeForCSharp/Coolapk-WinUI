@@ -12,6 +12,7 @@ namespace CoolapkUWP.Controls.DataTemplates
         public DataTemplate Feed { get; set; }
         public DataTemplate FeedCover { get; set; }
         public DataTemplate User { get; set; }
+        public DataTemplate Product { get; set; }
         public DataTemplate List { get; set; }
         public DataTemplate Images { get; set; }
         public DataTemplate Others { get; set; }
@@ -51,6 +52,7 @@ namespace CoolapkUWP.Controls.DataTemplates
             if (item is ArticleNewsModel articleNews) { return articleNews.IsMultiPic ? ArticleNewsMulti : ArticleNewsSingle; }
             else if (item is FeedModel feed) { return feed.IsFeedCover && FeedCover != null ? FeedCover : feed.IsRatingFeed ? Rating : Feed; }
             else if (item is UserModel) { return User; }
+            else if (item is IStarRating && Product != null) { return Product; }
             else if (item is FeedReplyModel) { return FeedReply; }
             else if (item is LiveTopicModel) { return LiveTopic; }
             else if (item is IndexPageMessageCardModel) { return MessageCard; }
@@ -122,6 +124,7 @@ namespace CoolapkUWP.Controls.DataTemplates
     {
         public DataTemplate Feed { get; set; }
         public DataTemplate User { get; set; }
+        public DataTemplate Product { get; set; }
         public DataTemplate List { get; set; }
         public DataTemplate Link { get; set; }
         public DataTemplate Empty { get; set; }
@@ -151,6 +154,7 @@ namespace CoolapkUWP.Controls.DataTemplates
                 return EntityPresentationMapper.GetLayout(collection) == EntityLayout.Mini ? MiniIconLink : List;
             }
             else if (item is FeedReplyModel) { return FeedReply; }
+            else if (item is IStarRating && Product != null) { return Product; }
             else if (item is IndexPageModel indexPage)
             {
                 switch (EntityPresentationMapper.GetKind(indexPage))
@@ -178,6 +182,7 @@ namespace CoolapkUWP.Controls.DataTemplates
     {
         public DataTemplate Feed { get; set; }
         public DataTemplate User { get; set; }
+        public DataTemplate Product { get; set; }
         public DataTemplate List { get; set; }
         public DataTemplate Icon { get; set; }
         public DataTemplate Rating { get; set; }
@@ -189,6 +194,7 @@ namespace CoolapkUWP.Controls.DataTemplates
                 return feed.IsRatingFeed ? Rating : Feed;
             }
             else if (item is UserModel) { return User; }
+            else if (item is IStarRating && Product != null) { return Product; }
             else if (item is CollectionModel) { return List; }
             return Icon;
         }
@@ -200,6 +206,7 @@ namespace CoolapkUWP.Controls.DataTemplates
     {
         public DataTemplate Icon { get; set; }
         public DataTemplate User { get; set; }
+        public DataTemplate Product { get; set; }
         public DataTemplate List { get; set; }
         public DataTemplate Empty { get; set; }
 

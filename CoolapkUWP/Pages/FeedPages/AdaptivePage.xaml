@@ -52,6 +52,7 @@
                 MessageCard="{StaticResource MessageCardTemplate}"
                 MessageNotify="{StaticResource MessageNotificationCardTemplate}"
                 Others="{StaticResource Empty}"
+                Product="{StaticResource ProductItemTemplate}"
                 ProductTimelineListCard="{StaticResource ProductTimelineListCardTemplate}"
                 Rating="{StaticResource IconListFeedItemRatingTemplate}"
                 RefreshCard="{StaticResource RefreshCardTemplate}"

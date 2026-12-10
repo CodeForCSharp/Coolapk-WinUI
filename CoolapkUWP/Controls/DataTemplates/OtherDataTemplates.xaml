@@ -14,61 +14,132 @@
 
     <DataTemplate x:Key="UserTemplate" x:DataType="users:UserModel">
         <Grid
-            Padding="8"
+            Padding="14,12"
             Background="{ThemeResource SystemControlTransparentBrush}"
             KeyDown="OnKeyDown"
             Tag="{x:Bind Url, Mode=OneWay}"
             Tapped="OnTapped">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="*" />
-                <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-            <Border
-                Grid.RowSpan="2"
-                Width="36"
-                Height="36"
-                Margin="0,0,8,0"
-                HorizontalAlignment="Left"
+            <!--  排名（仅榜单展示）：前 3 名彩色圆角方块，第 4 名起纯数字  -->
+            <Grid
+                Grid.Column="0"
+                Width="26"
+                Margin="0,0,10,0"
                 VerticalAlignment="Center"
-                CornerRadius="18">
-                <ctrl:ImageEx
-                    Model="{x:Bind UserAvatar, Mode=OneWay}"
-                    CornerRadius="18"
-                    Stretch="Fill" />
-            </Border>
-            <TextBlock
-                Grid.Row="0"
+                Visibility="{x:Bind HasRank, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
+                <Border
+                    Width="22"
+                    Height="22"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    CornerRadius="5"
+                    Visibility="{x:Bind IsTopThreeRank, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
+                    <Border.Background>
+                        <SolidColorBrush Color="{x:Bind RankBadgeColor, Mode=OneWay}" />
+                    </Border.Background>
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Foreground="White"
+                        Text="{x:Bind RankText, Mode=OneWay}" />
+                </Border>
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    FontSize="14"
+                    FontWeight="Medium"
+                    Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                    Text="{x:Bind RankText, Mode=OneWay}"
+                    Visibility="{x:Bind IsPlainRank, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
+            </Grid>
+            <!--  圆形头像 + 认证角标  -->
+            <Grid
                 Grid.Column="1"
-                HorizontalAlignment="Left"
+                Width="44"
+                Height="44"
+                Margin="0,0,12,0"
+                VerticalAlignment="Center">
+                <Border
+                    Width="44"
+                    Height="44"
+                    CornerRadius="22">
+                    <ctrl:ImageEx
+                        Model="{x:Bind UserAvatar, Mode=OneWay}"
+                        CornerRadius="22"
+                        Stretch="UniformToFill" />
+                </Border>
+                <Border
+                    Width="15"
+                    Height="15"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom"
+                    Background="#FFF59E0B"
+                    BorderBrush="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderThickness="1.5"
+                    CornerRadius="7.5"
+                    Visibility="{x:Bind IsVerified, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
+                    <FontIcon
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontFamily="{StaticResource SymbolThemeFontFamily}"
+                        FontSize="8"
+                        Foreground="White"
+                        Glyph="&#xE73E;" />
+                </Border>
+            </Grid>
+            <!--  昵称 + 关注/粉丝数 + 可选简介  -->
+            <StackPanel
+                Grid.Column="2"
+                Margin="0,0,12,0"
                 VerticalAlignment="Center"
-                Text="{x:Bind UserName, Mode=OneWay}" />
-            <TextBlock
-                Grid.Row="1"
-                Grid.Column="1"
-                Margin="0,3,0,0"
-                HorizontalAlignment="Left"
+                Spacing="4">
+                <TextBlock
+                    FontSize="16"
+                    FontWeight="SemiBold"
+                    Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                    Text="{x:Bind UserName, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis" />
+                <TextBlock
+                    FontSize="12"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    MaxLines="1"
+                    TextTrimming="CharacterEllipsis">
+                    <Run Text="{x:Bind FollowNum, Mode=OneWay}" />
+                    <Run Text=" " />
+                    <Run Text="{x:Bind FansNum, Mode=OneWay}" />
+                    <Run Text=" " />
+                    <Run Text="{x:Bind LoginTimeDisplay, Mode=OneWay}" />
+                </TextBlock>
+                <TextBlock
+                    FontSize="12"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    MaxLines="2"
+                    Text="{x:Bind Bio, Mode=OneWay}"
+                    TextWrapping="Wrap"
+                    Visibility="{x:Bind ShowBio, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
+            </StackPanel>
+            <!--  右侧圆角描边关注按钮  -->
+            <Button
+                Grid.Column="3"
+                MinWidth="72"
+                Height="30"
+                Padding="14,0"
                 VerticalAlignment="Center"
-                FontSize="12"
-                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                MaxLines="1"
-                TextTrimming="CharacterEllipsis">
-                <Run Text="{x:Bind FollowNum, Mode=OneWay}" />
-                <Run Text="{x:Bind FansNum, Mode=OneWay}" />
-                <Run Text="{x:Bind LoginTime, Mode=OneWay}" />
-            </TextBlock>
-            <TextBlock
-                Grid.Row="2"
-                Grid.Column="1"
-                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                MaxLines="2"
-                Text="{x:Bind Bio, Mode=OneWay}"
-                TextWrapping="Wrap"
-                Visibility="{x:Bind Bio, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}" />
+                Click="UserFollowButton_Click"
+                Content="{x:Bind FollowStatus, Mode=OneWay}"
+                CornerRadius="15"
+                FontSize="13"
+                Style="{StaticResource CoolapkOutlineButtonStyle}"
+                Tag="{x:Bind}"
+                Tapped="UserFollowButton_Tapped"
+                Visibility="{x:Bind ShowFollowButton, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
         </Grid>
     </DataTemplate>
 

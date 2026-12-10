@@ -3,6 +3,7 @@ using CoolapkUWP.Data.Dtos;
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models.Images;
 using System.Collections.Generic;
+using Windows.UI;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -34,6 +35,26 @@ namespace CoolapkUWP.Models
 
         /// <summary>右侧分数榜标签(话题榜单不使用)。</summary>
         public string RightLabel { get; private set; }
+
+        private static readonly Color Rank1Color = Color.FromArgb(0xFF, 0xE5, 0x39, 0x35);
+        private static readonly Color Rank2Color = Color.FromArgb(0xFF, 0xFF, 0x8A, 0x00);
+        private static readonly Color Rank3Color = Color.FromArgb(0xFF, 0xF5, 0xB0, 0x14);
+        private static readonly Color RankDefaultColor = Color.FromArgb(0xFF, 0xB0, 0xB5, 0xBE);
+
+        public string ReleaseDateText => null;
+        public bool ShowRatingScore => !string.IsNullOrEmpty(RatingScore);
+        public bool ShowReleaseDate => false;
+        public bool IsUnreleased => false;
+        public int Rank { get; set; }
+        public bool HasRank => Rank > 0;
+        public string RankText => Rank > 0 ? Rank.ToString("00") : string.Empty;
+        public Color RankBadgeColor => Rank switch
+        {
+            1 => Rank1Color,
+            2 => Rank2Color,
+            3 => Rank3Color,
+            _ => RankDefaultColor,
+        };
 
         public TopicModel(TopicDto dto) : base(dto)
         {
@@ -90,9 +111,9 @@ namespace CoolapkUWP.Models
 
             if (double.TryParse(dto.StarAverageScore ?? dto.RatingAverageScore, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double score) && score > 0)
             {
-                RatingScore = dto.StarAverageScore ?? dto.RatingAverageScore;
-                int stars = System.Math.Max(0, System.Math.Min(5, (int)System.Math.Round(score / 2)));
-                for (int i = 0; i < stars; i++) { TargetStars.Add(true); }
+                RatingScore = score.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+                int stars = System.Math.Max(0, System.Math.Min(5, (int)System.Math.Round(score / 2.0)));
+                for (int i = 0; i < 5; i++) { TargetStars.Add(i < stars); }
             }
 
             if (!string.IsNullOrEmpty(dto.Description))
