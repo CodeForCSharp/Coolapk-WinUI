@@ -48,6 +48,8 @@ namespace CoolapkUWP.Data.Dtos
         public double OwnerStarAverageScore { get; set; }
         [JsonPropertyName("rating_average_score")]
         public double RatingAverageScore { get; set; }
+        [JsonPropertyName("allow_rating")]
+        public int? AllowRating { get; set; }
         [JsonPropertyName("logo")]
         public string Logo { get; set; }
         [JsonPropertyName("tagArr")]

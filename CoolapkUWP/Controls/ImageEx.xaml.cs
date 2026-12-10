@@ -128,7 +128,17 @@ namespace CoolapkUWP.Controls
             if (oldValue != null) { Unsubscribe(oldValue); }
             if (newValue != null && IsLoaded) { Subscribe(newValue); }
 
-            ClearSource();
+            bool sameVisualSource = newValue != null
+                && !isShowingNoPic
+                && ImageElement.Source != null
+                && newValue.Uri == sourceUri
+                && newValue.Type == sourceType;
+
+            if (!sameVisualSource)
+            {
+                ClearSource();
+            }
+
             Reload();
         }
 
@@ -190,7 +200,9 @@ namespace CoolapkUWP.Controls
             if (decodeWidth < 0) { return; }
 
             bool isNoPicsMode = AppServices.Settings.Get<bool>(SettingKeys.IsNoPicsMode);
+            bool hasContentOrLoading = IsLoading || ImageElement.Source != null;
             if (!force
+                && hasContentOrLoading
                 && isShowingNoPic == isNoPicsMode
                 && model.Uri == sourceUri
                 && model.Type == sourceType
@@ -246,7 +258,12 @@ namespace CoolapkUWP.Controls
                 // 命中内存缓存时同步完成，直接显示，避免容器复用时反复播放淡入。
                 bool isCompletedSynchronously = task.IsCompleted;
                 BitmapImage bitmap = await task;
-                if (generation != loadGeneration || cancellationToken.IsCancellationRequested) { return; }
+                if (generation != loadGeneration) { return; }
+                if (cancellationToken.IsCancellationRequested)
+                {
+                    sourceDecodeWidth = null;
+                    return;
+                }
 
                 if (bitmap != null && !ReferenceEquals(bitmap, AppServices.ImageCache.NoPic))
                 {
@@ -287,6 +304,9 @@ namespace CoolapkUWP.Controls
             _loadCts = null;
             if (cts != null)
             {
+                loadGeneration++;
+                sourceDecodeWidth = null;
+                IsLoading = false;
                 try { cts.Cancel(); } catch (ObjectDisposedException) { }
             }
         }

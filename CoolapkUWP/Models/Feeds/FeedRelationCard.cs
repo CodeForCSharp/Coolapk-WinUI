@@ -66,7 +66,7 @@ namespace CoolapkUWP.Models.Feeds
         [ObservableProperty]
         public partial List<bool> Stars { get; set; } = new List<bool>();
 
-        public bool HasScore => IsProduct && !string.IsNullOrEmpty(Score);
+        public bool HasScore => IsProduct && ScoreValue > 0 && !string.IsNullOrEmpty(Score);
 
         public bool HasStats => !string.IsNullOrEmpty(HotNum) || !string.IsNullOrEmpty(CommentNum);
 
@@ -225,9 +225,14 @@ namespace CoolapkUWP.Models.Feeds
 
         private void ApplyProductDetail(ProductDetailDto dto)
         {
-            if (dto.RatingAverageScore > 0)
+            if (dto.AllowRating == 0)
             {
-                ApplyScore(dto.RatingAverageScore.ToString("0.#"));
+                ApplyScore(null);
+            }
+            else
+            {
+                double score = dto.OwnerStarAverageScore > 0 ? dto.OwnerStarAverageScore : dto.RatingAverageScore;
+                ApplyScore(score > 0 ? score.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) : null);
             }
 
             if (!string.IsNullOrEmpty(dto.HotNumTxt))
@@ -260,17 +265,22 @@ namespace CoolapkUWP.Models.Feeds
 
         private void ApplyScore(string score)
         {
-            if (string.IsNullOrEmpty(score)) { return; }
-
-            Score = score;
-            if (double.TryParse(score, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double value)
+            if (!string.IsNullOrWhiteSpace(score)
+                && double.TryParse(score, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double value)
                 && value > 0)
             {
                 ScoreValue = value;
+                Score = value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
                 int count = Math.Max(0, Math.Min(5, (int)Math.Round(value / 2.0)));
-                List<bool> stars = new List<bool>(count);
-                for (int i = 0; i < count; i++) { stars.Add(true); }
+                List<bool> stars = new List<bool>(5);
+                for (int i = 0; i < 5; i++) { stars.Add(i < count); }
                 Stars = stars;
+            }
+            else
+            {
+                ScoreValue = 0;
+                Score = string.Empty;
+                Stars = new List<bool>();
             }
 
             OnPropertyChanged(nameof(HasScore));

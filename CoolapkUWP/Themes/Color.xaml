@@ -18,6 +18,7 @@
             <SolidColorBrush x:Key="CoolapkSubtlePressedOverlayBrush" Color="#22FFFFFF" />
             <SolidColorBrush x:Key="CoolapkOutlineHoverOverlayBrush" Color="#3312B868" />
             <SolidColorBrush x:Key="CoolapkOutlinePressedOverlayBrush" Color="#4D12B868" />
+            <SolidColorBrush x:Key="CoolapkTintedBackgroundBrush" Color="#2E12B868" />
             <SolidColorBrush x:Key="CoolapkAccentHoverOverlayBrush" Color="#28FFFFFF" />
             <SolidColorBrush x:Key="CoolapkAccentPressedOverlayBrush" Color="#22000000" />
             <SolidColorBrush x:Key="CoolapkOnAccentForegroundBrush" Color="#FFFFFFFF" />
@@ -45,6 +46,7 @@
             <SolidColorBrush x:Key="CoolapkSubtlePressedOverlayBrush" Color="#18000000" />
             <SolidColorBrush x:Key="CoolapkOutlineHoverOverlayBrush" Color="#1A12B868" />
             <SolidColorBrush x:Key="CoolapkOutlinePressedOverlayBrush" Color="#3312B868" />
+            <SolidColorBrush x:Key="CoolapkTintedBackgroundBrush" Color="#2412B868" />
             <SolidColorBrush x:Key="CoolapkAccentHoverOverlayBrush" Color="#14000000" />
             <SolidColorBrush x:Key="CoolapkAccentPressedOverlayBrush" Color="#26000000" />
             <SolidColorBrush x:Key="CoolapkOnAccentForegroundBrush" Color="#FFFFFFFF" />
@@ -66,6 +68,7 @@
             <SolidColorBrush x:Key="CoolapkSubtlePressedOverlayBrush" Color="{ThemeResource SystemColorHighlightColor}" Opacity="0.35" />
             <SolidColorBrush x:Key="CoolapkOutlineHoverOverlayBrush" Color="{ThemeResource SystemColorHighlightColor}" Opacity="0.2" />
             <SolidColorBrush x:Key="CoolapkOutlinePressedOverlayBrush" Color="{ThemeResource SystemColorHighlightColor}" Opacity="0.35" />
+            <SolidColorBrush x:Key="CoolapkTintedBackgroundBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
             <SolidColorBrush x:Key="CoolapkAccentHoverOverlayBrush" Color="{ThemeResource SystemColorHighlightColor}" Opacity="0.2" />
             <SolidColorBrush x:Key="CoolapkAccentPressedOverlayBrush" Color="{ThemeResource SystemColorHighlightColor}" Opacity="0.35" />
             <SolidColorBrush x:Key="CoolapkOnAccentForegroundBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />

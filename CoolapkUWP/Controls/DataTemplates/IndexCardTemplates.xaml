@@ -308,7 +308,7 @@
                                     Height="40"
                                     CornerRadius="{ThemeResource ControlCornerRadius}">
                                     <control:ImageEx
-                                        Model="{x:Bind Pic}"
+                                        Model="{x:Bind Pic, Mode=OneWay}"
                                         CornerRadius="{ThemeResource ControlCornerRadius}"
                                         Stretch="Uniform" />
                                 </Border>

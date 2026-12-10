@@ -72,15 +72,7 @@
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="CommonStates">
                                 <VisualState x:Name="Normal" />
-                                <VisualState x:Name="PointerOver">
-                                    <Storyboard>
-                                        <DoubleAnimation
-                                            Storyboard.TargetName="StateOverlay"
-                                            Storyboard.TargetProperty="Opacity"
-                                            To="1"
-                                            Duration="0:0:0.1" />
-                                    </Storyboard>
-                                </VisualState>
+                                <VisualState x:Name="PointerOver" />
                                 <VisualState x:Name="Pressed">
                                     <Storyboard>
                                         <ObjectAnimationUsingKeyFrames Storyboard.TargetName="StateOverlay" Storyboard.TargetProperty="Background">
@@ -94,15 +86,7 @@
                                     </Storyboard>
                                 </VisualState>
                                 <VisualState x:Name="Selected" />
-                                <VisualState x:Name="PointerOverSelected">
-                                    <Storyboard>
-                                        <DoubleAnimation
-                                            Storyboard.TargetName="StateOverlay"
-                                            Storyboard.TargetProperty="Opacity"
-                                            To="1"
-                                            Duration="0:0:0.1" />
-                                    </Storyboard>
-                                </VisualState>
+                                <VisualState x:Name="PointerOverSelected" />
                                 <VisualState x:Name="PressedSelected">
                                     <Storyboard>
                                         <ObjectAnimationUsingKeyFrames Storyboard.TargetName="StateOverlay" Storyboard.TargetProperty="Background">

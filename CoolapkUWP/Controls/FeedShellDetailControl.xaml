@@ -44,10 +44,38 @@
                     </StackPanel>
                 </StackPanel>
             </DataTemplate>
+            <DataTemplate x:Key="FeedRelationStarBadgeTemplate" x:DataType="x:Boolean">
+                <Grid Width="14" Height="14">
+                    <Border
+                        Background="#FFFFB300"
+                        CornerRadius="3.5"
+                        Visibility="{x:Bind Converter={StaticResource BoolToVisibilityConverter}, Mode=OneTime}">
+                        <FontIcon
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontFamily="{StaticResource SymbolThemeFontFamily}"
+                            FontSize="9"
+                            Foreground="White"
+                            Glyph="&#xE735;" />
+                    </Border>
+                    <Border
+                        Background="{ThemeResource ControlAltFillColorTertiaryBrush}"
+                        CornerRadius="3.5"
+                        Visibility="{x:Bind Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=true, Mode=OneTime}">
+                        <FontIcon
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontFamily="{StaticResource SymbolThemeFontFamily}"
+                            FontSize="9"
+                            Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                            Glyph="&#xE735;" />
+                    </Border>
+                </Grid>
+            </DataTemplate>
             <DataTemplate x:Key="FeedRelationCardTemplate" x:DataType="feeds:FeedRelationCard">
                 <Border
                     Margin="0,0,0,8"
-                    Padding="12"
+                    Padding="14,12"
                     Background="{ThemeResource ProductCardBackgroundBrush}"
                     CornerRadius="12">
                     <Grid>
@@ -55,15 +83,19 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <Grid Tag="{x:Bind Url, Mode=OneWay}" Tapped="OnTapped">
+                        <Grid
+                            Background="Transparent"
+                            Tag="{x:Bind Url, Mode=OneWay}"
+                            Tapped="OnTapped">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <Border
-                                Width="56"
-                                Height="56"
+                                Width="48"
+                                Height="48"
+                                VerticalAlignment="Center"
                                 CornerRadius="8">
                                 <local:ImageEx
                                     Model="{x:Bind Logo, Mode=OneWay}"
@@ -72,10 +104,14 @@
                             </Border>
                             <StackPanel
                                 Grid.Column="1"
-                                Margin="10,0,8,0"
+                                Margin="12,0,12,0"
                                 VerticalAlignment="Center"
-                                Spacing="4">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                Spacing="6">
+                                <Grid ColumnSpacing="6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
                                     <Border
                                         Padding="5,1"
                                         VerticalAlignment="Center"
@@ -88,28 +124,33 @@
                                             Text="{x:Bind KindLabel, Mode=OneWay}" />
                                     </Border>
                                     <TextBlock
+                                        Grid.Column="1"
                                         VerticalAlignment="Center"
-                                        FontSize="15"
+                                        FontSize="16"
                                         FontWeight="SemiBold"
+                                        Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                         Text="{x:Bind Title, Mode=OneWay}"
                                         TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
+                                </Grid>
                                 <StackPanel
                                     Orientation="Horizontal"
-                                    Spacing="6"
+                                    Spacing="4"
                                     Visibility="{x:Bind HasStats, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay, FallbackValue=Collapsed}">
                                     <FontIcon
                                         VerticalAlignment="Center"
                                         FontFamily="{StaticResource SymbolThemeFontFamily}"
                                         FontSize="12"
-                                        Foreground="#E53935"
+                                        Foreground="#FFE53935"
                                         Glyph="&#xE19F;" />
                                     <TextBlock
+                                        VerticalAlignment="Center"
                                         FontSize="12"
                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                         Text="{x:Bind HotNum, Mode=OneWay}"
                                         Visibility="{x:Bind HotNum, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}" />
                                     <TextBlock
+                                        Margin="2,0,0,0"
+                                        VerticalAlignment="Center"
                                         FontSize="12"
                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                         Text="{x:Bind CommentNum, Mode=OneWay}"
@@ -118,35 +159,38 @@
                             </StackPanel>
                             <StackPanel
                                 Grid.Column="2"
-                                MinWidth="48"
                                 VerticalAlignment="Center"
+                                Spacing="4"
                                 Visibility="{x:Bind HasScore, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay, FallbackValue=Collapsed}">
                                 <TextBlock
-                                    HorizontalAlignment="Right"
+                                    HorizontalAlignment="Center"
                                     FontSize="28"
-                                    FontWeight="Bold"
-                                    Foreground="#FFFFB400"
+                                    FontWeight="SemiBold"
+                                    Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                    LineHeight="30"
                                     Text="{x:Bind Score, Mode=OneWay}" />
                                 <ItemsControl
-                                    HorizontalAlignment="Right"
-                                    ItemTemplate="{StaticResource FeedRatingStarTemplate}"
+                                    HorizontalAlignment="Center"
+                                    ItemTemplate="{StaticResource FeedRelationStarBadgeTemplate}"
                                     ItemsSource="{x:Bind Stars, Mode=OneWay}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
-                                            <StackPanel Orientation="Horizontal" Spacing="1" />
+                                            <StackPanel Orientation="Horizontal" Spacing="3" />
                                         </ItemsPanelTemplate>
                                     </ItemsControl.ItemsPanel>
                                 </ItemsControl>
                             </StackPanel>
                         </Grid>
-                        <Grid Grid.Row="1" Margin="0,12,0,0">
+                        <Grid
+                            Grid.Row="1"
+                            Margin="0,12,0,0"
+                            ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <Button
                                 Height="36"
-                                Margin="0,0,6,0"
                                 HorizontalAlignment="Stretch"
                                 Click="RelationFollowButton_Click"
                                 Content="{x:Bind FollowStatus, Mode=OneWay}"
@@ -158,11 +202,11 @@
                                 x:Uid="/Feed/PostAlso"
                                 Grid.Column="1"
                                 Height="36"
-                                Margin="6,0,0,0"
                                 HorizontalAlignment="Stretch"
                                 Click="RelationPostButton_Click"
                                 CornerRadius="8"
-                                Style="{StaticResource CoolapkAccentButtonStyle}" />
+                                FontSize="14"
+                                Style="{StaticResource CoolapkTintedButtonStyle}" />
                         </Grid>
                     </Grid>
                 </Border>
