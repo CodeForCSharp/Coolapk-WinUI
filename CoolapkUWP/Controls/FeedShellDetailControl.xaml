@@ -561,46 +561,56 @@
 
             <StackPanel
                 Grid.Row="7"
-                Margin="0,8"
-                Padding="8"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="12"
+                Margin="0,12,0,8"
+                Spacing="10"
                 Visibility="{x:Bind FeedDetail.VoteRows, Converter={StaticResource CollectionVisibilityConverter}, Mode=OneWay, FallbackValue='Collapsed'}">
+                <Grid>
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="16"
+                        FontWeight="SemiBold"
+                        Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                        Text="投票选项" />
+                    <TextBlock
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        FontSize="13"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="{x:Bind FeedDetail.VoteMaxSelectText, Mode=OneWay}" />
+                </Grid>
                 <muxc:ItemsRepeater
                     ItemTemplate="{StaticResource VoteItemTemplate}"
                     ItemsSource="{x:Bind FeedDetail.VoteRows, Mode=OneWay}">
                     <muxc:ItemsRepeater.Layout>
-                        <muxc:StackLayout />
+                        <muxc:StackLayout Spacing="8" />
                     </muxc:ItemsRepeater.Layout>
                 </muxc:ItemsRepeater>
-                <Grid Margin="4">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock
-                        FontSize="12"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        IsTextSelectionEnabled="{x:Bind FeedDetail.IsCopyEnabled, Mode=OneWay}">
-                        <Run FontWeight="Bold" Text="{x:Bind FeedDetail.TotalVoteNum, Mode=OneWay}" />
-                        <Run Text="人投票" />
-                        <Run Text="•" />
-                        <Run FontWeight="Bold" Text="{x:Bind FeedDetail.TotalCommentNum, Mode=OneWay}" />
-                        <Run Text="个观点" />
-                    </TextBlock>
-                    <TextBlock
-                        Grid.Column="1"
-                        HorizontalAlignment="Right"
-                        FontSize="12"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        IsTextSelectionEnabled="{x:Bind FeedDetail.IsCopyEnabled, Mode=OneWay}">
-                        <Run FontWeight="Bold" Text="{x:Bind FeedDetail.VoteStartTime, Mode=OneWay}" />
-                        <Run Text="-" />
-                        <Run FontWeight="Bold" Text="{x:Bind FeedDetail.VoteEndTime, Mode=OneWay}" />
-                    </TextBlock>
-                </Grid>
+                <TextBlock
+                    Margin="0,2,0,0"
+                    FontSize="13"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    IsTextSelectionEnabled="{x:Bind FeedDetail.IsCopyEnabled, Mode=OneWay}"
+                    Text="{x:Bind FeedDetail.VoteSummaryText, Mode=OneWay}" />
+                <Button
+                    Padding="0"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    Click="VoteSubmitButton_Click"
+                    CornerRadius="8"
+                    IsEnabled="{x:Bind FeedDetail.CanSubmitVote, Mode=OneWay}"
+                    Style="{StaticResource TransparentButtonStyle}">
+                    <Border
+                        Height="40"
+                        Background="{x:Bind FeedDetail.VoteButtonBackground, Mode=OneWay}"
+                        CornerRadius="8">
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="15"
+                            Foreground="{x:Bind FeedDetail.VoteButtonForeground, Mode=OneWay}"
+                            Text="{x:Bind FeedDetail.VoteButtonText, Mode=OneWay}" />
+                    </Border>
+                </Button>
             </StackPanel>
             <Border
                 Grid.Row="8"

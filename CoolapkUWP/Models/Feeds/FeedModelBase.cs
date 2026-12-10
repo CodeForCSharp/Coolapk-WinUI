@@ -4,15 +4,20 @@ using CoolapkUWP.Data.Dtos;
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models.Images;
 using CoolapkUWP.Models.Users;
+using CoolapkUWP.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.WinUI.Helpers;
+using System.Net.Http;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.UI;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media;
 using Windows.UI;
 
 namespace CoolapkUWP.Models.Feeds
@@ -61,13 +66,55 @@ namespace CoolapkUWP.Models.Feeds
 
         public int ID => EntityID;
         public int UID => UserInfo.UID;
+        public int VoteID { get; private set; }
         public int VoteType { get; private set; }
+        public int VoteMinSelectNum { get; private set; } = 1;
+        public int VoteMaxSelectNum { get; private set; } = 1;
+        public int VoteAnonymousStatus { get; private set; }
         public int ShareNum { get; private set; }
-        public int TotalVoteNum { get; private set; }
         public int ReplyRowsCount { get; private set; }
         public int TotalCommentNum { get; private set; }
         public int QuestionAnswerNum { get; private set; }
         public int QuestionFollowNum { get; private set; }
+        public long? VoteEndTimestamp { get; private set; }
+        public bool IsVoteEnded { get; private set; }
+
+        [ObservableProperty]
+        public partial int TotalVoteNum { get; set; }
+
+        [ObservableProperty]
+        public partial bool HasVoted { get; set; }
+
+        [ObservableProperty]
+        public partial bool IsVoting { get; set; }
+
+        public bool ShowVoteResult => IsVoteEnded || HasVoted;
+
+        public bool CanSubmitVote => !IsVoteEnded && !HasVoted && !IsVoting && VoteRows.Any(x => x.IsChecked);
+
+        public string VoteMaxSelectText => $"最多选{VoteMaxSelectNum}项";
+
+        public string VoteSummaryText => BuildVoteSummaryText();
+
+        public string VoteFeedSummaryText => TotalCommentNum > 0
+            ? $"{TotalVoteNum}人投票 · {TotalCommentNum}个观点"
+            : $"{TotalVoteNum}人投票";
+
+        public string VoteButtonText => IsVoteEnded
+            ? "投票已结束"
+            : HasVoted
+                ? "已投票"
+                : IsVoting
+                    ? "投票中..."
+                    : "投票";
+
+        public Brush VoteButtonBackground => (Brush)Application.Current.Resources[CanSubmitVote
+            ? "CoolapkAccentBackgroundBrush"
+            : "ControlAltFillColorTertiaryBrush"];
+
+        public Brush VoteButtonForeground => (Brush)Application.Current.Resources[CanSubmitVote
+            ? "CoolapkOnAccentForegroundBrush"
+            : "TextFillColorSecondaryBrush"];
 
         public bool Stared { get; set; }
         public bool ShowSourceFeed { get; private set; }
@@ -116,6 +163,7 @@ namespace CoolapkUWP.Models.Feeds
         public partial LinkFeedModel LinkSourceFeed { get; private set; }
 
         public List<VoteItem> VoteRows { get; private set; } = new List<VoteItem>();
+        public List<VoteItem> VotePreviewRows { get; private set; } = new List<VoteItem>();
         public List<RelationRowsItem> RelationRows { get; private set; } = new List<RelationRowsItem>();
         public List<SourceFeedReplyModel> ReplyRows { get; private set; } = new List<SourceFeedReplyModel>();
 
@@ -147,17 +195,41 @@ namespace CoolapkUWP.Models.Feeds
             {
                 VoteDto vote = dto.Vote;
 
+                VoteID = vote.Id;
                 TotalVoteNum = vote.TotalVoteNum;
                 TotalCommentNum = vote.TotalCommentNum;
                 VoteStartTime = vote.StartTime?.ConvertUnixTimeStampToReadable(null);
                 VoteEndTime = vote.EndTime?.ConvertUnixTimeStampToReadable(null);
+                VoteEndTimestamp = vote.EndTime;
                 VoteType = vote.Type;
+                VoteMinSelectNum = Math.Max(1, vote.MinSelectNum);
+                VoteMaxSelectNum = Math.Max(VoteMinSelectNum, vote.MaxSelectNum > 0 ? vote.MaxSelectNum : 1);
+                VoteAnonymousStatus = vote.AnonymousStatus;
                 VoteTag = vote.LinkTag;
 
+                IsVoteEnded = (vote.EndTime is long endTs && endTs > 0 && DateTimeOffset.FromUnixTimeSeconds(endTs) <= DateTimeOffset.Now)
+                    || vote.Status == -1;
+
+                HashSet<int> selectedIds = ParseSelectedOptionIds(vote.UserSelectedOption);
                 if (vote.Options != null)
                 {
-                    VoteRows = vote.Options.Select(item => new VoteItem(item)).ToList();
+                    VoteRows = vote.Options.Select(item => new VoteItem(item, this)).ToList();
+                    VotePreviewRows = VoteRows.Take(3).ToList();
+                    if (VoteID <= 0 && VoteRows.Count > 0)
+                    {
+                        VoteID = VoteRows[0].VoteID;
+                    }
+                    foreach (VoteItem option in VoteRows)
+                    {
+                        if (selectedIds.Contains(option.ID) || option.IsVoted)
+                        {
+                            option.IsVoted = true;
+                        }
+                    }
                 }
+
+                HasVoted = vote.UserVoteStatus == 1 || selectedIds.Count > 0 || VoteRows.Any(x => x.IsVoted);
+                UpdateVoteOptionsVisualState();
             }
 
             if (IsQuestionFeed)
@@ -325,9 +397,186 @@ namespace CoolapkUWP.Models.Feeds
             }
             ShowLinkSourceFeed = showPreview;
         }
+
+        public void ToggleVoteOption(VoteItem option)
+        {
+            if (option == null || ShowVoteResult || IsVoting) { return; }
+
+            if (VoteMaxSelectNum <= 1)
+            {
+                bool next = !option.IsChecked;
+                foreach (VoteItem item in VoteRows)
+                {
+                    item.IsChecked = ReferenceEquals(item, option) && next;
+                }
+            }
+            else if (option.IsChecked)
+            {
+                option.IsChecked = false;
+            }
+            else
+            {
+                int selectedCount = VoteRows.Count(x => x.IsChecked);
+                if (selectedCount >= VoteMaxSelectNum)
+                {
+                    AppServices.ShellStatus.ShowMessage($"最多只能选择 {VoteMaxSelectNum} 项");
+                    return;
+                }
+                option.IsChecked = true;
+            }
+
+            NotifyVoteStateChanged();
+        }
+
+        public async Task SubmitVoteAsync()
+        {
+            if (!CanSubmitVote) { return; }
+
+            string uid = AppServices.Settings.Get<string>(SettingKeys.Uid);
+            if (string.IsNullOrEmpty(uid))
+            {
+                AppServices.ShellStatus.ShowMessage("请先登录");
+                return;
+            }
+
+            List<VoteItem> selected = VoteRows.Where(x => x.IsChecked).ToList();
+            if (selected.Count < VoteMinSelectNum)
+            {
+                AppServices.ShellStatus.ShowMessage($"至少需要选择 {VoteMinSelectNum} 项");
+                return;
+            }
+
+            int voteId = VoteID > 0 ? VoteID : ID;
+            if (voteId <= 0) { return; }
+
+            IsVoting = true;
+            NotifyVoteStateChanged();
+            try
+            {
+                List<KeyValuePair<string, string>> form = new List<KeyValuePair<string, string>>
+                {
+                    new KeyValuePair<string, string>("id", voteId.ToString()),
+                    new KeyValuePair<string, string>("anonymous_status", VoteAnonymousStatus.ToString()),
+                };
+                for (int i = 0; i < selected.Count; i++)
+                {
+                    form.Add(new KeyValuePair<string, string>($"select_option[{i}]", selected[i].ID.ToString()));
+                }
+
+                using FormUrlEncodedContent content = new FormUrlEncodedContent(form);
+                ApiResult<JsonNode> result = await AppServices.Feeds.CreateUserVoteAsync(content);
+                if (!result.IsSuccess)
+                {
+                    result.NotifyOnFailure();
+                    return;
+                }
+
+                TotalVoteNum++;
+                foreach (VoteItem item in selected)
+                {
+                    item.IsChecked = false;
+                    item.IsVoted = true;
+                    item.SelectNum++;
+                }
+
+                HasVoted = true;
+                UpdateVoteOptionsVisualState();
+                AppServices.ShellStatus.ShowMessage("投票成功");
+            }
+            finally
+            {
+                IsVoting = false;
+                NotifyVoteStateChanged();
+            }
+        }
+
+        private void UpdateVoteOptionsVisualState()
+        {
+            int sum = VoteRows.Sum(x => Math.Max(0, x.SelectNum));
+            int denominator = sum > 0 ? sum : TotalVoteNum;
+            bool showResult = ShowVoteResult;
+            bool showCounts = showResult && (TotalVoteNum == 0 || sum > 0);
+
+            foreach (VoteItem option in VoteRows)
+            {
+                int percent = denominator > 0
+                    ? Math.Max(0, Math.Min(100, (int)Math.Round(option.SelectNum * 100.0 / denominator)))
+                    : 0;
+                option.Percent = percent;
+                option.ShowResult = showResult;
+                option.ShowCounts = showCounts;
+            }
+        }
+
+        private void NotifyVoteStateChanged()
+        {
+            OnPropertyChanged(nameof(ShowVoteResult));
+            OnPropertyChanged(nameof(CanSubmitVote));
+            OnPropertyChanged(nameof(VoteSummaryText));
+            OnPropertyChanged(nameof(VoteButtonText));
+            OnPropertyChanged(nameof(VoteButtonBackground));
+            OnPropertyChanged(nameof(VoteButtonForeground));
+        }
+
+        private string BuildVoteSummaryText()
+        {
+            string baseText = $"共{TotalVoteNum}人参与";
+            if (VoteEndTimestamp is not long endTs || endTs <= 0)
+            {
+                return baseText;
+            }
+
+            DateTimeOffset end = DateTimeOffset.FromUnixTimeSeconds(endTs).ToLocalTime();
+            DateTimeOffset now = DateTimeOffset.Now;
+            if (IsVoteEnded || end <= now)
+            {
+                return $"{baseText} {end:yyyy-MM-dd}已截止";
+            }
+
+            TimeSpan remaining = end - now;
+            if (remaining.TotalDays >= 1)
+            {
+                return $"{baseText} 剩余{(int)Math.Ceiling(remaining.TotalDays)}天";
+            }
+            if (remaining.TotalHours >= 1)
+            {
+                return $"{baseText} 剩余{(int)Math.Ceiling(remaining.TotalHours)}小时";
+            }
+            return $"{baseText} 即将截止";
+        }
+
+        private static HashSet<int> ParseSelectedOptionIds(JsonNode raw)
+        {
+            HashSet<int> ids = new HashSet<int>();
+            if (raw == null) { return ids; }
+
+            if (raw is JsonArray array)
+            {
+                foreach (JsonNode item in array)
+                {
+                    if (item != null && int.TryParse(item.ToString(), out int id))
+                    {
+                        ids.Add(id);
+                    }
+                }
+                return ids;
+            }
+
+            string text = raw.ToString();
+            if (string.IsNullOrWhiteSpace(text)) { return ids; }
+
+            foreach (string part in text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                if (int.TryParse(part, out int id))
+                {
+                    ids.Add(id);
+                }
+            }
+            return ids;
+        }
     }
 
-    public class VoteItem
+    public partial class VoteItem : ObservableObject
     {
         public int ID { get; set; }
         public int Order { get; set; }
@@ -338,13 +587,58 @@ namespace CoolapkUWP.Models.Feeds
 
         public Color Color { get; set; }
 
-        public VoteItem(VoteItemDto dto)
+        public FeedModelBase Parent { get; }
+
+        [ObservableProperty]
+        public partial int SelectNum { get; set; }
+
+        [ObservableProperty]
+        public partial int Percent { get; set; }
+
+        [ObservableProperty]
+        public partial bool IsChecked { get; set; }
+
+        [ObservableProperty]
+        public partial bool IsVoted { get; set; }
+
+        [ObservableProperty]
+        public partial bool ShowResult { get; set; }
+
+        [ObservableProperty]
+        public partial bool ShowCounts { get; set; }
+
+        public string VoteCountText => $"{SelectNum}票";
+
+        public string PercentText => $"{Percent}%";
+
+        public GridLength FillLength => new GridLength(Math.Max(0, Percent), GridUnitType.Star);
+
+        public GridLength RestLength => new GridLength(Math.Max(0, 100 - Percent), GridUnitType.Star);
+
+        public bool ShowCheckMark => !ShowResult && IsChecked;
+
+        public bool ShowUncheckedCircle => !ShowResult && !IsChecked;
+
+        public bool ShowVotedTag => ShowResult && IsVoted;
+
+        public Brush ProgressFillBrush => (Brush)Application.Current.Resources[IsVoted
+            ? "CoolapkTintedBackgroundBrush"
+            : "ControlAltFillColorTertiaryBrush"];
+
+        public Brush OptionBorderBrush => (Brush)Application.Current.Resources[(!ShowResult && IsChecked) || (ShowResult && IsVoted)
+            ? "CoolapkAccentBrush"
+            : "CardStrokeColorDefaultBrush"];
+
+        public VoteItem(VoteItemDto dto, FeedModelBase parent = null)
         {
+            Parent = parent;
             ID = dto.Id;
             Order = dto.Order;
             VoteID = dto.VoteId;
             Status = dto.Status;
             Title = dto.Title;
+            SelectNum = dto.TotalSelectNum;
+            IsVoted = dto.IsSelected == 1;
 
             if (!string.IsNullOrEmpty(dto.Color))
             {
@@ -361,6 +655,37 @@ namespace CoolapkUWP.Models.Feeds
             {
                 Color = Colors.Transparent;
             }
+        }
+
+        partial void OnSelectNumChanged(int value) => OnPropertyChanged(nameof(VoteCountText));
+
+        partial void OnPercentChanged(int value)
+        {
+            OnPropertyChanged(nameof(PercentText));
+            OnPropertyChanged(nameof(FillLength));
+            OnPropertyChanged(nameof(RestLength));
+        }
+
+        partial void OnIsCheckedChanged(bool value)
+        {
+            OnPropertyChanged(nameof(ShowCheckMark));
+            OnPropertyChanged(nameof(ShowUncheckedCircle));
+            OnPropertyChanged(nameof(OptionBorderBrush));
+        }
+
+        partial void OnIsVotedChanged(bool value)
+        {
+            OnPropertyChanged(nameof(ShowVotedTag));
+            OnPropertyChanged(nameof(ProgressFillBrush));
+            OnPropertyChanged(nameof(OptionBorderBrush));
+        }
+
+        partial void OnShowResultChanged(bool value)
+        {
+            OnPropertyChanged(nameof(ShowCheckMark));
+            OnPropertyChanged(nameof(ShowUncheckedCircle));
+            OnPropertyChanged(nameof(ShowVotedTag));
+            OnPropertyChanged(nameof(OptionBorderBrush));
         }
     }
 

@@ -15,6 +15,10 @@ namespace CoolapkUWP.Data.Dtos
         public int VoteId { get; set; }
         [JsonPropertyName("status")]
         public int Status { get; set; }
+        [JsonPropertyName("total_select_num")]
+        public int TotalSelectNum { get; set; }
+        [JsonPropertyName("is_selected")]
+        public int IsSelected { get; set; }
         [JsonPropertyName("title")]
         public string Title { get; set; }
         [JsonPropertyName("color")]

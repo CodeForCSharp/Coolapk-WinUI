@@ -45,6 +45,8 @@ namespace CoolapkUWP.Services
             public static Uri VoteComments(string fid, string extraKey, int page, string firstItem = null, string lastItem = null)
                 => Build($"/v6/vote/commentList?fid={fid}{UriHelper.GetOptionalArg("extra_key", extraKey)}&page={page}{OptionalPaging(firstItem, lastItem)}");
 
+            public static Uri CreateUserVote() => Build("/v6/vote/createUserVote");
+
             public static Uri Like(string id) => BuildOld($"/v6/feed/like?id={id}&detail=0");
 
             public static Uri Unlike(string id) => BuildOld($"/v6/feed/unlike?id={id}&detail=0");

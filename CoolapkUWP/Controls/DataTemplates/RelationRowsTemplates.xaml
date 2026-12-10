@@ -65,34 +65,124 @@
             Visibility="{x:Bind Message, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}" />
     </DataTemplate>
 
-    <DataTemplate x:Key="VoteItemTemplate" x:DataType="feeds:VoteItem">
-        <Grid
+    <DataTemplate x:Key="VotePreviewItemTemplate" x:DataType="feeds:VoteItem">
+        <Border
+            MinHeight="40"
+            Padding="14,9"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-            BorderThickness="0,0,0,1"
+            BorderThickness="1"
+            CornerRadius="8"
             Visibility="{x:Bind Title, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <Ellipse
-                Width="10"
-                Height="10"
-                Margin="8,4,8,8"
+            <TextBlock
                 VerticalAlignment="Center"
-                Stroke="{ThemeResource TextFillColorSecondaryBrush}"
-                StrokeThickness="1">
-                <Ellipse.Fill>
-                    <SolidColorBrush Color="{x:Bind Color, Mode=OneWay}" />
-                </Ellipse.Fill>
-            </Ellipse>
-            <controls:TextBlockEx
-                Grid.Column="1"
-                Margin="0,4"
-                HorizontalAlignment="Left"
-                VerticalAlignment="Center"
-                IsTextSelectionEnabled="True"
+                FontSize="14"
+                Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                MaxLines="1"
                 Text="{x:Bind Title, Mode=OneWay}"
-                TextWrapping="Wrap" />
-        </Grid>
+                TextTrimming="CharacterEllipsis" />
+        </Border>
+    </DataTemplate>
+
+    <DataTemplate x:Key="VoteItemTemplate" x:DataType="feeds:VoteItem">
+        <Button
+            Padding="0"
+            HorizontalAlignment="Stretch"
+            HorizontalContentAlignment="Stretch"
+            Click="VoteOptionButton_Click"
+            CornerRadius="8"
+            Style="{StaticResource TransparentButtonStyle}"
+            Tag="{x:Bind}"
+            Tapped="VoteInteractive_Tapped"
+            Visibility="{x:Bind Title, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}">
+            <Border
+                MinHeight="44"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{x:Bind OptionBorderBrush, Mode=OneWay}"
+                BorderThickness="1"
+                CornerRadius="8">
+                <Grid>
+                    <!--  已投票 / 已截止且有票数明细：背景进度条  -->
+                    <Grid
+                        CornerRadius="7"
+                        Visibility="{x:Bind ShowCounts, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="{x:Bind FillLength, Mode=OneWay}" />
+                            <ColumnDefinition Width="{x:Bind RestLength, Mode=OneWay}" />
+                        </Grid.ColumnDefinitions>
+                        <Border Background="{x:Bind ProgressFillBrush, Mode=OneWay}" />
+                    </Grid>
+                    <!--  选项内容层  -->
+                    <Grid Padding="14,10" ColumnSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="6">
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontSize="14"
+                                Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                Text="{x:Bind Title, Mode=OneWay}"
+                                TextWrapping="Wrap" />
+                            <FontIcon
+                                VerticalAlignment="Center"
+                                FontFamily="{StaticResource SymbolThemeFontFamily}"
+                                FontSize="12"
+                                Foreground="{ThemeResource CoolapkAccentBrush}"
+                                Glyph="&#xE73E;"
+                                Visibility="{x:Bind ShowVotedTag, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
+                        </StackPanel>
+                        <!--  未投票：右侧圆圈 / 绿色勾选  -->
+                        <Grid
+                            Grid.Column="1"
+                            Width="20"
+                            Height="20"
+                            VerticalAlignment="Center">
+                            <Border
+                                BorderBrush="{ThemeResource ControlStrongStrokeColorDisabledBrush}"
+                                BorderThickness="1.5"
+                                CornerRadius="10"
+                                Visibility="{x:Bind ShowUncheckedCircle, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
+                            <Border
+                                Background="{ThemeResource CoolapkAccentBackgroundBrush}"
+                                CornerRadius="10"
+                                Visibility="{x:Bind ShowCheckMark, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
+                                <FontIcon
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    FontFamily="{StaticResource SymbolThemeFontFamily}"
+                                    FontSize="11"
+                                    Foreground="White"
+                                    Glyph="&#xE73E;" />
+                            </Border>
+                        </Grid>
+                        <!--  已投票 / 已截止且有票数明细：右侧票数 + 百分比  -->
+                        <StackPanel
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="14"
+                            Visibility="{x:Bind ShowCounts, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontSize="13"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Text="{x:Bind VoteCountText, Mode=OneWay}" />
+                            <TextBlock
+                                MinWidth="36"
+                                VerticalAlignment="Center"
+                                FontSize="13"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Text="{x:Bind PercentText, Mode=OneWay}"
+                                TextAlignment="Right" />
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Button>
     </DataTemplate>
 </ResourceDictionary>

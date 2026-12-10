@@ -14,6 +14,7 @@ namespace CoolapkUWP.Services
         Task<ApiResult<JsonNode>> CreateReplyReplyAsync(string id, HttpContent content);
         Task<ApiResult<JsonNode>> SetFeedLikeAsync(string id, bool like, HttpContent content);
         Task<ApiResult<JsonNode>> SetReplyLikeAsync(string id, bool like, HttpContent content);
+        Task<ApiResult<JsonNode>> CreateUserVoteAsync(HttpContent content);
     }
 
     public sealed class FeedApi : IFeedApi
@@ -53,5 +54,8 @@ namespace CoolapkUWP.Services
             Uri uri = like ? CoolapkEndpoints.Feed.LikeReply(id) : CoolapkEndpoints.Feed.UnlikeReply(id);
             return _requestClient.PostDataAsync(uri, content);
         }
+
+        public Task<ApiResult<JsonNode>> CreateUserVoteAsync(HttpContent content)
+            => _requestClient.PostDataAsync(CoolapkEndpoints.Feed.CreateUserVote(), content);
     }
 }

@@ -115,6 +115,8 @@ namespace CoolapkUWP.Controls
 
         private void UrlButton_Click(object sender, RoutedEventArgs e) => _ = this.OpenLinkAsync((sender as FrameworkElement).Tag.ToString());
 
+        private void VoteSubmitButton_Click(object sender, RoutedEventArgs e) => _ = FeedDetail?.SubmitVoteAsync();
+
         private void GridView_SelectionChanged(object sender, SelectionChangedEventArgs e) => (sender as GridView).SelectedIndex = -1;
 
         public event PropertyChangedEventHandler PropertyChanged;
