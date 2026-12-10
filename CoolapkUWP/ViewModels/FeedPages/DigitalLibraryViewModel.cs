@@ -1,5 +1,4 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using CoolapkUWP.Helpers;
 using CoolapkUWP.Models;
 using CoolapkUWP.Services;
 using System;
@@ -56,12 +55,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
             if (index < 0 || index >= _categories.Count) { return; }
             int seq = Interlocked.Increment(ref _loadSeq);
 
-            string categoryUrl = _categories[index].Url;
-            string inner = categoryUrl.StartsWith("/page?url=", StringComparison.Ordinal)
-                ? categoryUrl.Substring("/page?url=".Length)
-                : categoryUrl;
-
-            string normalized = UriHelper.NormalizePageUri(inner);
+            string normalized = CoolapkEndpoints.Discovery.NormalizeListPath(_categories[index].Url);
             (bool isSucceed, JsonNode result) = await AppServices.Discovery.GetIndexPageAsync(normalized, 1);
             if (!isSucceed || result is not JsonArray array || seq != _loadSeq) { return; }
 

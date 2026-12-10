@@ -4,9 +4,7 @@ using CoolapkUWP.Helpers.Controls;
 using CoolapkUWP.Models;
 using CoolapkUWP.Models.Images;
 using CoolapkUWP.Models.Pages;
-using CoolapkUWP.Pages.BrowserPages;
 using CoolapkUWP.ViewModels;
-using CoolapkUWP.ViewModels.BrowserPages;
 using CoolapkUWP.ViewModels.DataSource;
 using CoolapkUWP.ViewModels.FeedPages;
 using CommunityToolkit.WinUI;
@@ -205,22 +203,22 @@ namespace CoolapkUWP.Pages.FeedPages
             switch (element.Name)
             {
                 case "FansButton":
-                    _ = this.NavigateAsync(typeof(AdaptivePage), AdaptiveViewModel.GetUserListProvider(Provider.ID, false, Provider.Title));
+                    _ = this.NavigateAsync(new UserFollowRoute(IsFollowing: false, Provider.ID, Provider.Title));
                     break;
                 case "LikeButton":
                     _ = FeedActionsService.ChangeLikeAsync(element.Tag as ICanLike);
                     break;
                 case "ReportButton":
-                    _ = this.NavigateAsync(typeof(BrowserPage), new BrowserViewModel(element.Tag.ToString()));
+                    _ = this.NavigateAsync(new BrowserRoute(element.Tag.ToString()));
                     break;
                 case "FollowButton":
                     _ = FeedActionsService.ChangeFollowAsync(element.Tag as ICanFollow);
                     break;
                 case "FollowsButton":
-                    _ = this.NavigateAsync(typeof(AdaptivePage), AdaptiveViewModel.GetUserListProvider(Provider.ID, true, Provider.Title));
+                    _ = this.NavigateAsync(new UserFollowRoute(IsFollowing: true, Provider.ID, Provider.Title));
                     break;
                 case "MessageButton":
-                    _ = this.NavigateAsync(typeof(BrowserPage), new BrowserViewModel(element.Tag.ToString()));
+                    _ = this.NavigateAsync(new BrowserRoute(element.Tag.ToString()));
                     break;
                 default:
                     break;

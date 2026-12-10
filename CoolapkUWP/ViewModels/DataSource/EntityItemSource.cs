@@ -1,4 +1,3 @@
-using CoolapkUWP.Helpers;
 using CoolapkUWP.Models;
 using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels.Providers;
@@ -104,43 +103,7 @@ namespace CoolapkUWP.ViewModels.DataSource
         }
 
         private static Uri BuildSortUri(SortSelectOptionModel option, int page, string firstItem, string lastItem)
-        {
-            string paging = page > 1
-                ? UriHelper.GetOptionalArg("firstItem", firstItem) + UriHelper.GetOptionalArg("lastItem", lastItem)
-                : string.Empty;
-
-            string url = option.Url;
-            if (url.StartsWith("/v6/", StringComparison.Ordinal))
-            {
-                return CoolapkEndpoints.Discovery.IndexPage(url.Substring(3), page, paging);
-            }
-
-            CoolapkRoute route = CoolapkUriRouter.ParseCard(option);
-            if (route.Kind == CoolapkRouteKind.AdaptivePage && !string.IsNullOrEmpty(route.Target))
-            {
-                string normalized = UriHelper.NormalizePageUri(route.Target);
-                return CoolapkEndpoints.Discovery.IndexPage(normalized, page, paging);
-            }
-
-            if (url.Contains("/main/", StringComparison.Ordinal)
-                || url.Contains("/user/", StringComparison.Ordinal)
-                || url.Contains("/apk/", StringComparison.Ordinal)
-                || url.Contains("/appForum/", StringComparison.Ordinal)
-                || url.Contains("/picture/", StringComparison.Ordinal)
-                || url.Contains("/topic/", StringComparison.Ordinal)
-                || url.Contains("/discovery/", StringComparison.Ordinal))
-            {
-                return CoolapkEndpoints.Discovery.IndexPage(UriHelper.NormalizePageUri(url), page, paging);
-            }
-
-            string extra = "&title=" + Uri.EscapeDataString(option.Title ?? string.Empty);
-            if (!string.IsNullOrEmpty(option.SubTitle))
-            {
-                extra += "&subTitle=" + Uri.EscapeDataString(option.SubTitle);
-            }
-            extra += "&page=" + page + paging;
-            return CoolapkEndpoints.Discovery.DataList(Uri.EscapeDataString(url), extra);
-        }
+            => CoolapkEndpoints.Discovery.ResolveListUri(option.Url, option.Title, option.SubTitle, page, firstItem, lastItem);
 
         private static IEnumerable<Entity> ParseEntities(JsonArray array)
         {

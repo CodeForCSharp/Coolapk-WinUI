@@ -1,12 +1,10 @@
 using CoolapkUWP.Controls;
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models;
-using CoolapkUWP.Pages.BrowserPages;
 using CoolapkUWP.Pages.FeedPages;
 using CoolapkUWP.Pages.SettingsPages;
 using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels;
-using CoolapkUWP.ViewModels.BrowserPages;
 using CoolapkUWP.ViewModels.FeedPages;
 using CommunityToolkit.WinUI;
 using Microsoft.UI.Input;
@@ -288,7 +286,7 @@ namespace CoolapkUWP.Pages
             switch ((sender as FrameworkElement).Tag.ToString())
             {
                 case "Login":
-                    _ = this.NavigateAsync(typeof(BrowserPage), new BrowserViewModel(UriHelper.LoginUri));
+                    _ = this.NavigateAsync(new BrowserRoute(UriHelper.LoginUri));
                     break;
                 case "Logout":
                     ViewModel.Logout();
@@ -316,7 +314,7 @@ namespace CoolapkUWP.Pages
         {
             if (args.ChosenSuggestion is AppModel app)
             {
-                _ = this.NavigateAsync(typeof(BrowserPage), new BrowserViewModel($"https://www.coolapk.com{app.Url}"));
+                _ = this.NavigateAsync(new BrowserRoute($"https://www.coolapk.com{app.Url}"));
             }
             else if (args.ChosenSuggestion is SearchWord word)
             {

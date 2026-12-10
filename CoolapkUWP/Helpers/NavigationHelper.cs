@@ -1,8 +1,6 @@
 using CoolapkUWP.Models.Images;
-using CoolapkUWP.Pages;
 using CoolapkUWP.Services;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Animation;
 using System;
 using System.Threading.Tasks;
@@ -14,31 +12,16 @@ namespace CoolapkUWP.Helpers
     /// </summary>
     internal static class NavigationHelper
     {
-        public static Task<bool> NavigateAsync(this DependencyObject element, Type pageType, object parameter = null, NavigationTransitionInfo infoOverride = null)
-            => AppServices.Navigation.NavigateAsync(element, pageType, parameter, infoOverride);
+        public static Task<bool> NavigateAsync(this DependencyObject host, AppRoute route, NavigationTarget target = NavigationTarget.Auto)
+            => AppServices.Navigation.NavigateAsync(host, route, target);
 
-        public static Task<bool> NavigateAsync(this MainPage mainPage, Type pageType, object parameter = null, NavigationTransitionInfo infoOverride = null)
-            => AppServices.Navigation.NavigateAsync(mainPage, pageType, parameter, infoOverride);
+        public static Task<bool> NavigateAsync(this DependencyObject host, Type pageType, object parameter = null, NavigationTransitionInfo infoOverride = null)
+            => AppServices.Navigation.NavigateAsync(host, pageType, parameter, infoOverride);
 
-        public static Task<bool> NavigateAsync(this Frame frame, Type pageType, object parameter = null, NavigationTransitionInfo infoOverride = null)
-            => AppServices.Navigation.NavigateAsync(frame, pageType, parameter, infoOverride);
+        public static Task<bool> ShowImageAsync(this DependencyObject host, ImageModel image)
+            => AppServices.Navigation.ShowImageAsync(host, image);
 
-        public static Task<bool> ShowImageAsync(this DependencyObject element, ImageModel image)
-            => AppServices.Navigation.ShowImageAsync(element, image);
-
-        public static Task<bool> ShowImageAsync(this MainPage mainPage, ImageModel image)
-            => AppServices.Navigation.ShowImageAsync(mainPage, image);
-
-        public static Task<bool> OpenLinkAsync(this DependencyObject element, string link)
-            => AppServices.Navigation.OpenLinkAsync(element, link);
-
-        public static Task<bool> OpenLinkAsync(this MainPage mainPage, string link)
-            => AppServices.Navigation.OpenLinkAsync(mainPage, link, NavigationTarget.Auto);
-
-        public static Task<bool> OpenLinkAsync(this MainPage mainPage, string link, NavigationTarget target)
-            => AppServices.Navigation.OpenLinkAsync(mainPage, link, target);
-
-        public static Task<bool> OpenLinkAsync(this Frame frame, string link)
-            => AppServices.Navigation.OpenLinkAsync(frame, link);
+        public static Task<bool> OpenLinkAsync(this DependencyObject host, string link, NavigationTarget target = NavigationTarget.Auto)
+            => AppServices.Navigation.OpenLinkAsync(host, link, target);
     }
 }

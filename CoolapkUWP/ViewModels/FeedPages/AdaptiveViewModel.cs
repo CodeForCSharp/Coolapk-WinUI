@@ -71,14 +71,18 @@ namespace CoolapkUWP.ViewModels.FeedPages
 
         public bool HasTabs => Tabs != null && Tabs.Count > 0;
 
-        internal AdaptiveViewModel(string uri) : base()
+        internal AdaptiveViewModel(string uri, string title = null, string subTitle = null) : base()
         {
-            if (uri.Contains("&title="))
+            if (!string.IsNullOrEmpty(title))
+            {
+                Title = title;
+            }
+            else if (uri != null && uri.Contains("&title=", StringComparison.Ordinal))
             {
                 const string Value = "&title=";
                 Title = uri.Substring(uri.LastIndexOf(Value, StringComparison.Ordinal) + Value.Length);
             }
-            Uri = UriHelper.NormalizePageUri(uri);
+            Uri = CoolapkEndpoints.Discovery.NormalizeListPath(uri, title, subTitle);
             Provider = new CoolapkListProvider(
                 (p, _, __) => CoolapkEndpoints.Discovery.IndexPage(Uri, p),
                 GetEntities,
@@ -126,15 +130,13 @@ namespace CoolapkUWP.ViewModels.FeedPages
                 { Title = $"回复({reply.ReplyNum})" };
         }
 
-        public static AdaptiveViewModel GetHistoryProvider(string title)
+        public static AdaptiveViewModel GetHistoryProvider(HistoryKind kind)
         {
-            if (string.IsNullOrEmpty(title)) { throw new ArgumentException(nameof(title)); }
-
-            Func<int, string, string, Uri> getUri = title switch
+            (string title, Func<int, string, string, Uri> getUri) = kind switch
             {
-                "我的常去" => CoolapkEndpoints.User.RecentHistory,
-                "浏览历史" => CoolapkEndpoints.User.HitHistory,
-                _ => throw new ArgumentException(nameof(title))
+                HistoryKind.Recent => ("我的常去", (Func<int, string, string, Uri>)CoolapkEndpoints.User.RecentHistory),
+                HistoryKind.Hit => ("浏览历史", (Func<int, string, string, Uri>)CoolapkEndpoints.User.HitHistory),
+                _ => throw new ArgumentOutOfRangeException(nameof(kind))
             };
 
             return new AdaptiveViewModel(
@@ -234,7 +236,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
                 string title = (string)tab["title"];
                 string url = (string)tab["url"];
                 if (string.IsNullOrEmpty(url)) { continue; }
-                string normalized = UriHelper.NormalizePageUri(url);
+                string normalized = CoolapkEndpoints.Discovery.NormalizeListPath(url, title);
                 FeedListItemSource source = new FeedListItemSource(
                     title,
                     new CoolapkListProvider(

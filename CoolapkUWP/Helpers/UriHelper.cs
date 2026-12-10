@@ -56,24 +56,6 @@ namespace CoolapkUWP.Helpers
         /// <summary>
         /// 将首页卡片 URL 规范化为可请求的 dataList 页面地址。
         /// </summary>
-        public static string NormalizePageUri(string uri)
-        {
-            if (uri.StartsWith("url="))
-            {
-                uri = uri.Replace("url=", string.Empty);
-            }
-
-            if (uri.IndexOf("/page", StringComparison.Ordinal) == -1 && (uri.StartsWith("#", StringComparison.Ordinal) || (!uri.Contains("/main/") && !uri.Contains("/user/") && !uri.Contains("/apk/") && !uri.Contains("/appForum/") && !uri.Contains("/picture/") && !uri.Contains("/topic/") && !uri.Contains("/discovery/"))))
-            {
-                uri = "/page/dataList?url=" + uri;
-            }
-            else if (uri.IndexOf("/page", StringComparison.Ordinal) == 0 && !uri.Contains("/page/dataList"))
-            {
-                uri = uri.Replace("/page", "/page/dataList");
-            }
-            return uri.Replace("#", "%23");
-        }
-
         public static async Task<string> ExpandShortUrlAsync(this Uri shortUrl)
         {
             try

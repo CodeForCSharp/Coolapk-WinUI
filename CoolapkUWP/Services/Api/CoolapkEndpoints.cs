@@ -98,6 +98,82 @@ namespace CoolapkUWP.Services
                 return Build($"/v6{path}{join}page={page}{extraPaging}");
             }
 
+            /// <summary>
+            /// 将酷安列表/标签/排序项的各类相对地址（/v6/...、/page?...、/page/dataList?...、#/...、原生接口路径等）
+            /// 统一规范化为可传给 <see cref="IndexPage"/> 的路径。
+            /// </summary>
+            public static string NormalizeListPath(string url, string title = null, string subTitle = null, bool preferDataList = false)
+            {
+                if (string.IsNullOrWhiteSpace(url)) { return string.Empty; }
+
+                string path = url.Trim();
+                if (path.StartsWith("/v6/", StringComparison.Ordinal))
+                {
+                    return path.Substring(3).Replace("#", "%23");
+                }
+                if (path.StartsWith("url=", StringComparison.Ordinal))
+                {
+                    path = path.Substring(4);
+                }
+
+                if (path.StartsWith("/page/dataList", StringComparison.Ordinal))
+                {
+                    return AppendTitleParams(path, title, subTitle).Replace("#", "%23");
+                }
+                if (path.StartsWith("/page?", StringComparison.Ordinal) || path == "/page")
+                {
+                    path = "/page/dataList" + path.Substring(5);
+                    return AppendTitleParams(path, title, subTitle).Replace("#", "%23");
+                }
+
+                if (!preferDataList && IsDirectApiPath(path))
+                {
+                    return path.Replace("#", "%23");
+                }
+
+                string encodedUrl = path.StartsWith('#')
+                    ? path.Replace("#", "%23")
+                    : Uri.EscapeDataString(path);
+                return AppendTitleParams("/page/dataList?url=" + encodedUrl, title, subTitle);
+            }
+
+            public static Uri ResolveListUri(
+                string url,
+                string title = null,
+                string subTitle = null,
+                int page = 1,
+                string firstItem = null,
+                string lastItem = null,
+                bool preferDataList = false)
+            {
+                string paging = page > 1 ? OptionalPaging(firstItem, lastItem) : string.Empty;
+                return IndexPage(NormalizeListPath(url, title, subTitle, preferDataList), page, paging);
+            }
+
+            private static bool IsDirectApiPath(string path)
+                => path.Contains("/main/", StringComparison.Ordinal)
+                || path.Contains("/user/", StringComparison.Ordinal)
+                || path.Contains("/apk/", StringComparison.Ordinal)
+                || path.Contains("/appForum/", StringComparison.Ordinal)
+                || path.Contains("/picture/", StringComparison.Ordinal)
+                || path.Contains("/topic/", StringComparison.Ordinal)
+                || path.Contains("/discovery/", StringComparison.Ordinal);
+
+            private static string AppendTitleParams(string path, string title, string subTitle)
+            {
+                if (!string.IsNullOrEmpty(title) && !path.Contains("title=", StringComparison.OrdinalIgnoreCase))
+                {
+                    string join = path.Contains('?') ? "&" : "?";
+                    path += $"{join}title={Uri.EscapeDataString(title)}";
+                }
+                if (!string.IsNullOrEmpty(subTitle) && !path.Contains("subTitle=", StringComparison.OrdinalIgnoreCase))
+                {
+                    string join = path.Contains('?') ? "&" : "?";
+                    path += $"{join}subTitle={Uri.EscapeDataString(subTitle)}";
+                }
+                return path;
+            }
+
             public static Uri IndexPageNames() => Build("/v6/main/init");
 
             public static Uri CollectionContents(string id, int page, string firstItem = null, string lastItem = null)

@@ -1,10 +1,8 @@
 using CoolapkUWP.Helpers;
 using CoolapkUWP.Models;
 using CoolapkUWP.Models.Feeds;
-using CoolapkUWP.Pages.BrowserPages;
 using CoolapkUWP.Pages.FeedPages;
 using CoolapkUWP.Services;
-using CoolapkUWP.ViewModels.BrowserPages;
 using CoolapkUWP.ViewModels.FeedPages;
 using System;
 using System.Windows.Input;
@@ -56,7 +54,7 @@ namespace CoolapkUWP.Controls.DataTemplates
         {
             if (parameter is string url && !string.IsNullOrEmpty(url))
             {
-                _ = AppServices.Navigation.NavigateAsync(App.MainPage, typeof(BrowserPage), new BrowserViewModel(url));
+                _ = AppServices.Navigation.NavigateAsync(App.MainPage, new BrowserRoute(url));
             }
         }
     }

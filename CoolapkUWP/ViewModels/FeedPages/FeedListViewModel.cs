@@ -118,23 +118,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
         /// 标签地址原样放进 dataList 的 url。空地址不会走到这里。
         /// </summary>
         private static Uri BuildDetailTabUri(string url, string title, string subTitle, int page, string firstItem, string lastItem)
-        {
-            string paging = page > 1
-                ? UriHelper.GetOptionalArg("firstItem", firstItem) + UriHelper.GetOptionalArg("lastItem", lastItem)
-                : string.Empty;
-            if (url.StartsWith("/v6/", StringComparison.Ordinal))
-            {
-                return CoolapkEndpoints.Discovery.IndexPage(url.Substring(3), page, paging);
-            }
-
-            string extra = "&title=" + Uri.EscapeDataString(title ?? string.Empty);
-            if (!string.IsNullOrEmpty(subTitle))
-            {
-                extra += "&subTitle=" + Uri.EscapeDataString(subTitle);
-            }
-            extra += "&page=" + page + paging;
-            return CoolapkEndpoints.Discovery.DataList(Uri.EscapeDataString(url), extra);
-        }
+            => CoolapkEndpoints.Discovery.ResolveListUri(url, title, subTitle, page, firstItem, lastItem, preferDataList: true);
 
         /// <summary>
         /// 打开页面时要停在的标签。没有指定时是第一项。
