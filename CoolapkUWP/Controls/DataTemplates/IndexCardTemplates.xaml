@@ -17,7 +17,50 @@
     <ResourceDictionary.MergedDictionaries>
         <templates:FeedsTemplates />
         <templates:OtherDataTemplates />
+        <templates:NotificationTemplates />
     </ResourceDictionary.MergedDictionaries>
+
+    <templates:CardTemplateSelector
+        x:Key="CardTemplateSelector"
+        ArticleNewsMulti="{StaticResource ArticleNewsMultiTemplate}"
+        ArticleNewsSingle="{StaticResource ArticleNewsSingleTemplate}"
+        AtCommentMe="{StaticResource AtCommentMeCardTemplate}"
+        CapsuleListCard="{StaticResource CapsuleListCardTemplate}"
+        ColorfulScrollCard="{StaticResource ColorfulScrollCardTemplate}"
+        CommentMe="{StaticResource SimpleNotificationCardTemplate}"
+        Feed="{StaticResource FeedDefaultTemplate}"
+        FeedCover="{StaticResource FeedCoverTemplate}"
+        FeedListCard="{StaticResource FeedListCardTemplate}"
+        FeedReply="{StaticResource FeedReplyDefaultTemplate}"
+        GridScrollCard="{StaticResource GridScrollCardTemplate}"
+        IconGridCard="{StaticResource IconGridCardTemplate}"
+        IconLinks="{StaticResource IconLinksTemplate}"
+        IconListCard="{StaticResource IconListCardTemplate}"
+        IconLongTitleGridCard="{StaticResource IconLongTitleGridCardTemplate}"
+        IconMiniGridCard="{StaticResource IconMiniGridCardTemplate}"
+        IconMiniScrollCard="{StaticResource IconMiniScrollCardTemplate}"
+        ImageScaleCard="{StaticResource ImageScaleCardTemplate}"
+        ImageTextGridCard="{StaticResource ImageTextGridCardTemplate}"
+        ImageTextScrollCard="{StaticResource ImageTextScrollCardTemplate}"
+        Images="{StaticResource ImageCardTemplate}"
+        LikeNotify="{StaticResource LikeNotificationCardTemplate}"
+        List="{StaticResource ListDefaultTemplate}"
+        ListCard="{StaticResource ListCardTemplate}"
+        LiveTopic="{StaticResource LiveTopicTemplate}"
+        LoginCard="{StaticResource LoginCardTemplate}"
+        MessageCard="{StaticResource MessageCardTemplate}"
+        MessageNotify="{StaticResource MessageNotificationCardTemplate}"
+        Others="{StaticResource Empty}"
+        Product="{StaticResource ProductItemTemplate}"
+        ProductTimelineListCard="{StaticResource ProductTimelineListCardTemplate}"
+        Rating="{StaticResource IconListFeedItemRatingTemplate}"
+        RefreshCard="{StaticResource RefreshCardTemplate}"
+        SelectorLinkCard="{StaticResource SelectorLinkCardTemplate}"
+        SortSelectCard="{StaticResource SortSelectCardTemplate}"
+        SubtitleList="{StaticResource SubtitleListDefaultTemplate}"
+        TextCard="{StaticResource TextCardTemplate}"
+        TitleCard="{StaticResource TitleCardTemplate}"
+        User="{StaticResource UserTemplate}" />
 
     <templates:ItemTemplateSelector
         x:Key="ItemTemplateSelector"
@@ -45,15 +88,6 @@
         Product="{StaticResource ProductItemTemplate}"
         Rating="{StaticResource IconListFeedItemRatingTemplate}"
         User="{StaticResource UserTemplate}" />
-
-    <templates:IconGridItemSelector
-        x:Key="IconGridItemSelector"
-        Description="{StaticResource DescriptionGridItemTemplate}"
-        Empty="{StaticResource Empty}"
-        Icon="{StaticResource IconGridItemTemplate}"
-        Product="{StaticResource ProductGridItemTemplate}"
-        Subtitle="{StaticResource SubtitleGridItemTemplate}"
-        User="{StaticResource MiniUserTemplate}" />
 
     <templates:GridItemTemplateSelector
         x:Key="GridItemTemplateSelector"
@@ -486,7 +520,7 @@
         </Border>
     </DataTemplate>
 
-    <DataTemplate x:Key="ImageTextGridCardTemplate" x:DataType="models:ImageTextGridCardModel">
+    <DataTemplate x:Key="ImageTextGridCardTemplate" x:DataType="models:IndexPageHasEntitiesModel">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -759,7 +793,7 @@
         </Button>
     </DataTemplate>
 
-    <DataTemplate x:Key="ColorfulScrollCardTemplate" x:DataType="models:ColorfulScrollCardModel">
+    <DataTemplate x:Key="ColorfulScrollCardTemplate" x:DataType="models:IndexPageHasEntitiesModel">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -864,7 +898,7 @@
         </Button>
     </DataTemplate>
 
-    <DataTemplate x:Key="IconMiniGridCardTemplate" x:DataType="models:IconMiniGridCardModel">
+    <DataTemplate x:Key="IconMiniGridCardTemplate" x:DataType="models:IndexPageHasEntitiesModel">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -975,7 +1009,7 @@
         </Button>
     </DataTemplate>
 
-    <DataTemplate x:Key="IconMiniScrollCardTemplate" x:DataType="models:IconMiniScrollCardModel">
+    <DataTemplate x:Key="IconMiniScrollCardTemplate" x:DataType="models:IndexPageHasEntitiesModel">
         <Grid>
             <muxc:ItemsRepeaterScrollHost
                 Visibility="{x:Bind ShowEntities, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
@@ -1011,7 +1045,7 @@
         </Button>
     </DataTemplate>
 
-    <DataTemplate x:Key="ImageScaleCardTemplate" x:DataType="models:ImageScaleCardModel">
+    <DataTemplate x:Key="ImageScaleCardTemplate" x:DataType="models:IndexPageHasEntitiesModel">
         <Grid
             Margin="8"
             HorizontalAlignment="Stretch"
@@ -1169,7 +1203,7 @@
         </Grid>
     </DataTemplate>
 
-    <DataTemplate x:Key="IconLongTitleGridCardTemplate" x:DataType="models:IconLongTitleGridCardModel">
+    <DataTemplate x:Key="IconLongTitleGridCardTemplate" x:DataType="models:IndexPageHasEntitiesModel">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -1245,7 +1279,7 @@
         </Grid>
     </DataTemplate>
 
-    <DataTemplate x:Key="IconGridCardTemplate" x:DataType="models:IconGridCardModel">
+    <DataTemplate x:Key="IconGridCardTemplate" x:DataType="models:IndexPageHasEntitiesModel">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -1308,7 +1342,7 @@
                 Grid.Row="1"
                 Margin="8,0,8,8"
                 HorizontalAlignment="Stretch"
-                ItemTemplate="{StaticResource IconGridItemSelector}"
+                ItemTemplate="{StaticResource GridItemTemplateSelector}"
                 ItemsSource="{x:Bind Entities, Mode=OneWay}"
                 Visibility="{x:Bind ShowEntities, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
                 <muxc:ItemsRepeater.Layout>
@@ -1524,7 +1558,7 @@
         </Button>
     </DataTemplate>
 
-    <DataTemplate x:Key="IconListCardTemplate" x:DataType="models:IconListCardModel">
+    <DataTemplate x:Key="IconListCardTemplate" x:DataType="models:IndexPageHasEntitiesModel">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -1597,7 +1631,7 @@
         </Grid>
     </DataTemplate>
 
-    <DataTemplate x:Key="ListCardTemplate" x:DataType="models:ListCardModel">
+    <DataTemplate x:Key="ListCardTemplate" x:DataType="models:IndexPageHasEntitiesModel">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -2883,7 +2917,7 @@
         </Grid>
     </DataTemplate>
 
-    <DataTemplate x:Key="FeedListCardTemplate" x:DataType="models:FeedListCardModel">
+    <DataTemplate x:Key="FeedListCardTemplate" x:DataType="models:IndexPageHasEntitiesModel">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />

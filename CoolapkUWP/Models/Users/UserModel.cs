@@ -11,7 +11,7 @@ using Windows.UI;
 namespace CoolapkUWP.Models.Users
 {
     [INotifyPropertyChanged]
-    public partial class UserModel : Entity, IUserModel, IHasSubtitle, ICanFollow
+    public partial class UserModel : Entity, IUserModel, IHasSubtitle, ICanFollow, IRankable
     {
         private static readonly Color Rank1Color = Color.FromArgb(0xFF, 0xE5, 0x39, 0x35);
         private static readonly Color Rank2Color = Color.FromArgb(0xFF, 0xFF, 0x8A, 0x00);

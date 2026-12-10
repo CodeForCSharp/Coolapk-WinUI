@@ -62,18 +62,18 @@ namespace CoolapkUWP.Pages.FeedPages
 
         private static void AttachLoadMoreHandlers(AdaptiveViewModel provider)
         {
-            if (provider == null) { return; }
-            provider.LoadMoreStarted -= AppServices.ShellStatus.ShowProgressBar;
-            provider.LoadMoreCompleted -= AppServices.ShellStatus.HideProgressBar;
-            provider.LoadMoreStarted += AppServices.ShellStatus.ShowProgressBar;
-            provider.LoadMoreCompleted += AppServices.ShellStatus.HideProgressBar;
+            if (provider?.ItemSource == null) { return; }
+            provider.ItemSource.LoadMoreStarted -= AppServices.ShellStatus.ShowProgressBar;
+            provider.ItemSource.LoadMoreCompleted -= AppServices.ShellStatus.HideProgressBar;
+            provider.ItemSource.LoadMoreStarted += AppServices.ShellStatus.ShowProgressBar;
+            provider.ItemSource.LoadMoreCompleted += AppServices.ShellStatus.HideProgressBar;
         }
 
         private static void DetachLoadMoreHandlers(AdaptiveViewModel provider)
         {
-            if (provider == null) { return; }
-            provider.LoadMoreStarted -= AppServices.ShellStatus.ShowProgressBar;
-            provider.LoadMoreCompleted -= AppServices.ShellStatus.HideProgressBar;
+            if (provider?.ItemSource == null) { return; }
+            provider.ItemSource.LoadMoreStarted -= AppServices.ShellStatus.ShowProgressBar;
+            provider.ItemSource.LoadMoreCompleted -= AppServices.ShellStatus.HideProgressBar;
         }
 
         private void Page_Loaded(object sender, RoutedEventArgs e)

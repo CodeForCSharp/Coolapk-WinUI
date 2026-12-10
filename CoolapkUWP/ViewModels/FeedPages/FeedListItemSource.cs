@@ -1,5 +1,4 @@
 using CoolapkUWP.Models;
-using CoolapkUWP.Models.Users;
 using CoolapkUWP.ViewModels.DataSource;
 using CoolapkUWP.ViewModels.Providers;
 using Microsoft.UI.Dispatching;
@@ -34,25 +33,17 @@ namespace CoolapkUWP.ViewModels.FeedPages
             {
                 foreach (Entity item in items)
                 {
-                    if (item is IStarRating rankingItem)
+                    if (item is IRankable rankable)
                     {
-                        rankingItem.Rank = ++_nextProductRank;
-                    }
-                    else if (item is UserModel userItem)
-                    {
-                        userItem.Rank = ++_nextProductRank;
+                        rankable.Rank = ++_nextProductRank;
                     }
                     else if (item is IndexPageHasEntitiesModel card && card.Entities != null)
                     {
                         foreach (Entity child in card.Entities)
                         {
-                            if (child is IStarRating nestedRankingItem)
+                            if (child is IRankable nestedRankable)
                             {
-                                nestedRankingItem.Rank = ++_nextProductRank;
-                            }
-                            else if (child is UserModel nestedUserItem)
-                            {
-                                nestedUserItem.Rank = ++_nextProductRank;
+                                nestedRankable.Rank = ++_nextProductRank;
                             }
                         }
                     }

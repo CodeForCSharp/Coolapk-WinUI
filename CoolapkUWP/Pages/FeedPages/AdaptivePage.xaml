@@ -17,10 +17,7 @@
     <Page.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <templates:FeedsTemplates />
                 <templates:IndexCardTemplates />
-                <templates:OtherDataTemplates />
-                <templates:NotificationTemplates />
             </ResourceDictionary.MergedDictionaries>
             <Style x:Key="FlatCardItemStyle" TargetType="SelectorItem">
                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -44,47 +41,6 @@
                 x:Key="AdaptiveItemStyleSelector"
                 Card="{StaticResource DefaultCardItemStyle}"
                 Flat="{StaticResource FlatCardItemStyle}" />
-            <templates:CardTemplateSelector
-                x:Key="CardTemplateSelector"
-                AtCommentMe="{StaticResource AtCommentMeCardTemplate}"
-                ColorfulScrollCard="{StaticResource ColorfulScrollCardTemplate}"
-                CapsuleListCard="{StaticResource CapsuleListCardTemplate}"
-                CommentMe="{StaticResource SimpleNotificationCardTemplate}"
-                ArticleNewsSingle="{StaticResource ArticleNewsSingleTemplate}"
-                ArticleNewsMulti="{StaticResource ArticleNewsMultiTemplate}"
-                Feed="{StaticResource FeedDefaultTemplate}"
-                FeedCover="{StaticResource FeedCoverTemplate}"
-                FeedListCard="{StaticResource FeedListCardTemplate}"
-                FeedReply="{StaticResource FeedReplyDefaultTemplate}"
-                GridScrollCard="{StaticResource GridScrollCardTemplate}"
-                IconGridCard="{StaticResource IconGridCardTemplate}"
-                IconLinks="{StaticResource IconLinksTemplate}"
-                IconListCard="{StaticResource IconListCardTemplate}"
-                IconLongTitleGridCard="{StaticResource IconLongTitleGridCardTemplate}"
-                IconMiniGridCard="{StaticResource IconMiniGridCardTemplate}"
-                IconMiniScrollCard="{StaticResource IconMiniScrollCardTemplate}"
-                ImageScaleCard="{StaticResource ImageScaleCardTemplate}"
-                ImageTextGridCard="{StaticResource ImageTextGridCardTemplate}"
-                SelectorLinkCard="{StaticResource SelectorLinkCardTemplate}"
-                ImageTextScrollCard="{StaticResource ImageTextScrollCardTemplate}"
-                Images="{StaticResource ImageCardTemplate}"
-                LikeNotify="{StaticResource LikeNotificationCardTemplate}"
-                List="{StaticResource ListDefaultTemplate}"
-                ListCard="{StaticResource ListCardTemplate}"
-                LiveTopic="{StaticResource LiveTopicTemplate}"
-                LoginCard="{StaticResource LoginCardTemplate}"
-                MessageCard="{StaticResource MessageCardTemplate}"
-                TextCard="{StaticResource TextCardTemplate}"
-                MessageNotify="{StaticResource MessageNotificationCardTemplate}"
-                Others="{StaticResource Empty}"
-                Product="{StaticResource ProductItemTemplate}"
-                ProductTimelineListCard="{StaticResource ProductTimelineListCardTemplate}"
-                Rating="{StaticResource IconListFeedItemRatingTemplate}"
-                RefreshCard="{StaticResource RefreshCardTemplate}"
-                SortSelectCard="{StaticResource SortSelectCardTemplate}"
-                SubtitleList="{StaticResource SubtitleListDefaultTemplate}"
-                TitleCard="{StaticResource TitleCardTemplate}"
-                User="{StaticResource UserTemplate}" />
         </ResourceDictionary>
     </Page.Resources>
     <Grid>
@@ -122,7 +78,7 @@
                     ui:ListViewExtensions.ItemContainerStretchDirection="Horizontal"
                     ItemContainerStyleSelector="{StaticResource AdaptiveItemStyleSelector}"
                     ItemTemplateSelector="{StaticResource CardTemplateSelector}"
-                    ItemsSource="{x:Bind Provider, Mode=OneWay}"
+                    ItemsSource="{x:Bind Provider.ItemSource, Mode=OneWay}"
                     ShowsScrollingPlaceholders="False"
                     Style="{StaticResource DefaultCardListViewStyle}"
                     Visibility="{x:Bind Provider.HasTabs, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter='true', Mode=OneWay}" />
@@ -140,7 +96,7 @@
                             IncrementalLoadingTrigger="None"
                             ItemContainerStyleSelector="{StaticResource AdaptiveItemStyleSelector}"
                             ItemTemplateSelector="{StaticResource CardTemplateSelector}"
-                            ItemsSource="{x:Bind Provider, Mode=OneWay}"
+                            ItemsSource="{x:Bind Provider.ItemSource, Mode=OneWay}"
                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                             ScrollViewer.HorizontalScrollMode="Disabled"
                             ScrollViewer.IsHorizontalRailEnabled="False"
@@ -148,7 +104,7 @@
                             ScrollViewer.VerticalScrollMode="Disabled"
                             SelectionMode="None"
                             ShowsScrollingPlaceholders="False"
-                            Visibility="{x:Bind Provider.Any, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
+                            Visibility="{x:Bind Provider.ItemSource.Any, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
                     </controls:ShyHeaderListView.TopHeader>
                 </controls:ShyHeaderListView>
             </Grid>

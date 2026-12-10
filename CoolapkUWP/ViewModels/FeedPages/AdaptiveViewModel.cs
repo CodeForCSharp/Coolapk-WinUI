@@ -7,71 +7,42 @@ using CoolapkUWP.Models.Users;
 using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels.DataSource;
 using CoolapkUWP.ViewModels.Providers;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.WinUI;
 using Microsoft.Extensions.Logging;
-using System.Text.Json.Nodes;
+using Microsoft.UI.Dispatching;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Linq;
+using System.Text.Json.Nodes;
 using System.Threading.Tasks;
-using Microsoft.UI.Dispatching;
 
 namespace CoolapkUWP.ViewModels.FeedPages
 {
-    public partial class AdaptiveViewModel : EntityItemSource, IViewModel
+    public partial class AdaptiveViewModel : ObservableObject, IViewModel
     {
-        private readonly string Uri;
-        protected bool IsInitPage => Uri == "/main/init";
-        protected bool IsIndexPage => !Uri.Contains("?");
-        protected bool IsHotFeedPage => Uri == "/main/indexV8" || Uri == "/main/index";
+        private readonly string _uri;
+        private readonly CoolapkListProvider _provider;
+        private readonly DispatcherQueue _dispatcher = App.MainWindow.DispatcherQueue;
 
-        private string title = string.Empty;
-        public string Title
-        {
-            get => title;
-            protected set
-            {
-                if (title != value)
-                {
-                    title = value;
-                    OnPropertyChanged(new PropertyChangedEventArgs(nameof(Title)));
-                }
-            }
-        }
+        protected bool IsHotFeedPage => _uri == "/main/indexV8" || _uri == "/main/index";
 
-        private bool isShowTitle;
-        public bool IsShowTitle
-        {
-            get => isShowTitle;
-            set
-            {
-                if (isShowTitle != value)
-                {
-                    isShowTitle = value;
-                    OnPropertyChanged(new PropertyChangedEventArgs(nameof(IsShowTitle)));
-                }
-            }
-        }
+        public EntityItemSource ItemSource { get; }
 
-        private List<FeedTabItem> tabs;
-        public List<FeedTabItem> Tabs
-        {
-            get => tabs;
-            private set
-            {
-                if (tabs != value)
-                {
-                    tabs = value;
-                    OnPropertyChanged(new PropertyChangedEventArgs(nameof(Tabs)));
-                    OnPropertyChanged(new PropertyChangedEventArgs(nameof(HasTabs)));
-                }
-            }
-        }
+        [ObservableProperty]
+        public partial string Title { get; protected set; } = string.Empty;
+
+        [ObservableProperty]
+        public partial bool IsShowTitle { get; set; }
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HasTabs))]
+        public partial List<FeedTabItem> Tabs { get; private set; }
 
         public bool HasTabs => Tabs != null && Tabs.Count > 0;
+        public bool HasLoaded => ItemSource.HasLoaded;
 
-        internal AdaptiveViewModel(string uri, string title = null, string subTitle = null) : base()
+        internal AdaptiveViewModel(string uri, string title = null, string subTitle = null)
         {
             if (!string.IsNullOrEmpty(title))
             {
@@ -82,17 +53,21 @@ namespace CoolapkUWP.ViewModels.FeedPages
                 const string Value = "&title=";
                 Title = uri.Substring(uri.LastIndexOf(Value, StringComparison.Ordinal) + Value.Length);
             }
-            Uri = CoolapkEndpoints.Discovery.NormalizeListPath(uri, title, subTitle);
-            Provider = new CoolapkListProvider(
-                (p, _, __) => CoolapkEndpoints.Discovery.IndexPage(Uri, p),
+            _uri = CoolapkEndpoints.Discovery.NormalizeListPath(uri, title, subTitle);
+            _provider = new CoolapkListProvider(
+                (p, _, __) => CoolapkEndpoints.Discovery.IndexPage(_uri, p),
                 GetEntities,
                 "entityId");
+            ItemSource = new EntityItemSource(_uri, _provider, _dispatcher);
         }
 
         internal AdaptiveViewModel(CoolapkListProvider provider)
         {
-            Provider = provider;
+            _provider = provider;
+            ItemSource = new EntityItemSource(string.Empty, provider, _dispatcher);
         }
+
+        public Task Refresh(bool reset = false) => ItemSource.Refresh(reset);
 
         public static AdaptiveViewModel GetUserListProvider(string uid, bool isFollowList, string name)
         {
@@ -160,7 +135,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
 
         bool IViewModel.IsEqual(IViewModel other) => other is AdaptiveViewModel model && IsEqual(model);
 
-        public bool IsEqual(AdaptiveViewModel other) => !string.IsNullOrWhiteSpace(Uri) ? Uri == other.Uri : Provider == other.Provider;
+        public bool IsEqual(AdaptiveViewModel other) => !string.IsNullOrWhiteSpace(_uri) ? _uri == other._uri : _provider == other._provider;
 
         private IEnumerable<Entity> GetEntities(JsonArray array)
         {
@@ -212,7 +187,7 @@ namespace CoolapkUWP.ViewModels.FeedPages
                 string pageTitle = (string)config?["pageTitle"];
                 if (!string.IsNullOrEmpty(pageTitle))
                 {
-                    _ = Dispatcher.EnqueueAsync(() => Title = pageTitle);
+                    _ = _dispatcher.EnqueueAsync(() => Title = pageTitle);
                 }
             }
             catch (Exception ex)
@@ -244,14 +219,14 @@ namespace CoolapkUWP.ViewModels.FeedPages
                         (p, firstItem, lastItem) => CoolapkEndpoints.Discovery.ResolveListUri(tabUrl, tabTitle, page: p, firstItem: firstItem, lastItem: lastItem, preferDataList: true),
                         GetEntities,
                         "entityId"),
-                    Dispatcher,
+                    _dispatcher,
                     assignProductRank: true);
                 items.Add(new FeedTabItem { Header = tabTitle, ItemSource = source });
             }
 
             if (items.Count > 0)
             {
-                _ = Dispatcher.EnqueueAsync(() => Tabs = items);
+                _ = _dispatcher.EnqueueAsync(() => Tabs = items);
             }
         }
     }

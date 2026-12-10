@@ -12,10 +12,15 @@ namespace CoolapkUWP.Models
         ImageType Type { get; }
     }
 
+    public interface IRankable
+    {
+        int Rank { get; set; }
+    }
+
     /// <summary>
     /// 榜单条目(产品/话题)：logo、标题、热度、讨论数、排名与评分/发布时间。
     /// </summary>
-    public interface IStarRating
+    public interface IStarRating : IRankable
     {
         ImageModel Pic { get; }
         string Title { get; }
@@ -29,7 +34,6 @@ namespace CoolapkUWP.Models
         bool ShowRatingScore { get; }
         bool ShowReleaseDate { get; }
         bool IsUnreleased { get; }
-        int Rank { get; set; }
         bool HasRank { get; }
         string RankText { get; }
         Color RankBadgeColor { get; }

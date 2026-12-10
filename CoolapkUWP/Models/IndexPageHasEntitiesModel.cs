@@ -73,7 +73,20 @@ namespace CoolapkUWP.Models
             => new IndexPageHasEntitiesModel(DtoJson.Deserialize<IndexPageHasEntitiesDto>(json), type);
 
         protected virtual Entity CreateEntity(JsonObject itemObj, string entityType)
-            => EntityParser.ParseNested(entityType, itemObj);
+        {
+            if (EntitiesType == global::CoolapkUWP.Models.EntityType.FeedList)
+            {
+                return Feeds.FeedModel.FromJson(itemObj);
+            }
+
+            if (EntitiesType is global::CoolapkUWP.Models.EntityType.IconList or global::CoolapkUWP.Models.EntityType.List)
+            {
+                if (entityType == "product") { return ProductModel.FromJson(itemObj); }
+                if (entityType == "topic") { return TopicModel.FromJson(itemObj); }
+            }
+
+            return EntityParser.ParseNested(entityType, itemObj);
+        }
 
         public override string ToString() => $"{Title} - {Description}";
     }

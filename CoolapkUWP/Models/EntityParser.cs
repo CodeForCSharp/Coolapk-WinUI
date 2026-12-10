@@ -53,14 +53,14 @@ namespace CoolapkUWP.Models
                             case "apkScrollCard": return IndexPageHasEntitiesModel.FromJson(json, EntityType.Others);
                             case "gridCard":
                             case "iconButtonGridCard": return IndexPageHasEntitiesModel.FromJson(json, EntityType.GridLink);
-                            case "imageTextGridCard": return ImageTextGridCardModel.FromJson(json);
-                            case "iconLongTitleGridCard": return IconLongTitleGridCardModel.FromJson(json);
-                            case "iconMiniScrollCard": return IconMiniScrollCardModel.FromJson(json);
-                            case "imageScaleCard": return ImageScaleCardModel.FromJson(json);
-                            case "iconGridCard": return IconGridCardModel.FromJson(json);
-                            case "iconListCard": return IconListCardModel.FromJson(json);
+                            case "imageTextGridCard": return IndexPageHasEntitiesModel.FromJson(json, EntityType.ImageTextGrid);
+                            case "iconLongTitleGridCard": return IndexPageHasEntitiesModel.FromJson(json, EntityType.IconLongTitleGrid);
+                            case "iconMiniScrollCard": return IndexPageHasEntitiesModel.FromJson(json, EntityType.IconMiniScroll);
+                            case "imageScaleCard": return IndexPageHasEntitiesModel.FromJson(json, EntityType.ImageScale);
+                            case "iconGridCard": return IndexPageHasEntitiesModel.FromJson(json, EntityType.IconGrid);
+                            case "iconListCard": return IndexPageHasEntitiesModel.FromJson(json, EntityType.IconList);
                             case "iconMiniLinkGridCard":
-                            case "iconMiniGridCard": return IconMiniGridCardModel.FromJson(json);
+                            case "iconMiniGridCard": return IndexPageHasEntitiesModel.FromJson(json, EntityType.IconMiniGrid);
                             case "productTimelineListCard": return ProductTimelineListCardModel.FromJson(json);
                             case "sortSelectCard": return SortSelectCardModel.FromJson(json);
                             case "capsuleListCard": return CapsuleListCardModel.FromJson(json);
@@ -75,9 +75,9 @@ namespace CoolapkUWP.Models
                             case "feedGroupListCard":
                             case "apkListCard":
                             case "textLinkListCard": return IndexPageHasEntitiesModel.FromJson(json, EntityType.TextLinks);
-                            case "feedListCard": return FeedListCardModel.FromJson(json);
-                            case "listCard": return ListCardModel.FromJson(json);
-                            case "colorfulScrollCard": return ColorfulScrollCardModel.FromJson(json);
+                            case "feedListCard": return IndexPageHasEntitiesModel.FromJson(json, EntityType.FeedList);
+                            case "listCard": return IndexPageHasEntitiesModel.FromJson(json, EntityType.List);
+                            case "colorfulScrollCard": return IndexPageHasEntitiesModel.FromJson(json, EntityType.ColorfulScroll);
                             case "textCard":
                             case "messageCard": return IndexPageMessageCardModel.FromJson(json);
                             case "refreshCard": return IndexPageOperationCardModel.FromJson(json, OperationType.Refresh);

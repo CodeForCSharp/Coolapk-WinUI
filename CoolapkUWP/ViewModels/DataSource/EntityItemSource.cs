@@ -1,15 +1,19 @@
+using CoolapkUWP.Data;
+using CoolapkUWP.Data.Dtos;
 using CoolapkUWP.Models;
+using CoolapkUWP.Models.Feeds;
 using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels.Providers;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using Microsoft.UI.Dispatching;
 
 namespace CoolapkUWP.ViewModels.DataSource
 {
-    public abstract partial class EntityItemSource : DataSourceBase
+    public partial class EntityItemSource : DataSourceBase
     {
         protected CoolapkListProvider Provider;
         private CoolapkListProvider _defaultProvider;
@@ -27,18 +31,24 @@ namespace CoolapkUWP.ViewModels.DataSource
             ID = id;
         }
 
-        protected EntityItemSource(string id, CoolapkListProvider provider)
+        public EntityItemSource(string id, CoolapkListProvider provider)
             : this(id, provider, App.MainWindow.DispatcherQueue)
         {
         }
 
-        protected EntityItemSource(string id, CoolapkListProvider provider, DispatcherQueue dispatcher)
+        public EntityItemSource(string id, CoolapkListProvider provider, DispatcherQueue dispatcher)
             : base(dispatcher)
         {
             ID = id;
             // 没有列表地址的标签传 null，加载时直接返回空。
             Provider = provider;
         }
+
+        public static EntityItemSource CreateFeedSource(string id, Func<int, string, string, Uri> getUri)
+            => new EntityItemSource(id, new CoolapkListProvider(
+                getUri,
+                a => DtoJson.DeserializeList<FeedDto>(a).Select(d => new FeedModel(d)),
+                "id"));
 
         protected override async Task<IList<Entity>> LoadItemsAsync(uint count)
         {

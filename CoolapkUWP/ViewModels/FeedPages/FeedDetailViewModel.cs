@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace CoolapkUWP.ViewModels.FeedPages
 {
-    public class FeedDetailViewModel : FeedDetailViewModelBase
+    public class FeedDetailViewModel : FeedShellViewModel
     {
         internal FeedDetailViewModel(string id) : base(id) { }
 

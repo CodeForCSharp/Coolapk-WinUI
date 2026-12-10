@@ -40,40 +40,14 @@ namespace CoolapkUWP.Controls.DataTemplates
 
         private static EntityLayout ResolveLayout(string entityType, string entityForward)
         {
-            switch (entityType)
+            return entityForward switch
             {
-                case "user":
-                    return entityForward is "iconScrollCard" or "iconGridCard" or "gridCard" or "iconButtonGridCard" or "imageTextGridCard"
-                        ? EntityLayout.Mini
-                        : EntityLayout.Default;
-                case "collection":
-                    return entityForward == "iconMiniGridCard" ? EntityLayout.Mini : EntityLayout.Default;
-                case "feed":
-                    return entityForward is "imageTextScrollCard" or "imageTextGridCard" or "gridCard"
-                        ? EntityLayout.FeedImageText
-                        : EntityLayout.Default;
-                case "imageSquare":
-                case "icon":
-                case "iconMiniLink":
-                case "recentHistory":
-                case "iconMini":
-                case "IconLink":
-                case "dyh":
-                case "apk":
-                case "appForum":
-                case "picCategory":
-                case "product":
-                case "entity":
-                case "topic":
-                    return entityForward switch
-                    {
-                        "imageSquareScrollCard" => EntityLayout.SquareLink,
-                        "apkListCard" or "feedListCard" => EntityLayout.List,
-                        _ => EntityLayout.Default,
-                    };
-                default:
-                    return EntityLayout.Default;
-            }
+                "iconScrollCard" when entityType == "user" => EntityLayout.Mini,
+                "imageTextScrollCard" when entityType == "feed" => EntityLayout.FeedImageText,
+                "imageSquareScrollCard" when ResolveKind(entityType) == EntityKind.Icon => EntityLayout.SquareLink,
+                "apkListCard" when ResolveKind(entityType) == EntityKind.Icon => EntityLayout.List,
+                _ => EntityLayout.Default,
+            };
         }
 
         private static EntityKind ResolveKind(string entityType)

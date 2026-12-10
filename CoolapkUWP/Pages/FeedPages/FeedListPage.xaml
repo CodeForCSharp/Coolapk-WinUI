@@ -1137,38 +1137,6 @@
                     </Grid>
                 </Grid>
             </DataTemplate>
-            <templates:CardTemplateSelector
-                x:Key="CardTemplateSelector"
-                ColorfulScrollCard="{StaticResource ColorfulScrollCardTemplate}"
-                CapsuleListCard="{StaticResource CapsuleListCardTemplate}"
-                ArticleNewsSingle="{StaticResource ArticleNewsSingleTemplate}"
-                ArticleNewsMulti="{StaticResource ArticleNewsMultiTemplate}"
-                Feed="{StaticResource FeedDefaultTemplate}"
-                FeedCover="{StaticResource FeedCoverTemplate}"
-                FeedListCard="{StaticResource FeedListCardTemplate}"
-                FeedReply="{StaticResource FeedReplyDefaultTemplate}"
-                GridScrollCard="{StaticResource GridScrollCardTemplate}"
-                IconGridCard="{StaticResource IconGridCardTemplate}"
-                IconLinks="{StaticResource IconLinksTemplate}"
-                IconListCard="{StaticResource IconListCardTemplate}"
-                IconLongTitleGridCard="{StaticResource IconLongTitleGridCardTemplate}"
-                IconMiniGridCard="{StaticResource IconMiniGridCardTemplate}"
-                IconMiniScrollCard="{StaticResource IconMiniScrollCardTemplate}"
-                ImageScaleCard="{StaticResource ImageScaleCardTemplate}"
-                ImageTextGridCard="{StaticResource ImageTextGridCardTemplate}"
-                SelectorLinkCard="{StaticResource SelectorLinkCardTemplate}"
-                ImageTextScrollCard="{StaticResource ImageTextScrollCardTemplate}"
-                Images="{StaticResource ImageCardTemplate}"
-                List="{StaticResource ListDefaultTemplate}"
-                ListCard="{StaticResource ListCardTemplate}"
-                MessageCard="{StaticResource MessageCardTemplate}"
-                TextCard="{StaticResource TextCardTemplate}"
-                Others="{StaticResource Empty}"
-                Product="{StaticResource ProductItemTemplate}"
-                ProductTimelineListCard="{StaticResource ProductTimelineListCardTemplate}"
-                Rating="{StaticResource IconListFeedItemRatingTemplate}"
-                SortSelectCard="{StaticResource SortSelectCardTemplate}"
-                User="{StaticResource UserTemplate}" />
             <templates:DetailTemplateSelector
                 x:Key="DetailTemplateSelector"
                 CollectionDetail="{StaticResource CollectionDetailCard}"

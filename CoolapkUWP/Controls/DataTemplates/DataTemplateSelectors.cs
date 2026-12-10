@@ -58,30 +58,29 @@ namespace CoolapkUWP.Controls.DataTemplates
             else if (item is FeedReplyModel) { return FeedReply; }
             else if (item is LiveTopicModel) { return LiveTopic; }
             else if (item is IndexPageMessageCardModel msgCard) { return msgCard.IsTextCard && !msgCard.ShowEntities && TextCard != null ? TextCard : MessageCard; }
-            else if (item is ImageTextGridCardModel) { return ImageTextGridCard ?? GridScrollCard; }
-            else if (item is IconLongTitleGridCardModel) { return IconLongTitleGridCard; }
-            else if (item is IconGridCardModel) { return IconGridCard; }
-            else if (item is IconListCardModel) { return IconListCard; }
-            else if (item is FeedListCardModel) { return FeedListCard; }
-            else if (item is ListCardModel) { return ListCard; }
-            else if (item is ColorfulScrollCardModel) { return ColorfulScrollCard; }
-            else if (item is IconMiniGridCardModel) { return IconMiniGridCard; }
-            else if (item is IconMiniScrollCardModel) { return IconMiniScrollCard; }
-            else if (item is ImageScaleCardModel) { return ImageScaleCard; }
             else if (item is SelectorLinkCardModel) { return SelectorLinkCard; }
             else if (item is ProductTimelineListCardModel) { return ProductTimelineListCard; }
             else if (item is SortSelectCardModel) { return SortSelectCard; }
             else if (item is CapsuleListCardModel) { return CapsuleListCard; }
-            else if (item is IndexPageHasEntitiesModel IndexPageHasEntitiesModel)
+            else if (item is IndexPageHasEntitiesModel card)
             {
-                switch (IndexPageHasEntitiesModel.EntitiesType)
+                return card.EntitiesType switch
                 {
-                    case EntityType.Image: return Images;
-                    case EntityType.IconLink: return IconLinks;
-                    case EntityType.GridLink: return GridScrollCard;
-                    case EntityType.Others:
-                    default: return ImageTextScrollCard;
-                }
+                    EntityType.Image => Images,
+                    EntityType.IconLink => IconLinks,
+                    EntityType.GridLink => GridScrollCard,
+                    EntityType.ImageTextGrid => ImageTextGridCard ?? GridScrollCard,
+                    EntityType.IconGrid => IconGridCard,
+                    EntityType.IconLongTitleGrid => IconLongTitleGridCard,
+                    EntityType.IconMiniGrid => IconMiniGridCard,
+                    EntityType.IconMiniScroll => IconMiniScrollCard,
+                    EntityType.ColorfulScroll => ColorfulScrollCard,
+                    EntityType.ImageScale => ImageScaleCard,
+                    EntityType.IconList => IconListCard,
+                    EntityType.List => ListCard,
+                    EntityType.FeedList => FeedListCard,
+                    _ => ImageTextScrollCard,
+                };
             }
             else if (item is IndexPageOperationCardModel IndexPageOperationCardModel)
             {
@@ -200,29 +199,6 @@ namespace CoolapkUWP.Controls.DataTemplates
             else if (item is IStarRating && Product != null) { return Product; }
             else if (item is CollectionModel) { return List; }
             return Icon;
-        }
-
-        protected override DataTemplate SelectTemplateCore(object item, DependencyObject container) => SelectTemplateCore(item);
-    }
-
-    public sealed partial class IconGridItemSelector : DataTemplateSelector
-    {
-        public DataTemplate Icon { get; set; }
-        public DataTemplate User { get; set; }
-        public DataTemplate Product { get; set; }
-        public DataTemplate Subtitle { get; set; }
-        public DataTemplate Description { get; set; }
-        public DataTemplate Empty { get; set; }
-
-        protected override DataTemplate SelectTemplateCore(object item)
-        {
-            if (item is UserModel) { return User; }
-            if (item is IStarRating && Product != null) { return Product; }
-            if (item is CollectionModel) { return Subtitle ?? Description ?? Empty; }
-            if (item is IndexPageModel) { return Icon; }
-            if (item is IHasSubtitle && Subtitle != null) { return Subtitle; }
-            if (item is IHasDescription && Description != null) { return Description; }
-            return Empty;
         }
 
         protected override DataTemplate SelectTemplateCore(object item, DependencyObject container) => SelectTemplateCore(item);

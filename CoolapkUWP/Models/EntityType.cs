@@ -1,13 +1,3 @@
-using CoolapkUWP.Helpers;
-using CoolapkUWP.Models.Feeds;
-using CoolapkUWP.Models.Images;
-using CoolapkUWP.Models.Users;
-using Microsoft.Extensions.Logging;
-using System.Text.Json.Nodes;
-using System;
-using System.Collections.Generic;
-using Windows.ApplicationModel.Resources;
-
 namespace CoolapkUWP.Models
 {
     public enum EntityType
@@ -19,6 +9,15 @@ namespace CoolapkUWP.Models
         TextLinks,
         GridLink,
         SelectorLink,
+        ImageTextGrid,
+        IconGrid,
+        IconLongTitleGrid,
+        IconMiniGrid,
+        IconMiniScroll,
+        ColorfulScroll,
+        ImageScale,
+        IconList,
+        List,
+        FeedList,
     }
-
 }
