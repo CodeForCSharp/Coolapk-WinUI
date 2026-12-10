@@ -5,6 +5,7 @@
      xmlns:controls="using:CoolapkUWP.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:feedpages="using:CoolapkUWP.ViewModels.FeedPages"
+    xmlns:local="using:CoolapkUWP.Pages.FeedPages"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
     xmlns:templates="using:CoolapkUWP.Controls.DataTemplates"
@@ -21,6 +22,28 @@
                 <templates:OtherDataTemplates />
                 <templates:NotificationTemplates />
             </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="FlatCardItemStyle" TargetType="SelectorItem">
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Margin" Value="0,4" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="SelectorItem">
+                            <ContentPresenter
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Center"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <local:AdaptiveItemStyleSelector
+                x:Key="AdaptiveItemStyleSelector"
+                Card="{StaticResource DefaultCardItemStyle}"
+                Flat="{StaticResource FlatCardItemStyle}" />
             <templates:CardTemplateSelector
                 x:Key="CardTemplateSelector"
                 AtCommentMe="{StaticResource AtCommentMeCardTemplate}"
@@ -41,6 +64,7 @@
                 IconMiniGridCard="{StaticResource IconMiniGridCardTemplate}"
                 IconMiniScrollCard="{StaticResource IconMiniScrollCardTemplate}"
                 ImageScaleCard="{StaticResource ImageScaleCardTemplate}"
+                ImageTextGridCard="{StaticResource ImageTextGridCardTemplate}"
                 SelectorLinkCard="{StaticResource SelectorLinkCardTemplate}"
                 ImageTextScrollCard="{StaticResource ImageTextScrollCardTemplate}"
                 Images="{StaticResource ImageCardTemplate}"
@@ -50,6 +74,7 @@
                 LiveTopic="{StaticResource LiveTopicTemplate}"
                 LoginCard="{StaticResource LoginCardTemplate}"
                 MessageCard="{StaticResource MessageCardTemplate}"
+                TextCard="{StaticResource TextCardTemplate}"
                 MessageNotify="{StaticResource MessageNotificationCardTemplate}"
                 Others="{StaticResource Empty}"
                 Product="{StaticResource ProductItemTemplate}"
@@ -95,7 +120,7 @@
                 <ListView
                     x:Name="ListView"
                     ui:ListViewExtensions.ItemContainerStretchDirection="Horizontal"
-                    ItemContainerStyle="{StaticResource DefaultCardItemStyle}"
+                    ItemContainerStyleSelector="{StaticResource AdaptiveItemStyleSelector}"
                     ItemTemplateSelector="{StaticResource CardTemplateSelector}"
                     ItemsSource="{x:Bind Provider, Mode=OneWay}"
                     ShowsScrollingPlaceholders="False"
@@ -105,7 +130,7 @@
                     x:Name="ShyHeaderListView"
                     HeaderHeight="42"
                     ui:ListViewExtensions.ItemContainerStretchDirection="Horizontal"
-                    ItemContainerStyle="{StaticResource DefaultCardItemStyle}"
+                    ItemContainerStyleSelector="{StaticResource AdaptiveItemStyleSelector}"
                     ItemTemplateSelector="{StaticResource CardTemplateSelector}"
                     ShowsScrollingPlaceholders="False"
                     ShyHeaderItemSource="{x:Bind Provider.Tabs, Mode=OneWay}"
@@ -113,7 +138,7 @@
                     <controls:ShyHeaderListView.TopHeader>
                         <ListView
                             IncrementalLoadingTrigger="None"
-                            ItemContainerStyle="{StaticResource DefaultCardItemStyle}"
+                            ItemContainerStyleSelector="{StaticResource AdaptiveItemStyleSelector}"
                             ItemTemplateSelector="{StaticResource CardTemplateSelector}"
                             ItemsSource="{x:Bind Provider, Mode=OneWay}"
                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"

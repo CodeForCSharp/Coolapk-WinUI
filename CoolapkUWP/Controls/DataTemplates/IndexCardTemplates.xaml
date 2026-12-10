@@ -48,10 +48,31 @@
 
     <templates:IconGridItemSelector
         x:Key="IconGridItemSelector"
+        Description="{StaticResource DescriptionGridItemTemplate}"
         Empty="{StaticResource Empty}"
         Icon="{StaticResource IconGridItemTemplate}"
-        List="{StaticResource ListDefaultTemplate}"
-        User="{StaticResource UserTemplate}" />
+        Product="{StaticResource ProductGridItemTemplate}"
+        Subtitle="{StaticResource SubtitleGridItemTemplate}"
+        User="{StaticResource MiniUserTemplate}" />
+
+    <templates:GridItemTemplateSelector
+        x:Key="GridItemTemplateSelector"
+        Description="{StaticResource DescriptionGridItemTemplate}"
+        Empty="{StaticResource Empty}"
+        FeedImageText="{StaticResource FeedImageTextTemplate}"
+        IconLink="{StaticResource IconGridItemTemplate}"
+        ImageText="{StaticResource ImageTextTemplate}"
+        Link="{StaticResource LinkTemplate}"
+        Product="{StaticResource ProductGridItemTemplate}"
+        SquareLinkCard="{StaticResource SquareLinkCardTemplate}"
+        Subtitle="{StaticResource SubtitleGridItemTemplate}"
+        User="{StaticResource MiniUserTemplate}" />
+
+    <templates:ImageTextGridItemSelector
+        x:Key="ImageTextGridItemSelector"
+        Empty="{StaticResource Empty}"
+        FeedImageText="{StaticResource FeedImageTextGridItemTemplate}"
+        ImageText="{StaticResource ImageTextGridItemTemplate}" />
 
     <templates:FeedListItemSelector
         x:Key="FeedListItemSelector"
@@ -132,38 +153,38 @@
     </DataTemplate>
 
     <DataTemplate x:Key="RefreshCardTemplate" x:DataType="models:IndexPageOperationCardModel">
-        <Grid
-            Margin="12,0"
-            HorizontalAlignment="Center"
-            Background="{ThemeResource SystemControlTransparentBrush}"
-            KeyDown="Grid_KeyDown"
-            Tag="{x:Bind}"
-            Tapped="Grid_Tapped">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <FontIcon
-                Grid.Column="0"
-                Margin="8,0"
-                VerticalAlignment="Center"
-                FontFamily="{StaticResource SymbolThemeFontFamily}"
-                FontSize="16"
-                Glyph="&#xE72C;" />
-            <TextBlock
-                x:Name="TitleText"
-                Grid.Column="1"
-                VerticalAlignment="Center"
-                FontSize="16"
-                Text="{x:Bind Title, Mode=OneWay}"
-                Visibility="{x:Bind Title, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}" />
-            <TextBlock
-                x:Name="FallbackText"
-                x:Uid="/Feed/ClickMeToRefresh"
-                Grid.Column="1"
-                VerticalAlignment="Center"
-                FontSize="16"
-                Visibility="{x:Bind Title, Converter={StaticResource StringVisibilityConverter}, ConverterParameter='true', Mode=OneWay}" />
+        <Grid Padding="0,4" HorizontalAlignment="Stretch">
+            <Border
+                Padding="20,9"
+                HorizontalAlignment="Center"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="18"
+                KeyDown="Grid_KeyDown"
+                Tag="{x:Bind}"
+                Tapped="Grid_Tapped">
+                <Grid>
+                    <TextBlock
+                        x:Name="TitleText"
+                        VerticalAlignment="Center"
+                        FontSize="14"
+                        Foreground="{ThemeResource CoolapkAccentBrush}"
+                        Text="{x:Bind Title, Mode=OneWay}"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap"
+                        Visibility="{x:Bind Title, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}" />
+                    <TextBlock
+                        x:Name="FallbackText"
+                        x:Uid="/Feed/ClickMeToRefresh"
+                        VerticalAlignment="Center"
+                        FontSize="14"
+                        Foreground="{ThemeResource CoolapkAccentBrush}"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap"
+                        Visibility="{x:Bind Title, Converter={StaticResource StringVisibilityConverter}, ConverterParameter='true', Mode=OneWay}" />
+                </Grid>
+            </Border>
         </Grid>
     </DataTemplate>
 
@@ -231,7 +252,7 @@
                                     KeyDown="Grid_KeyDown"
                                     Tag="{x:Bind}"
                                     Tapped="Grid_Tapped">
-                                    <control:ImageEx Model="{x:Bind Pic}" Stretch="UniformToFill" />
+                                    <control:ImageEx Model="{x:Bind Pic}" Stretch="Fill" />
                                 </Border>
                             </DataTemplate>
                         </FlipView.ItemTemplate>
@@ -370,6 +391,159 @@
         </Grid>
     </DataTemplate>
 
+    <DataTemplate x:Key="TextCardTemplate" x:DataType="models:IndexPageMessageCardModel">
+        <Grid Padding="0,4" HorizontalAlignment="Stretch">
+            <Border
+                Padding="20,9"
+                HorizontalAlignment="Center"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="18"
+                Tag="{x:Bind}"
+                Tapped="Grid_Tapped">
+                <TextBlock
+                    FontSize="14"
+                    Foreground="{ThemeResource CoolapkAccentBrush}"
+                    Text="{x:Bind DisplayText, Mode=OneWay}"
+                    TextAlignment="Center"
+                    TextWrapping="Wrap" />
+            </Border>
+        </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:Key="ImageTextGridItemTemplate" x:DataType="models:IndexPageModel">
+        <Border
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            CornerRadius="8"
+            KeyDown="Grid_KeyDown"
+            Tag="{x:Bind}"
+            Tapped="Grid_Tapped">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="120" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <control:ImageEx
+                    Grid.Row="0"
+                    Model="{x:Bind Pic, Mode=OneWay}"
+                    Stretch="UniformToFill" />
+                <Border
+                    Grid.Row="1"
+                    MinHeight="54"
+                    Padding="10,8"
+                    Background="#FF545863"
+                    Loaded="ImageTextCaption_Loaded"
+                    Tag="{x:Bind Pic.Uri}">
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="14"
+                        FontWeight="SemiBold"
+                        Foreground="White"
+                        MaxLines="2"
+                        Text="{x:Bind Title, Mode=OneWay}"
+                        TextTrimming="CharacterEllipsis"
+                        TextWrapping="Wrap" />
+                </Border>
+            </Grid>
+        </Border>
+    </DataTemplate>
+
+    <DataTemplate x:Key="FeedImageTextGridItemTemplate" x:DataType="feedmodels:FeedModel">
+        <Border
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            CornerRadius="8"
+            KeyDown="Grid_KeyDown"
+            Tag="{x:Bind}"
+            Tapped="Grid_Tapped">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="120" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <control:ImageEx
+                    Grid.Row="0"
+                    Model="{x:Bind Pic, Mode=OneWay}"
+                    Stretch="UniformToFill" />
+                <Border
+                    Grid.Row="1"
+                    MinHeight="54"
+                    Padding="10,8"
+                    Background="#FF545863"
+                    Loaded="ImageTextCaption_Loaded"
+                    Tag="{x:Bind Pic.Uri}">
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="14"
+                        FontWeight="SemiBold"
+                        Foreground="White"
+                        MaxLines="2"
+                        Text="{x:Bind MessageTitle, Mode=OneWay}"
+                        TextTrimming="CharacterEllipsis"
+                        TextWrapping="Wrap" />
+                </Border>
+            </Grid>
+        </Border>
+    </DataTemplate>
+
+    <DataTemplate x:Key="ImageTextGridCardTemplate" x:DataType="models:ImageTextGridCardModel">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid
+                x:Name="TitleGrid"
+                Grid.Row="0"
+                Height="40"
+                Margin="12,0"
+                HorizontalAlignment="Stretch"
+                Background="{ThemeResource SystemControlTransparentBrush}"
+                KeyDown="Grid_KeyDown"
+                Tag="{x:Bind}"
+                Tapped="Grid_Tapped"
+                Visibility="{x:Bind ShowTitle, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    Grid.Column="0"
+                    VerticalAlignment="Center"
+                    FontSize="16"
+                    FontWeight="SemiBold"
+                    Text="{x:Bind Title, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis"
+                    Visibility="{x:Bind Title, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}" />
+                <FontIcon
+                    Grid.Column="1"
+                    Margin="8,0,0,0"
+                    HorizontalAlignment="Right"
+                    FontFamily="{StaticResource SymbolThemeFontFamily}"
+                    FontSize="14"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Glyph="&#xE76C;"
+                    Visibility="{x:Bind Url, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}" />
+            </Grid>
+            <muxc:ItemsRepeater
+                Grid.Row="1"
+                Margin="12"
+                HorizontalAlignment="Stretch"
+                ItemTemplate="{StaticResource ImageTextGridItemSelector}"
+                ItemsSource="{x:Bind Entities, Mode=OneWay}"
+                Visibility="{x:Bind ShowEntities, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
+                <muxc:ItemsRepeater.Layout>
+                    <muxc:UniformGridLayout
+                        ItemsStretch="Fill"
+                        MaximumRowsOrColumns="2"
+                        MinColumnSpacing="10"
+                        MinItemWidth="120"
+                        MinRowSpacing="10" />
+                </muxc:ItemsRepeater.Layout>
+            </muxc:ItemsRepeater>
+        </Grid>
+    </DataTemplate>
+
     <DataTemplate x:Key="GridScrollCardTemplate" x:DataType="models:IndexPageHasEntitiesModel">
         <Grid>
             <Grid.RowDefinitions>
@@ -384,9 +558,10 @@
                 Margin="12,0"
                 HorizontalAlignment="Stretch"
                 Background="{ThemeResource SystemControlTransparentBrush}"
+                KeyDown="Grid_KeyDown"
                 Tag="{x:Bind}"
                 Tapped="Grid_Tapped"
-                Visibility="Collapsed">
+                Visibility="{x:Bind ShowTitle, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="auto" />
@@ -425,8 +600,8 @@
             <muxc:ItemsRepeater
                 Grid.Row="2"
                 Margin="8,0,8,8"
-                HorizontalAlignment="Left"
-                ItemTemplate="{StaticResource ItemTemplateSelector}"
+                HorizontalAlignment="Stretch"
+                ItemTemplate="{StaticResource GridItemTemplateSelector}"
                 ItemsSource="{x:Bind Entities, Mode=OneWay}"
                 Visibility="{x:Bind ShowEntities, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
                 <muxc:ItemsRepeater.Layout>
@@ -661,26 +836,27 @@
             Click="Button_Click"
             Style="{ThemeResource TransparentButtonStyle}"
             Tag="{x:Bind}">
-            <Grid Padding="8">
+            <Grid Padding="6">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <Border
                     Grid.Column="0"
-                    Width="20"
-                    Height="20"
+                    Width="24"
+                    Height="24"
                     VerticalAlignment="Center"
-                    CornerRadius="4">
+                    CornerRadius="5">
                     <control:ImageEx
                         Model="{x:Bind Pic}"
-                        CornerRadius="4"
+                        CornerRadius="5"
                         Stretch="UniformToFill" />
                 </Border>
                 <TextBlock
                     Grid.Column="1"
                     Margin="8,0,0,0"
                     VerticalAlignment="Center"
+                    FontSize="14"
                     MaxLines="1"
                     Text="{x:Bind Title, Mode=OneWay}"
                     TextTrimming="CharacterEllipsis" />
@@ -690,17 +866,75 @@
 
     <DataTemplate x:Key="IconMiniGridCardTemplate" x:DataType="models:IconMiniGridCardModel">
         <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid
+                x:Name="TitleGrid"
+                Grid.Row="0"
+                Height="42"
+                Margin="12,4,12,0"
+                HorizontalAlignment="Stretch"
+                Background="{ThemeResource SystemControlTransparentBrush}"
+                KeyDown="Grid_KeyDown"
+                Tag="{x:Bind}"
+                Tapped="Grid_Tapped"
+                Visibility="{x:Bind ShowTitle, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel
+                    Grid.Column="0"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="8">
+                    <Border
+                        Width="20"
+                        Height="20"
+                        VerticalAlignment="Center"
+                        CornerRadius="4"
+                        Visibility="{x:Bind ShowPic, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
+                        <control:ImageEx
+                            Model="{x:Bind Pic, Mode=OneWay}"
+                            CornerRadius="4"
+                            Stretch="Uniform" />
+                    </Border>
+                    <TextBlock
+                        x:Name="TitleText"
+                        VerticalAlignment="Center"
+                        FontSize="16"
+                        FontWeight="SemiBold"
+                        Text="{x:Bind Title, Mode=OneWay}"
+                        TextTrimming="CharacterEllipsis"
+                        Visibility="{x:Bind Title, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}" />
+                </StackPanel>
+                <FontIcon
+                    Grid.Column="1"
+                    Margin="8,0,0,0"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    FontFamily="{StaticResource SymbolThemeFontFamily}"
+                    FontSize="14"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Glyph="&#xE76C;"
+                    Visibility="{x:Bind Url, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}" />
+            </Grid>
             <muxc:ItemsRepeater
-                Margin="8,0,8,8"
+                Grid.Row="1"
+                Margin="8,4,8,8"
                 HorizontalAlignment="Stretch"
                 ItemTemplate="{StaticResource IconMiniGridItemTemplate}"
                 ItemsSource="{x:Bind Entities, Mode=OneWay}"
                 Visibility="{x:Bind ShowEntities, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
                 <muxc:ItemsRepeater.Layout>
                     <muxc:UniformGridLayout
+                        ItemsStretch="Fill"
+                        MaximumRowsOrColumns="2"
                         MinColumnSpacing="8"
-                        MinItemWidth="160"
-                        MinRowSpacing="8" />
+                        MinItemWidth="140"
+                        MinRowSpacing="4" />
                 </muxc:ItemsRepeater.Layout>
             </muxc:ItemsRepeater>
         </Grid>
@@ -950,7 +1184,8 @@
                 Background="{ThemeResource SystemControlTransparentBrush}"
                 KeyDown="Grid_KeyDown"
                 Tag="{x:Bind}"
-                Tapped="Grid_Tapped">
+                Tapped="Grid_Tapped"
+                Visibility="{x:Bind ShowTitle, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -1025,7 +1260,8 @@
                 Background="{ThemeResource SystemControlTransparentBrush}"
                 KeyDown="Grid_KeyDown"
                 Tag="{x:Bind}"
-                Tapped="Grid_Tapped">
+                Tapped="Grid_Tapped"
+                Visibility="{x:Bind ShowTitle, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -1130,6 +1366,160 @@
                         TextTrimming="CharacterEllipsis"
                         Visibility="{x:Bind SubTitle, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}" />
                 </StackPanel>
+            </Grid>
+        </Button>
+    </DataTemplate>
+
+    <DataTemplate x:Key="ProductGridItemTemplate" x:DataType="models:IStarRating">
+        <Button
+            Width="110"
+            Background="{ThemeResource SystemControlTransparentBrush}"
+            Click="Button_Click"
+            Style="{ThemeResource TransparentButtonStyle}"
+            Tag="{x:Bind}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Border
+                    Grid.Row="0"
+                    Width="44"
+                    Height="44"
+                    HorizontalAlignment="Center"
+                    CornerRadius="{ThemeResource ControlCornerRadius}">
+                    <control:ImageEx
+                        Model="{x:Bind Pic, Mode=OneWay}"
+                        CornerRadius="{ThemeResource ControlCornerRadius}"
+                        Stretch="UniformToFill" />
+                </Border>
+                <TextBlock
+                    Grid.Row="1"
+                    Margin="0,6,0,0"
+                    HorizontalAlignment="Center"
+                    MaxLines="2"
+                    Text="{x:Bind Title, Mode=OneWay}"
+                    TextAlignment="Center"
+                    TextTrimming="CharacterEllipsis"
+                    TextWrapping="Wrap" />
+                <StackPanel
+                    Grid.Row="2"
+                    Margin="0,2,0,0"
+                    HorizontalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="2">
+                    <TextBlock
+                        FontSize="12"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        MaxLines="1"
+                        Text="{x:Bind RatingScore, Mode=OneWay}"
+                        Visibility="{x:Bind ShowRatingScore, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
+                    <TextBlock
+                        FontSize="12"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="分"
+                        Visibility="{x:Bind ShowRatingScore, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
+                    <TextBlock
+                        FontSize="12"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        MaxLines="1"
+                        Text="{x:Bind ReleaseDateText, Mode=OneWay}"
+                        TextTrimming="CharacterEllipsis"
+                        Visibility="{x:Bind ShowReleaseDate, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
+                </StackPanel>
+            </Grid>
+        </Button>
+    </DataTemplate>
+
+    <DataTemplate x:Key="SubtitleGridItemTemplate" x:DataType="models:IHasSubtitle">
+        <Button
+            Width="110"
+            Background="{ThemeResource SystemControlTransparentBrush}"
+            Click="Button_Click"
+            Style="{ThemeResource TransparentButtonStyle}"
+            Tag="{x:Bind}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Border
+                    Grid.Row="0"
+                    Width="40"
+                    Height="40"
+                    HorizontalAlignment="Center"
+                    CornerRadius="{ThemeResource ControlCornerRadius}">
+                    <control:ImageEx
+                        Model="{x:Bind Pic, Mode=OneWay}"
+                        CornerRadius="{ThemeResource ControlCornerRadius}"
+                        Stretch="UniformToFill" />
+                </Border>
+                <TextBlock
+                    Grid.Row="1"
+                    Margin="0,4,0,0"
+                    HorizontalAlignment="Center"
+                    MaxLines="1"
+                    Text="{x:Bind Title, Mode=OneWay}"
+                    TextAlignment="Center"
+                    TextTrimming="CharacterEllipsis" />
+                <TextBlock
+                    Grid.Row="2"
+                    Margin="0,2,0,0"
+                    HorizontalAlignment="Center"
+                    FontSize="12"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    MaxLines="1"
+                    Text="{x:Bind SubTitle, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis"
+                    Visibility="{x:Bind SubTitle, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}" />
+            </Grid>
+        </Button>
+    </DataTemplate>
+
+    <DataTemplate x:Key="DescriptionGridItemTemplate" x:DataType="models:IHasDescription">
+        <Button
+            Width="110"
+            Background="{ThemeResource SystemControlTransparentBrush}"
+            Click="Button_Click"
+            Style="{ThemeResource TransparentButtonStyle}"
+            Tag="{x:Bind}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Border
+                    Grid.Row="0"
+                    Width="40"
+                    Height="40"
+                    HorizontalAlignment="Center"
+                    CornerRadius="{ThemeResource ControlCornerRadius}">
+                    <control:ImageEx
+                        Model="{x:Bind Pic, Mode=OneWay}"
+                        CornerRadius="{ThemeResource ControlCornerRadius}"
+                        Stretch="UniformToFill" />
+                </Border>
+                <TextBlock
+                    Grid.Row="1"
+                    Margin="0,4,0,0"
+                    HorizontalAlignment="Center"
+                    MaxLines="1"
+                    Text="{x:Bind Title, Mode=OneWay}"
+                    TextAlignment="Center"
+                    TextTrimming="CharacterEllipsis" />
+                <TextBlock
+                    Grid.Row="2"
+                    Margin="0,2,0,0"
+                    HorizontalAlignment="Center"
+                    FontSize="12"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    MaxLines="1"
+                    Text="{x:Bind Description, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis"
+                    Visibility="{x:Bind Description, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}" />
             </Grid>
         </Button>
     </DataTemplate>
@@ -1342,11 +1732,11 @@
             Padding="0"
             Style="{ThemeResource TransparentButtonStyle}"
             Tag="{x:Bind}">
-            <Grid MinHeight="72" Padding="40,0">
+            <Grid MinHeight="68" Padding="14,0">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="104" />
                     <ColumnDefinition Width="64" />
-                    <ColumnDefinition Width="58" />
+                    <ColumnDefinition Width="24" />
+                    <ColumnDefinition Width="48" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
@@ -1357,14 +1747,14 @@
                     Spacing="2">
                     <TextBlock
                         HorizontalAlignment="Center"
-                        FontSize="18"
+                        FontSize="16"
                         FontWeight="SemiBold"
                         Text="{x:Bind ReleaseDateShort, Mode=OneWay}"
                         TextAlignment="Center"
                         Visibility="{x:Bind ReleaseDateShort, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}" />
                     <TextBlock
                         HorizontalAlignment="Center"
-                        FontSize="13"
+                        FontSize="12"
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                         Text="{x:Bind ReleaseDateYear, Mode=OneWay}"
                         TextAlignment="Center"
@@ -1373,33 +1763,30 @@
                 <Grid Grid.Column="1">
                     <Rectangle
                         Width="2"
-                        Margin="20,0,0,0"
-                        HorizontalAlignment="Left"
+                        HorizontalAlignment="Center"
                         VerticalAlignment="Stretch"
                         Fill="{ThemeResource ControlStrokeColorDefaultBrush}" />
                     <Ellipse
-                        Width="10"
-                        Height="10"
-                        Margin="16,0,0,0"
-                        HorizontalAlignment="Left"
+                        Width="8"
+                        Height="8"
+                        HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         Fill="{ThemeResource ControlStrokeColorDefaultBrush}" />
                 </Grid>
                 <Border
                     Grid.Column="2"
-                    Width="48"
-                    Height="48"
-                    Margin="10,0,0,0"
+                    Width="44"
+                    Height="44"
                     VerticalAlignment="Center"
                     CornerRadius="{ThemeResource ControlCornerRadius}">
                     <control:ImageEx
-                        Model="{x:Bind Pic}"
+                        Model="{x:Bind Pic, Mode=OneWay}"
                         CornerRadius="{ThemeResource ControlCornerRadius}"
                         Stretch="UniformToFill" />
                 </Border>
                 <TextBlock
                     Grid.Column="3"
-                    Margin="32,0,16,0"
+                    Margin="12,0,8,0"
                     VerticalAlignment="Center"
                     FontSize="14"
                     LineHeight="20"
@@ -1409,19 +1796,19 @@
                     TextWrapping="Wrap" />
                 <StackPanel
                     Grid.Column="4"
-                    Margin="8,0,4,0"
+                    Margin="4,0,0,0"
                     VerticalAlignment="Center"
                     Orientation="Horizontal"
-                    Spacing="4">
+                    Spacing="3">
                     <FontIcon
                         VerticalAlignment="Center"
                         FontFamily="{StaticResource SymbolThemeFontFamily}"
-                        FontSize="14"
+                        FontSize="12"
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                         Glyph="&#xE19F;" />
                     <TextBlock
                         VerticalAlignment="Center"
-                        FontSize="14"
+                        FontSize="12"
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                         Text="{x:Bind HotNum, Mode=OneWay}" />
                 </StackPanel>

@@ -25,10 +25,12 @@ namespace CoolapkUWP.Controls.DataTemplates
         public DataTemplate AtCommentMe { get; set; }
         public DataTemplate RefreshCard { get; set; }
         public DataTemplate MessageCard { get; set; }
+        public DataTemplate TextCard { get; set; }
         public DataTemplate SubtitleList { get; set; }
         public DataTemplate MessageNotify { get; set; }
         public DataTemplate Rating { get; set; }
         public DataTemplate GridScrollCard { get; set; }
+        public DataTemplate ImageTextGridCard { get; set; }
         public DataTemplate ImageTextScrollCard { get; set; }
         public DataTemplate IconLongTitleGridCard { get; set; }
         public DataTemplate IconGridCard { get; set; }
@@ -55,7 +57,8 @@ namespace CoolapkUWP.Controls.DataTemplates
             else if (item is IStarRating && Product != null) { return Product; }
             else if (item is FeedReplyModel) { return FeedReply; }
             else if (item is LiveTopicModel) { return LiveTopic; }
-            else if (item is IndexPageMessageCardModel) { return MessageCard; }
+            else if (item is IndexPageMessageCardModel msgCard) { return msgCard.IsTextCard && !msgCard.ShowEntities && TextCard != null ? TextCard : MessageCard; }
+            else if (item is ImageTextGridCardModel) { return ImageTextGridCard ?? GridScrollCard; }
             else if (item is IconLongTitleGridCardModel) { return IconLongTitleGridCard; }
             else if (item is IconGridCardModel) { return IconGridCard; }
             else if (item is IconListCardModel) { return IconListCard; }
@@ -207,14 +210,74 @@ namespace CoolapkUWP.Controls.DataTemplates
         public DataTemplate Icon { get; set; }
         public DataTemplate User { get; set; }
         public DataTemplate Product { get; set; }
-        public DataTemplate List { get; set; }
+        public DataTemplate Subtitle { get; set; }
+        public DataTemplate Description { get; set; }
         public DataTemplate Empty { get; set; }
 
         protected override DataTemplate SelectTemplateCore(object item)
         {
             if (item is UserModel) { return User; }
-            if (item is CollectionModel) { return List; }
+            if (item is IStarRating && Product != null) { return Product; }
+            if (item is CollectionModel) { return Subtitle ?? Description ?? Empty; }
             if (item is IndexPageModel) { return Icon; }
+            if (item is IHasSubtitle && Subtitle != null) { return Subtitle; }
+            if (item is IHasDescription && Description != null) { return Description; }
+            return Empty;
+        }
+
+        protected override DataTemplate SelectTemplateCore(object item, DependencyObject container) => SelectTemplateCore(item);
+    }
+
+    public sealed partial class GridItemTemplateSelector : DataTemplateSelector
+    {
+        public DataTemplate User { get; set; }
+        public DataTemplate FeedImageText { get; set; }
+        public DataTemplate Product { get; set; }
+        public DataTemplate IconLink { get; set; }
+        public DataTemplate Link { get; set; }
+        public DataTemplate ImageText { get; set; }
+        public DataTemplate SquareLinkCard { get; set; }
+        public DataTemplate Subtitle { get; set; }
+        public DataTemplate Description { get; set; }
+        public DataTemplate Empty { get; set; }
+
+        protected override DataTemplate SelectTemplateCore(object item)
+        {
+            if (item is UserModel) { return User; }
+            else if (item is SourceFeedModel) { return FeedImageText; }
+            else if (item is IStarRating && Product != null) { return Product; }
+            else if (item is CollectionModel) { return Subtitle ?? Description ?? Empty; }
+            else if (item is IndexPageModel indexPage)
+            {
+                switch (EntityPresentationMapper.GetKind(indexPage))
+                {
+                    case EntityKind.Icon:
+                        return EntityPresentationMapper.GetLayout(indexPage) == EntityLayout.SquareLink
+                            ? SquareLinkCard
+                            : IconLink;
+                    case EntityKind.Link: return Link;
+                    case EntityKind.ImageText: return ImageText;
+                    default: return IconLink;
+                }
+            }
+            else if (item is IHasSubtitle && Subtitle != null) { return Subtitle; }
+            else if (item is IHasDescription && Description != null) { return Description; }
+            else { return Empty; }
+        }
+
+        protected override DataTemplate SelectTemplateCore(object item, DependencyObject container) => SelectTemplateCore(item);
+    }
+
+    public sealed partial class ImageTextGridItemSelector : DataTemplateSelector
+    {
+        public DataTemplate ImageText { get; set; }
+        public DataTemplate FeedImageText { get; set; }
+        public DataTemplate Empty { get; set; }
+
+        protected override DataTemplate SelectTemplateCore(object item)
+        {
+            if (item is SourceFeedModel) { return FeedImageText; }
+            if (item is IndexPageModel) { return ImageText; }
             return Empty;
         }
 

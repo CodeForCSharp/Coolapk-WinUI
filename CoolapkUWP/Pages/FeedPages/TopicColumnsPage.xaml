@@ -2,33 +2,148 @@
     x:Class="CoolapkUWP.Pages.FeedPages.TopicColumnsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ctrl="using:CoolapkUWP.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:feedpages="using:CoolapkUWP.ViewModels.FeedPages"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="using:CoolapkUWP.Models"
+    xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
     mc:Ignorable="d">
     <Page.Resources>
-        <DataTemplate x:Key="ColumnTemplate" x:DataType="x:String">
-            <TextBlock
-                Padding="20,14"
-                MaxWidth="160"
-                Text="{x:Bind}"
-                TextTrimming="CharacterEllipsis" />
+        <DataTemplate x:Key="ColumnTemplate" x:DataType="feedpages:TopicColumnTab">
+            <Grid
+                Height="46"
+                Background="{x:Bind ItemBackground, Mode=OneWay}">
+                <Border
+                    Width="3.5"
+                    Height="20"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    Background="{ThemeResource CoolapkAccentBrush}"
+                    CornerRadius="0,2,2,0"
+                    Visibility="{x:Bind IsSelected, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
+                <TextBlock
+                    Padding="10,0"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    FontSize="14"
+                    Foreground="{x:Bind ItemForeground, Mode=OneWay}"
+                    Text="{x:Bind Title, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="TopicGridItemTemplate" x:DataType="models:TopicModel">
+            <Button
+                Padding="4,6"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Top"
+                HorizontalContentAlignment="Stretch"
+                Click="TopicItem_Click"
+                CornerRadius="12"
+                Style="{StaticResource TransparentButtonStyle}"
+                Tag="{x:Bind Url, Mode=OneWay}">
+                <StackPanel HorizontalAlignment="Center" Spacing="6">
+                    <Border
+                        Width="64"
+                        Height="64"
+                        HorizontalAlignment="Center"
+                        CornerRadius="14">
+                        <ctrl:ImageEx
+                            CornerRadius="14"
+                            Model="{x:Bind Logo, Mode=OneWay}"
+                            Stretch="UniformToFill" />
+                    </Border>
+                    <TextBlock
+                        Height="36"
+                        MaxWidth="96"
+                        HorizontalAlignment="Center"
+                        FontSize="13"
+                        Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                        LineHeight="18"
+                        MaxLines="2"
+                        Text="{x:Bind Title, Mode=OneWay}"
+                        TextAlignment="Center"
+                        TextTrimming="CharacterEllipsis"
+                        TextWrapping="Wrap" />
+                    <StackPanel
+                        HorizontalAlignment="Center"
+                        Orientation="Horizontal"
+                        Spacing="3"
+                        Visibility="{x:Bind HotNumShort, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}">
+                        <FontIcon
+                            VerticalAlignment="Center"
+                            FontFamily="{StaticResource SymbolThemeFontFamily}"
+                            FontSize="11"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Glyph="&#xE19F;" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontSize="11"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Text="{x:Bind HotNumShort, Mode=OneWay}" />
+                    </StackPanel>
+                </StackPanel>
+            </Button>
         </DataTemplate>
     </Page.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="92" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
         <ListView
             x:Name="ColumnList"
             Grid.Column="0"
+            Padding="0,4"
+            ItemContainerStyle="{StaticResource TransparentCardItemStyle}"
             ItemTemplate="{StaticResource ColumnTemplate}"
-            ItemsSource="{x:Bind ViewModel.ColumnTitles, Mode=OneWay}"
+            ItemsSource="{x:Bind ViewModel.Columns, Mode=OneWay}"
+            ScrollViewer.VerticalScrollBarVisibility="Hidden"
             SelectedIndex="{x:Bind ViewModel.SelectedColumnIndex, Mode=OneWay}"
             SelectionChanged="ColumnList_SelectionChanged"
-            SelectionMode="Single" />
-        <Frame
-            x:Name="ContentFrame"
-            Grid.Column="1" />
+            SelectionMode="Single"
+            ShowsScrollingPlaceholders="False" />
+        <Border
+            Grid.Column="1"
+            Margin="8,4,12,8"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="12">
+            <Grid>
+                <ScrollViewer
+                    x:Name="TopicScrollViewer"
+                    Padding="12,14"
+                    SizeChanged="TopicScrollViewer_SizeChanged"
+                    VerticalScrollBarVisibility="Auto"
+                    ViewChanged="TopicScrollViewer_ViewChanged">
+                    <muxc:ItemsRepeater
+                        ItemTemplate="{StaticResource TopicGridItemTemplate}"
+                        ItemsSource="{x:Bind ViewModel.Topics, Mode=OneWay}">
+                        <muxc:ItemsRepeater.Layout>
+                            <muxc:UniformGridLayout
+                                ItemsStretch="Fill"
+                                MinColumnSpacing="8"
+                                MinItemHeight="144"
+                                MinItemWidth="96"
+                                MinRowSpacing="14" />
+                        </muxc:ItemsRepeater.Layout>
+                    </muxc:ItemsRepeater>
+                </ScrollViewer>
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Text="暂无话题"
+                    Visibility="{x:Bind ViewModel.ShowEmpty, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
+                <muxc:ProgressRing
+                    Width="28"
+                    Height="28"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    IsActive="{x:Bind ViewModel.ShowInitialLoading, Mode=OneWay}"
+                    Visibility="{x:Bind ViewModel.ShowInitialLoading, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
+            </Grid>
+        </Border>
     </Grid>
 </Page>

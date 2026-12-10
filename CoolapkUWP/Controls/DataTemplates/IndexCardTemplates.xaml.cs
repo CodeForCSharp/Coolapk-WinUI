@@ -173,9 +173,25 @@ namespace CoolapkUWP.Controls.DataTemplates
             if (sender is not Border { Tag: string uri } border || string.IsNullOrEmpty(uri)) { return; }
 
             Color? color = await ImageColorHelper.GetDominantColorAsync(uri);
-            if (color is Color c)
+            if (color is Color c && border.Tag is string current && current == uri)
             {
                 border.Background = new SolidColorBrush(Color.FromArgb(0x8C, c.R, c.G, c.B));
+            }
+        }
+
+        private async void ImageTextCaption_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Border { Tag: string uri } border || string.IsNullOrEmpty(uri)) { return; }
+
+            Color? color = await ImageColorHelper.GetDominantColorAsync(uri);
+            if (color is Color c && border.Tag is string current && current == uri)
+            {
+                double luminance = (0.299 * c.R + 0.587 * c.G + 0.114 * c.B) / 255.0;
+                double factor = luminance > 0.42 ? 0.42 / luminance : 1.0;
+                byte r = (byte)Math.Clamp((int)(c.R * factor), 36, 150);
+                byte g = (byte)Math.Clamp((int)(c.G * factor), 36, 150);
+                byte b = (byte)Math.Clamp((int)(c.B * factor), 36, 150);
+                border.Background = new SolidColorBrush(Color.FromArgb(0xFF, r, g, b));
             }
         }
     }

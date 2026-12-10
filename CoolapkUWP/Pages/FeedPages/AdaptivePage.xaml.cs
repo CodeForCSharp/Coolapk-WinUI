@@ -1,3 +1,4 @@
+using CoolapkUWP.Models;
 using CoolapkUWP.Services;
 using CoolapkUWP.ViewModels.DataSource;
 using CoolapkUWP.ViewModels.FeedPages;
@@ -103,5 +104,22 @@ namespace CoolapkUWP.Pages.FeedPages
         private void RefreshButton_Click(object sender, RoutedEventArgs e) => _ = Refresh(true);
 
         private async void RefreshContainer_RefreshRequested(RefreshContainer sender, RefreshRequestedEventArgs args) => await Refresh(true);
+    }
+
+    public sealed partial class AdaptiveItemStyleSelector : StyleSelector
+    {
+        public Style Card { get; set; }
+        public Style Flat { get; set; }
+
+        protected override Style SelectStyleCore(object item, DependencyObject container)
+        {
+            if (item is IndexPageMessageCardModel { IsTextCard: true, ShowEntities: false }
+                || item is IndexPageOperationCardModel { OperationType: OperationType.Refresh })
+            {
+                return Flat ?? Card;
+            }
+
+            return Card;
+        }
     }
 }

@@ -37,5 +37,7 @@ namespace CoolapkUWP.Data.Dtos
         public List<JsonObject> Entities { get; set; }
         [JsonPropertyName("pic")]
         public string Pic { get; set; }
+        [JsonPropertyName("logo")]
+        public string Logo { get; set; }
     }
 }

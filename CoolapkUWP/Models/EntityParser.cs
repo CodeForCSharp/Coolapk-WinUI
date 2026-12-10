@@ -48,11 +48,12 @@ namespace CoolapkUWP.Models
                             case "imageTextScrollCard":
                             case "colorfulFatScrollCard":
                             case "linkCard":
-                            case "iconButtonGridCard":
                             case "apkScrollCardWithBackground":
                             case "imageScrollCard":
-                            case "apkScrollCard":
-                            case "gridCard": return IndexPageHasEntitiesModel.FromJson(json, EntityType.Others);
+                            case "apkScrollCard": return IndexPageHasEntitiesModel.FromJson(json, EntityType.Others);
+                            case "gridCard":
+                            case "iconButtonGridCard": return IndexPageHasEntitiesModel.FromJson(json, EntityType.GridLink);
+                            case "imageTextGridCard": return ImageTextGridCardModel.FromJson(json);
                             case "iconLongTitleGridCard": return IconLongTitleGridCardModel.FromJson(json);
                             case "iconMiniScrollCard": return IconMiniScrollCardModel.FromJson(json);
                             case "imageScaleCard": return ImageScaleCardModel.FromJson(json);
@@ -72,7 +73,6 @@ namespace CoolapkUWP.Models
                                     : null;
                             case "iconLinkGridCard": return IndexPageHasEntitiesModel.FromJson(json, EntityType.IconLink);
                             case "feedGroupListCard":
-                            case "imageTextGridCard":
                             case "apkListCard":
                             case "textLinkListCard": return IndexPageHasEntitiesModel.FromJson(json, EntityType.TextLinks);
                             case "feedListCard": return FeedListCardModel.FromJson(json);

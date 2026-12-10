@@ -24,6 +24,9 @@ namespace CoolapkUWP.Models
         /// <summary>热度(如 "1.2万热度")。</summary>
         public string HotNum { get; private set; }
 
+        /// <summary>简短热度文本(如 "317.9万")。</summary>
+        public string HotNumShort { get; private set; }
+
         /// <summary>评分(0-10，如 "9.5")。</summary>
         public string RatingScore { get; private set; }
 
@@ -102,11 +105,13 @@ namespace CoolapkUWP.Models
 
             if (!string.IsNullOrEmpty(dto.HotNumTxt))
             {
+                HotNumShort = dto.HotNumTxt;
                 HotNum = $"{dto.HotNumTxt}热度";
             }
             else if (dto.HotNum != null)
             {
-                HotNum = DataHelper.GetNumString(dto.HotNum.Value) + "热度";
+                HotNumShort = DataHelper.GetNumString(dto.HotNum.Value);
+                HotNum = HotNumShort + "热度";
             }
 
             if (double.TryParse(dto.StarAverageScore ?? dto.RatingAverageScore, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double score) && score > 0)

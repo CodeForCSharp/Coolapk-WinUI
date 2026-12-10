@@ -43,11 +43,15 @@ namespace CoolapkUWP.Controls.DataTemplates
             switch (entityType)
             {
                 case "user":
-                    return entityForward == "iconScrollCard" ? EntityLayout.Mini : EntityLayout.Default;
+                    return entityForward is "iconScrollCard" or "iconGridCard" or "gridCard" or "iconButtonGridCard" or "imageTextGridCard"
+                        ? EntityLayout.Mini
+                        : EntityLayout.Default;
                 case "collection":
                     return entityForward == "iconMiniGridCard" ? EntityLayout.Mini : EntityLayout.Default;
                 case "feed":
-                    return entityForward == "imageTextScrollCard" ? EntityLayout.FeedImageText : EntityLayout.Default;
+                    return entityForward is "imageTextScrollCard" or "imageTextGridCard" or "gridCard"
+                        ? EntityLayout.FeedImageText
+                        : EntityLayout.Default;
                 case "imageSquare":
                 case "icon":
                 case "iconMiniLink":

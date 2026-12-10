@@ -29,6 +29,10 @@ namespace CoolapkUWP.Data.Dtos
         public string RssType { get; set; }
         [JsonPropertyName("subTitle")]
         public string SubTitle { get; set; }
+        [JsonPropertyName("url")]
+        public string Url { get; set; }
+        [JsonPropertyName("entityTemplate")]
+        public string EntityTemplate { get; set; }
         [JsonPropertyName("entities")]
         public List<JsonObject> Entities { get; set; }
     }

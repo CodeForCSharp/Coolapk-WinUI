@@ -59,6 +59,11 @@ namespace CoolapkUWP.Models
                 Pic = new ImageModel(dto.Pic, ImageType.OriginImage);
                 ShowPic = true;
             }
+            else if (!string.IsNullOrEmpty(dto.Logo))
+            {
+                Pic = new ImageModel(dto.Logo, ImageType.Icon);
+                ShowPic = true;
+            }
             else { ShowPic = false; }
 
             ShowTitle = !(string.IsNullOrEmpty(Title) && string.IsNullOrEmpty(Url));
