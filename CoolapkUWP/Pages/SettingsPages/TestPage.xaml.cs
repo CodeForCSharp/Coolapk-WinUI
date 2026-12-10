@@ -54,7 +54,6 @@ namespace CoolapkUWP.Pages.SettingsPages
                 {
                     int result = (int)Math.Floor(value);
                     AppServices.Settings.Set(SettingKeys.SemaphoreSlimCount, result);
-                    Controls.ImageEx.SetSemaphoreSlim(result);
                     AppServices.ImageCache.SetDecodeSemaphore(result);
                 }
             }

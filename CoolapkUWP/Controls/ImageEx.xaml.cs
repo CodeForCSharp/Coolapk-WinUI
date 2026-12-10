@@ -26,8 +26,6 @@ namespace CoolapkUWP.Controls
         private const int MaxLoadRetries = 2;
         private static readonly TimeSpan RetryInterval = TimeSpan.FromSeconds(1);
 
-        private static SemaphoreSlim semaphoreSlim = new SemaphoreSlim(Math.Max(1, AppServices.Settings.Get<int>(SettingKeys.SemaphoreSlimCount)));
-
         private readonly Action<UISettingChangedType> uiSettingChanged;
 
         // 当前显示（或正在加载）的图片来源，用于判断是否需要重新加载。
@@ -49,11 +47,6 @@ namespace CoolapkUWP.Controls
             Loaded += ImageEx_Loaded;
             Unloaded += ImageEx_Unloaded;
             SizeChanged += ImageEx_SizeChanged;
-        }
-
-        public static void SetSemaphoreSlim(int initialCount)
-        {
-            Interlocked.Exchange(ref semaphoreSlim, new SemaphoreSlim(Math.Max(1, initialCount)));
         }
 
         public static readonly DependencyProperty ModelProperty = DependencyProperty.Register(
@@ -165,7 +158,7 @@ namespace CoolapkUWP.Controls
 
         private void Model_RefreshRequested(ImageModel sender, object args)
         {
-            if (sender == Model) { Reload(true); }
+            if (sender == Model) { Reload(force: true, bypassCache: true); }
         }
 
         private void OnUISettingChanged(UISettingChangedType type)
@@ -191,7 +184,7 @@ namespace CoolapkUWP.Controls
             Reload();
         }
 
-        private void Reload(bool force = false)
+        private void Reload(bool force = false, bool bypassCache = false)
         {
             ImageModel model = Model;
             if (model == null) { return; }
@@ -202,6 +195,7 @@ namespace CoolapkUWP.Controls
             bool isNoPicsMode = AppServices.Settings.Get<bool>(SettingKeys.IsNoPicsMode);
             bool hasContentOrLoading = IsLoading || ImageElement.Source != null;
             if (!force
+                && !bypassCache
                 && hasContentOrLoading
                 && isShowingNoPic == isNoPicsMode
                 && model.Uri == sourceUri
@@ -211,7 +205,7 @@ namespace CoolapkUWP.Controls
                 return;
             }
 
-            _ = LoadAsync(model.Uri, model.Type, decodeWidth, isNoPicsMode);
+            _ = LoadAsync(model.Uri, model.Type, decodeWidth, isNoPicsMode, bypassCache);
         }
 
         private int GetDecodeWidth()
@@ -232,7 +226,7 @@ namespace CoolapkUWP.Controls
             return decodeWidth > 0 && decodeWidth < current && decodeWidth * 2 > current;
         }
 
-        private async Task LoadAsync(string uri, ImageType type, int decodeWidth, bool isNoPicsMode)
+        private async Task LoadAsync(string uri, ImageType type, int decodeWidth, bool isNoPicsMode, bool bypassCache)
         {
             CancelPendingLoad();
             long generation = ++loadGeneration;
@@ -254,7 +248,7 @@ namespace CoolapkUWP.Controls
             IsLoading = true;
             try
             {
-                Task<BitmapImage> task = LoadWithRetryAsync(uri, type, decodeWidth, generation, cancellationToken);
+                Task<BitmapImage> task = LoadWithRetryAsync(uri, type, decodeWidth, bypassCache, generation, cancellationToken);
                 // 命中内存缓存时同步完成，直接显示，避免容器复用时反复播放淡入。
                 bool isCompletedSynchronously = task.IsCompleted;
                 BitmapImage bitmap = await task;
@@ -314,19 +308,16 @@ namespace CoolapkUWP.Controls
         /// <summary>
         /// 加载图片，瞬态失败时自动重试；重试耗尽后抛出异常交由上层记录并降级。
         /// </summary>
-        private async Task<BitmapImage> LoadWithRetryAsync(string uri, ImageType type, int decodeWidth, long generation, CancellationToken cancellationToken)
+        private async Task<BitmapImage> LoadWithRetryAsync(string uri, ImageType type, int decodeWidth, bool bypassCache, long generation, CancellationToken cancellationToken)
         {
             for (int attempt = 0; ; attempt++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (generation != loadGeneration) { return null; }
 
-                SemaphoreSlim semaphore = semaphoreSlim;
-                await semaphore.WaitAsync(cancellationToken);
                 try
                 {
-                    if (generation != loadGeneration) { return null; }
-                    return await AppServices.ImageCache.GetImageAsync(type, uri, false, decodeWidth, cancellationToken);
+                    return await AppServices.ImageCache.GetImageAsync(type, uri, isForce: false, decodePixelWidth: decodeWidth, bypassCache: bypassCache, cancellationToken: cancellationToken);
                 }
                 catch (OperationCanceledException)
                 {
@@ -334,11 +325,7 @@ namespace CoolapkUWP.Controls
                 }
                 catch (Exception) when (attempt < MaxLoadRetries && generation == loadGeneration && !cancellationToken.IsCancellationRequested)
                 {
-                    // 瞬态失败，先释放并发槽位再延迟重试；重试耗尽或已过期时异常直接向上传播
-                }
-                finally
-                {
-                    semaphore.Release();
+                    // 瞬态失败后延迟重试；重试耗尽或已过期时异常直接向上传播。
                 }
 
                 await Task.Delay(RetryInterval, cancellationToken);

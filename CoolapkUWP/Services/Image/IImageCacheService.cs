@@ -11,9 +11,9 @@ namespace CoolapkUWP.Services
     {
         BitmapImage NoPic { get; }
         void SetDecodeSemaphore(int initialCount);
-        Task<BitmapImage> GetImageAsync(ImageType type, string url, bool isForce = false, int decodePixelWidth = 0, CancellationToken cancellationToken = default);
+        Task<BitmapImage> GetImageAsync(ImageType type, string url, bool isForce = false, int decodePixelWidth = 0, bool bypassCache = false, CancellationToken cancellationToken = default);
         Task<StorageFile> GetImageFileAsync(ImageType type, string url);
-        Task<BitmapImage> GetBitmapAsync(Uri uri, int decodePixelWidth, CancellationToken cancellationToken = default);
+        Task<BitmapImage> GetBitmapAsync(Uri uri, int decodePixelWidth, bool bypassCache = false, CancellationToken cancellationToken = default);
         Task<StorageFile> GetFileFromCacheAsync(Uri uri);
         Task RemoveAsync(Uri[] uris);
         Task ClearAsync();
