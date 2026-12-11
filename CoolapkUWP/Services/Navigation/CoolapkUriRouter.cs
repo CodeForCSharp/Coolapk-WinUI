@@ -55,10 +55,19 @@ namespace CoolapkUWP.Services
             {
                 link = link.Substring(13);
             }
+            else if (link.StartsWith("#/search", StringComparison.OrdinalIgnoreCase))
+            {
+                link = link.Substring(1);
+            }
 
             if (link.FirstOrDefault() != '/')
             {
                 link = $"/{link}";
+            }
+
+            if (link.StartsWith("/search", StringComparison.OrdinalIgnoreCase))
+            {
+                return ParseSearchRoute(link);
             }
 
             if (link == "/contacts/fans")
@@ -165,6 +174,18 @@ namespace CoolapkUWP.Services
                 {
                     return new BrowserRoute(UriHelper.LoginUri);
                 }
+                if (url.StartsWith("/search", StringComparison.OrdinalIgnoreCase)
+                    || url.StartsWith("#/search", StringComparison.OrdinalIgnoreCase)
+                    || url.StartsWith("coolmarket://search", StringComparison.OrdinalIgnoreCase)
+                    || url.StartsWith("coolapk://search", StringComparison.OrdinalIgnoreCase))
+                {
+                    AppRoute searchRoute = Parse(url);
+                    if (searchRoute is SearchRoute sr && string.IsNullOrWhiteSpace(sr.Keyword) && !string.IsNullOrWhiteSpace(model.Title))
+                    {
+                        return sr with { Keyword = model.Title.Trim() };
+                    }
+                    return searchRoute;
+                }
                 if (url.StartsWith("/page", StringComparison.Ordinal) || url.StartsWith('#'))
                 {
                     return new DataListRoute(url, model.Title);
@@ -206,6 +227,52 @@ namespace CoolapkUWP.Services
 
             route = null;
             return false;
+        }
+
+        private static SearchRoute ParseSearchRoute(string link)
+        {
+            string keyword = string.Empty;
+            string searchType = string.Empty;
+
+            int queryIndex = link.IndexOf('?');
+            if (queryIndex >= 0 && queryIndex + 1 < link.Length)
+            {
+                string query = link.Substring(queryIndex + 1);
+                foreach (string part in query.Split('&', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    int eq = part.IndexOf('=');
+                    if (eq <= 0) { continue; }
+                    string key = part.Substring(0, eq);
+                    string rawVal = part.Substring(eq + 1).Replace('+', ' ');
+                    string val = Uri.UnescapeDataString(rawVal).Trim();
+
+                    if (key.Equals("q", StringComparison.OrdinalIgnoreCase)
+                        || key.Equals("searchValue", StringComparison.OrdinalIgnoreCase)
+                        || key.Equals("keyword", StringComparison.OrdinalIgnoreCase)
+                        || key.Equals("key", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (!string.IsNullOrEmpty(val))
+                        {
+                            keyword = val;
+                        }
+                    }
+                    else if (key.Equals("type", StringComparison.OrdinalIgnoreCase)
+                        || key.Equals("pageType", StringComparison.OrdinalIgnoreCase))
+                    {
+                        searchType = val;
+                    }
+                }
+            }
+
+            int pivotIndex = searchType.ToLowerInvariant() switch
+            {
+                "user" => 1,
+                "topic" or "tag" or "feedtopic" => 2,
+                "feed" or "all" => 0,
+                _ => -1,
+            };
+
+            return new SearchRoute(keyword, pivotIndex);
         }
 
         private static string ExtractSegment(string value, int startIndex)

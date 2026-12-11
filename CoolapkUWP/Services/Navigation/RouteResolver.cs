@@ -61,6 +61,9 @@ namespace CoolapkUWP.Services
                 case DataListRoute dataList:
                     return new NavigatePageAction(typeof(AdaptivePage), new AdaptiveViewModel(dataList.Url, dataList.Title, dataList.SubTitle));
 
+                case SearchRoute search:
+                    return new NavigatePageAction(typeof(SearchingPage), new SearchingViewModel(search.Keyword, search.PivotIndex));
+
                 case HistoryRoute history:
                     return new NavigatePageAction(typeof(AdaptivePage), AdaptiveViewModel.GetHistoryProvider(history.Kind));
 

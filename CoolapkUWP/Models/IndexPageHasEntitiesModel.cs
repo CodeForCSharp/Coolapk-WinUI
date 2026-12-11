@@ -29,9 +29,9 @@ namespace CoolapkUWP.Models
         {
 
             EntitiesType = type;
-            Title = dto.Title;
-            Url = dto.Url;
-            SubTitle = dto.SubTitle;
+            Title = dto.Title?.Trim();
+            Url = dto.Url?.Trim();
+            SubTitle = dto.SubTitle?.Trim();
             Description = dto.Description;
 
             EntityTemplate = dto.EntityTemplate;
@@ -66,7 +66,10 @@ namespace CoolapkUWP.Models
             }
             else { ShowPic = false; }
 
-            ShowTitle = !(string.IsNullOrEmpty(Title) && string.IsNullOrEmpty(Url));
+            ShowTitle = type is global::CoolapkUWP.Models.EntityType.IconLongTitleGrid
+                or global::CoolapkUWP.Models.EntityType.IconMiniGrid
+                ? !string.IsNullOrEmpty(Title) || !string.IsNullOrEmpty(SubTitle)
+                : !(string.IsNullOrEmpty(Title) && string.IsNullOrEmpty(Url));
         }
 
         public static IndexPageHasEntitiesModel FromJson(JsonObject json, EntityType type)

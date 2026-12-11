@@ -32,6 +32,8 @@ namespace CoolapkUWP.Services
 
     public sealed record DataListRoute(string Url, string Title = null, string SubTitle = null) : AppRoute;
 
+    public sealed record SearchRoute(string Keyword, int PivotIndex = -1) : AppRoute;
+
     public sealed record HistoryRoute(HistoryKind Kind) : AppRoute;
 
     public sealed record BrowserRoute(string Url, bool IsHtmlArticle = false) : AppRoute;

@@ -899,7 +899,7 @@
     </DataTemplate>
 
     <DataTemplate x:Key="IconMiniGridCardTemplate" x:DataType="models:IndexPageHasEntitiesModel">
-        <Grid>
+        <Grid Padding="8">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -907,8 +907,8 @@
             <Grid
                 x:Name="TitleGrid"
                 Grid.Row="0"
-                Height="42"
-                Margin="12,4,12,0"
+                Height="38"
+                Margin="4,0,4,4"
                 HorizontalAlignment="Stretch"
                 Background="{ThemeResource SystemControlTransparentBrush}"
                 KeyDown="Grid_KeyDown"
@@ -957,7 +957,6 @@
             </Grid>
             <muxc:ItemsRepeater
                 Grid.Row="1"
-                Margin="8,4,8,8"
                 HorizontalAlignment="Stretch"
                 ItemTemplate="{StaticResource IconMiniGridItemTemplate}"
                 ItemsSource="{x:Bind Entities, Mode=OneWay}"
@@ -1138,9 +1137,34 @@
                 Grid.Column="1"
                 Width="120"
                 Height="90"
+                Margin="12,0,0,0"
                 VerticalAlignment="Center"
-                CornerRadius="8">
-                <control:ImageEx Model="{x:Bind Pic}" Stretch="UniformToFill" />
+                CornerRadius="8"
+                Visibility="{x:Bind HasSinglePreviewPic, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
+                <Grid>
+                    <control:ImageEx
+                        CornerRadius="8"
+                        Model="{x:Bind SinglePreviewPic, Mode=OneWay}"
+                        Stretch="UniformToFill" />
+                    <Border
+                        Width="30"
+                        Height="30"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Background="#99000000"
+                        CornerRadius="15"
+                        IsHitTestVisible="False"
+                        Visibility="{x:Bind HasVideo, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
+                        <FontIcon
+                            Margin="2,0,0,0"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontFamily="{StaticResource SymbolThemeFontFamily}"
+                            FontSize="12"
+                            Foreground="White"
+                            Glyph="&#xE768;" />
+                    </Border>
+                </Grid>
             </Border>
         </Grid>
     </DataTemplate>
@@ -1164,35 +1188,49 @@
                 Text="{x:Bind NewsTitle, Mode=OneWay}"
                 TextTrimming="CharacterEllipsis"
                 TextWrapping="Wrap" />
-            <Grid Grid.Row="1" Margin="0,10,0,0">
-                <muxc:ItemsRepeater ItemsSource="{x:Bind PicArr, Mode=OneWay}">
-                    <muxc:ItemsRepeater.Layout>
-                        <muxc:UniformGridLayout
-                            MinColumnSpacing="6"
-                            MinItemHeight="110"
-                            MinItemWidth="124"
-                            MinRowSpacing="6" />
-                    </muxc:ItemsRepeater.Layout>
-                    <muxc:ItemsRepeater.ItemTemplate>
-                        <DataTemplate x:DataType="imagemodels:ImageModel">
-                            <Border Height="110" CornerRadius="8">
-                                <control:ImageEx Model="{x:Bind}" Stretch="UniformToFill" />
-                            </Border>
-                        </DataTemplate>
-                    </muxc:ItemsRepeater.ItemTemplate>
-                </muxc:ItemsRepeater>
-                <Border
-                    Margin="4"
-                    Padding="6,2"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Top"
-                    CornerRadius="4"
-                    Visibility="{x:Bind PicCountText, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}">
-                    <Border.Background>
-                        <SolidColorBrush Color="{ThemeResource SystemChromeBlackMediumColor}" />
-                    </Border.Background>
-                    <TextBlock FontSize="12" Foreground="White" Text="{x:Bind PicCountText, Mode=OneWay}" />
+            <Grid
+                Grid.Row="1"
+                Height="110"
+                Margin="0,10,0,0"
+                ColumnSpacing="6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" CornerRadius="8">
+                    <control:ImageEx
+                        CornerRadius="8"
+                        Model="{x:Bind PreviewPic0, Mode=OneWay}"
+                        Stretch="UniformToFill" />
                 </Border>
+                <Border Grid.Column="1" CornerRadius="8">
+                    <control:ImageEx
+                        CornerRadius="8"
+                        Model="{x:Bind PreviewPic1, Mode=OneWay}"
+                        Stretch="UniformToFill" />
+                </Border>
+                <Grid Grid.Column="2">
+                    <Border CornerRadius="8">
+                        <control:ImageEx
+                            CornerRadius="8"
+                            Model="{x:Bind PreviewPic2, Mode=OneWay}"
+                            Stretch="UniformToFill" />
+                    </Border>
+                    <Border
+                        Margin="4"
+                        Padding="6,2"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        CornerRadius="4"
+                        IsHitTestVisible="False"
+                        Visibility="{x:Bind PicCountText, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}">
+                        <Border.Background>
+                            <SolidColorBrush Color="{ThemeResource SystemChromeBlackMediumColor}" />
+                        </Border.Background>
+                        <TextBlock FontSize="12" Foreground="White" Text="{x:Bind PicCountText, Mode=OneWay}" />
+                    </Border>
+                </Grid>
             </Grid>
             <TextBlock
                 Grid.Row="2"
@@ -1204,7 +1242,7 @@
     </DataTemplate>
 
     <DataTemplate x:Key="IconLongTitleGridCardTemplate" x:DataType="models:IndexPageHasEntitiesModel">
-        <Grid>
+        <Grid Padding="8">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -1212,8 +1250,8 @@
             <Grid
                 x:Name="TitleGrid"
                 Grid.Row="0"
-                Height="40"
-                Margin="12,0"
+                Height="36"
+                Margin="4,0,4,4"
                 HorizontalAlignment="Stretch"
                 Background="{ThemeResource SystemControlTransparentBrush}"
                 KeyDown="Grid_KeyDown"
@@ -1255,7 +1293,7 @@
                     Visibility="{x:Bind SubTitle, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}" />
                 <FontIcon
                     Grid.Column="2"
-                    Margin="0,0,8,0"
+                    Margin="0,0,4,0"
                     HorizontalAlignment="Right"
                     FontFamily="{StaticResource SymbolThemeFontFamily}"
                     FontSize="16"
@@ -1264,7 +1302,6 @@
             </Grid>
             <muxc:ItemsRepeater
                 Grid.Row="1"
-                Margin="8,0,8,8"
                 HorizontalAlignment="Stretch"
                 ItemTemplate="{StaticResource IconLongTitleItemTemplate}"
                 ItemsSource="{x:Bind Entities, Mode=OneWay}"
