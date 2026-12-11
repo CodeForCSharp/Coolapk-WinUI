@@ -2352,7 +2352,7 @@
             IsTabStop="True"
             KeyDown="RatingCard_KeyDown"
             Padding="0"
-            Tag="{x:Bind}"
+            Tag="{x:Bind Url, Mode=OneWay}"
             Tapped="RatingCard_Tapped">
             <UserControl.Resources>
                 <Flyout x:Key="QRCodeFlyout" ShouldConstrainToRootBounds="False">
@@ -2390,7 +2390,12 @@
                     </MenuFlyoutItem>
                 </MenuFlyout>
             </UserControl.Resources>
-            <Grid Padding="8">
+            <Grid
+                Padding="16,14,12,8"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                Background="{ThemeResource SystemControlTransparentBrush}"
+                ContextFlyout="{StaticResource MoreFlyout}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -2401,49 +2406,74 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <Grid Grid.Row="0" Margin="0,0,0,8">
+
+                <!--  头部：头像 + 用户名 + 时间/来源/机型/已编辑，右上角更多  -->
+                <Grid Grid.Row="0" Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <Border
-                        Grid.Column="0"
-                        Width="36"
-                        Height="36"
+                    <Button
+                        Padding="0"
                         VerticalAlignment="Center"
-                        CornerRadius="18">
-                        <control:ImageEx
-                            Model="{x:Bind UserInfo.UserAvatar, Mode=OneWay}"
-                            CornerRadius="18"
-                            Stretch="Fill" />
-                    </Border>
+                        Background="{ThemeResource SystemControlTransparentBrush}"
+                        Command="{StaticResource OpenLinkCommand}"
+                        CommandParameter="{x:Bind UserInfo.Url, Mode=OneWay}"
+                        Style="{StaticResource TransparentButtonStyle}">
+                        <Border Width="40" Height="40" CornerRadius="20">
+                            <control:ImageEx
+                                Model="{x:Bind UserInfo.UserAvatar, Mode=OneWay}"
+                                CornerRadius="20"
+                                Stretch="Fill" />
+                        </Border>
+                    </Button>
                     <StackPanel
                         Grid.Column="1"
-                        Margin="8,0,0,0"
-                        VerticalAlignment="Center">
+                        Margin="10,0,8,0"
+                        VerticalAlignment="Center"
+                        Spacing="1">
                         <TextBlock
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            FontSize="15"
+                            FontWeight="SemiBold"
+                            IsTextSelectionEnabled="{x:Bind IsCopyEnabled, Mode=OneWay}"
                             Text="{x:Bind UserInfo.UserName, Mode=OneWay}"
                             TextTrimming="CharacterEllipsis" />
-                        <StackPanel
-                            Margin="0,2,0,0"
-                            Orientation="Horizontal"
-                            Spacing="4">
+                        <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
                             <TextBlock
                                 FontSize="12"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                IsTextSelectionEnabled="{x:Bind IsCopyEnabled, Mode=OneWay}"
                                 Text="{x:Bind Dateline, Mode=OneWay}" />
+                            <TextBlock
+                                FontSize="12"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                IsTextSelectionEnabled="{x:Bind IsCopyEnabled, Mode=OneWay}"
+                                Text="{x:Bind FromText, Mode=OneWay}"
+                                Visibility="{x:Bind FromText, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}" />
                             <FontIcon
+                                Margin="6,0,0,0"
+                                VerticalAlignment="Center"
                                 FontFamily="{StaticResource SymbolThemeFontFamily}"
                                 FontSize="12"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Glyph="&#xE8EA;"
                                 Visibility="{x:Bind DeviceTitle, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}" />
                             <TextBlock
+                                Margin="3,0,0,0"
                                 FontSize="12"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                IsTextSelectionEnabled="{x:Bind IsCopyEnabled, Mode=OneWay}"
                                 Text="{x:Bind DeviceTitle, Mode=OneWay}"
                                 Visibility="{x:Bind DeviceTitle, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}" />
+                            <TextBlock
+                                FontSize="12"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                IsTextSelectionEnabled="{x:Bind IsCopyEnabled, Mode=OneWay}"
+                                Text="{x:Bind EditedText, Mode=OneWay}"
+                                Visibility="{x:Bind EditedText, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}" />
                         </StackPanel>
                     </StackPanel>
                     <Button
@@ -2452,37 +2482,48 @@
                         Width="32"
                         Height="32"
                         Padding="0"
-                        VerticalAlignment="Center"
+                        VerticalAlignment="Top"
                         Flyout="{StaticResource MoreFlyout}"
                         Style="{StaticResource TransparentButtonStyle}">
                         <FontIcon
                             FontFamily="{StaticResource SymbolThemeFontFamily}"
-                            FontSize="16"
+                            FontSize="12"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                            Glyph="&#xE712;" />
+                            Glyph="&#xE70D;" />
                     </Button>
                 </Grid>
 
+                <!--  总评分行：机主评分紫标 + 5 颗圆角星 + 表情评价胶囊  -->
                 <StackPanel
                     Grid.Row="1"
-                    Margin="0,0,0,6"
+                    Margin="0,0,0,8"
                     Orientation="Horizontal"
-                    Spacing="4">
+                    Spacing="8">
                     <Border
-                        Padding="3,1"
+                        Height="22"
                         VerticalAlignment="Center"
                         Background="{ThemeResource CoolapkRatingBadgeBackgroundBrush}"
                         BorderBrush="{ThemeResource CoolapkRatingBadgeForegroundBrush}"
-                        BorderThickness="1"
-                        CornerRadius="3">
-                        <StackPanel Orientation="Horizontal" Spacing="2">
-                            <FontIcon
-                                FontFamily="{StaticResource SymbolThemeFontFamily}"
-                                FontSize="10"
-                                Foreground="{ThemeResource CoolapkRatingBadgeForegroundBrush}"
-                                Glyph="&#xE8EA;" />
+                        BorderThickness="0.8"
+                        CornerRadius="5">
+                        <StackPanel Orientation="Horizontal">
+                            <Border
+                                Width="20"
+                                Background="{ThemeResource CoolapkRatingBadgeIconBackgroundBrush}"
+                                CornerRadius="4,0,0,4">
+                                <FontIcon
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    FontFamily="{StaticResource SymbolThemeFontFamily}"
+                                    FontSize="11"
+                                    Foreground="White"
+                                    Glyph="&#xE8EA;" />
+                            </Border>
                             <TextBlock
+                                Padding="6,0,7,0"
+                                VerticalAlignment="Center"
                                 FontSize="11"
+                                FontWeight="SemiBold"
                                 Foreground="{ThemeResource CoolapkRatingBadgeForegroundBrush}"
                                 Text="{x:Bind RatingLabel, Mode=OneWay}" />
                         </StackPanel>
@@ -2493,32 +2534,36 @@
                         ItemsSource="{x:Bind OverallStars, Mode=OneWay}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
-                                <StackPanel Orientation="Horizontal" Spacing="1" />
+                                <StackPanel Orientation="Horizontal" Spacing="4" />
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                     </ItemsControl>
                     <Border
-                        Padding="1,0"
+                        Height="22"
+                        Padding="5,0,8,0"
                         VerticalAlignment="Center"
                         Background="{ThemeResource CoolapkRatingDescriptorBackgroundBrush}"
-                        CornerRadius="8"
+                        CornerRadius="11"
                         Visibility="{x:Bind OverallRatingDescriptor, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}">
-                        <StackPanel Orientation="Horizontal" Spacing="1">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
                             <TextBlock
-                                FontSize="14"
-                                Text="&#x1F60D;" />
+                                VerticalAlignment="Center"
+                                FontSize="13"
+                                Text="{x:Bind OverallRatingEmoji, Mode=OneWay}" />
                             <TextBlock
-                                Margin="0,0,4,0"
-                                FontSize="11"
+                                VerticalAlignment="Center"
+                                FontSize="12"
+                                FontWeight="Medium"
                                 Foreground="{ThemeResource CoolapkRatingDescriptorForegroundBrush}"
                                 Text="{x:Bind OverallRatingDescriptor, Mode=OneWay}" />
                         </StackPanel>
                     </Border>
                 </StackPanel>
 
+                <!--  分项评分行：续航 5☆ 影像 5☆ ...  -->
                 <ItemsControl
                     Grid.Row="2"
-                    Margin="0,0,0,8"
+                    Margin="0,0,4,6"
                     ItemTemplate="{StaticResource RatingItemChipTemplate}"
                     ItemsSource="{x:Bind RatingItemInfos, Mode=OneWay}"
                     Visibility="{x:Bind RatingItemInfos, Converter={StaticResource CollectionVisibilityConverter}, Mode=OneWay}">
@@ -2529,33 +2574,36 @@
                     </ItemsControl.ItemsPanel>
                 </ItemsControl>
 
+                <!--  结构化点评正文：绿标独立成行 + 多行富文本  -->
                 <ItemsControl
                     Grid.Row="3"
-                    Margin="0,0,0,8"
+                    Margin="0,0,4,10"
                     ItemTemplate="{StaticResource RatingSectionTemplate}"
                     ItemsSource="{x:Bind RatingSections, Mode=OneWay}"
                     Visibility="{x:Bind RatingSections, Converter={StaticResource CollectionVisibilityConverter}, Mode=OneWay}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <StackPanel Spacing="8" />
+                            <StackPanel Spacing="10" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                 </ItemsControl>
 
                 <control:TextBlockEx
                     Grid.Row="4"
-                    Margin="0,0,0,8"
-                    MaxLines="6"
+                    Margin="0,0,4,10"
                     HorizontalAlignment="Left"
                     FontSize="15"
+                    IsTextSelectionEnabled="{x:Bind IsCopyEnabled, Mode=OneWay}"
+                    MaxLines="6"
                     Text="{x:Bind Message, Mode=OneWay}"
                     TextTrimming="CharacterEllipsis"
                     TextWrapping="Wrap"
                     Visibility="{x:Bind ShowPlainMessage, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
 
+                <!--  预览图  -->
                 <Grid
                     Grid.Row="5"
-                    Margin="0,0,0,8"
+                    Margin="0,0,4,10"
                     Visibility="{x:Bind HasRatingPreviewPics, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
                     <Border
                         Width="280"
@@ -2572,7 +2620,7 @@
                     </Border>
                     <Grid
                         Height="180"
-                        ColumnSpacing="6"
+                        ColumnSpacing="4"
                         Visibility="{x:Bind HasTwoRatingPics, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -2600,7 +2648,7 @@
                     </Grid>
                     <Grid
                         Height="168"
-                        ColumnSpacing="6"
+                        ColumnSpacing="4"
                         Visibility="{x:Bind HasManyRatingPics, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -2658,11 +2706,12 @@
                     </Grid>
                 </Grid>
 
+                <!--  关联产品评分卡片  -->
                 <Border
                     Grid.Row="6"
-                    Margin="0,0,0,8"
-                    Padding="12,10"
-                    Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                    Margin="0,0,4,8"
+                    Padding="14,12"
+                    Background="{ThemeResource ProductCardBackgroundBrush}"
                     CornerRadius="12"
                     Tag="{x:Bind}"
                     Tapped="RatingTargetRow_Tapped"
@@ -2675,8 +2724,8 @@
                         </Grid.ColumnDefinitions>
                         <Border
                             Grid.Column="0"
-                            Width="48"
-                            Height="48"
+                            Width="50"
+                            Height="50"
                             VerticalAlignment="Center"
                             CornerRadius="8">
                             <control:ImageEx
@@ -2686,42 +2735,41 @@
                         </Border>
                         <StackPanel
                             Grid.Column="1"
-                            Margin="12,0,8,0"
-                            VerticalAlignment="Center">
+                            Margin="12,0,12,0"
+                            VerticalAlignment="Center"
+                            Spacing="4">
                             <TextBlock
-                                FontSize="15"
+                                FontSize="16"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                 Text="{x:Bind TargetRowTitle, Mode=OneWay}"
                                 TextTrimming="CharacterEllipsis" />
-                            <StackPanel
-                                Margin="0,2,0,0"
-                                Orientation="Horizontal"
-                                Spacing="0">
-                                <TextBlock
-                                    FontSize="12"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Text="{x:Bind TargetRowStarTotalCount, Mode=OneWay}" />
-                                <TextBlock
-                                    FontSize="12"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Text="人点评" />
-                            </StackPanel>
+                            <TextBlock
+                                FontSize="12"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Text="{x:Bind TargetRowCommentText, Mode=OneWay}"
+                                Visibility="{x:Bind TargetRowCommentText, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}" />
                         </StackPanel>
                         <StackPanel
                             Grid.Column="2"
                             Margin="8,0,0,0"
-                            VerticalAlignment="Center">
+                            VerticalAlignment="Center"
+                            Spacing="4"
+                            Visibility="{x:Bind TargetRowStarAverageScore, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}">
                             <TextBlock
-                                HorizontalAlignment="Right"
-                                FontSize="20"
+                                HorizontalAlignment="Center"
+                                FontSize="26"
                                 FontWeight="Bold"
+                                Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                LineHeight="28"
                                 Text="{x:Bind TargetRowStarAverageScore, Mode=OneWay}" />
                             <ItemsControl
-                                Margin="0,2,0,0"
+                                HorizontalAlignment="Center"
                                 ItemTemplate="{StaticResource RatingStarSmallTemplate}"
                                 ItemsSource="{x:Bind TargetStars, Mode=OneWay}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
-                                        <StackPanel Orientation="Horizontal" Spacing="1" />
+                                        <StackPanel Orientation="Horizontal" Spacing="3" />
                                     </ItemsPanelTemplate>
                                 </ItemsControl.ItemsPanel>
                             </ItemsControl>
@@ -2729,6 +2777,7 @@
                     </Grid>
                 </Border>
 
+                <!--  底部操作栏：点赞 / 评论 / 分享，三等分  -->
                 <Grid Grid.Row="7" Height="32" Margin="0,2,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -2743,7 +2792,7 @@
                         Command="{StaticResource LikeFeedCommand}"
                         CommandParameter="{x:Bind}"
                         Style="{StaticResource TransparentButtonStyle}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon
                                 FontFamily="{StaticResource SymbolThemeFontFamily}"
                                 FontSize="16"
@@ -2772,7 +2821,7 @@
                         Command="{StaticResource ReplyFeedCommand}"
                         CommandParameter="{x:Bind}"
                         Style="{StaticResource TransparentButtonStyle}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon
                                 FontFamily="{StaticResource SymbolThemeFontFamily}"
                                 FontSize="16"
@@ -2795,7 +2844,7 @@
                         CommandParameter="{x:Bind}"
                         Flyout="{StaticResource QRCodeFlyout}"
                         Style="{StaticResource TransparentButtonStyle}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon
                                 FontFamily="{StaticResource SymbolThemeFontFamily}"
                                 FontSize="16"
@@ -2815,103 +2864,108 @@
 
     <DataTemplate x:Key="RatingItemChipTemplate" x:DataType="feedmodels:RatingItemInfo">
         <StackPanel
-            Margin="0,0,14,4"
+            Margin="0,0,14,6"
             Orientation="Horizontal"
             Spacing="3">
             <TextBlock
                 VerticalAlignment="Center"
-                FontSize="12"
+                FontSize="13"
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 Text="{x:Bind Name, Mode=OneTime}" />
-            <TextBlock
-                VerticalAlignment="Center"
-                FontSize="12"
-                Foreground="#FFB91C"
-                Text="{x:Bind StarText, Mode=OneTime}" />
+            <StackPanel Orientation="Horizontal" Spacing="1">
+                <TextBlock
+                    VerticalAlignment="Center"
+                    FontSize="13"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Text="{x:Bind Star, Mode=OneTime}" />
+                <FontIcon
+                    VerticalAlignment="Center"
+                    FontFamily="{StaticResource SymbolThemeFontFamily}"
+                    FontSize="11"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Glyph="&#xE734;" />
+            </StackPanel>
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="RatingSectionTemplate" x:DataType="feedmodels:RatingSection">
-        <Grid ColumnSpacing="8">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
+        <StackPanel Spacing="6">
             <Border
-                Padding="6,1"
-                VerticalAlignment="Center"
+                Padding="8,2"
+                HorizontalAlignment="Left"
                 Background="{ThemeResource CoolapkAccentBackgroundBrush}"
-                CornerRadius="4"
+                CornerRadius="5"
                 Visibility="{x:Bind Title, Converter={StaticResource StringVisibilityConverter}, Mode=OneTime}">
                 <TextBlock
                     FontSize="12"
+                    FontWeight="Medium"
                     Foreground="{ThemeResource CoolapkOnAccentForegroundBrush}"
                     Text="{x:Bind Title, Mode=OneTime}" />
             </Border>
-            <TextBlock
-                Grid.Column="1"
-                VerticalAlignment="Center"
+            <control:TextBlockEx
+                HorizontalAlignment="Stretch"
                 FontSize="15"
-                MaxLines="1"
-                Text="{x:Bind Body, Mode=OneTime}"
+                MaxLines="5"
+                Text="{x:Bind BodyHtml, Mode=OneTime}"
                 TextTrimming="CharacterEllipsis"
-                TextWrapping="NoWrap" />
-        </Grid>
+                TextWrapping="Wrap"
+                Visibility="{x:Bind BodyHtml, Converter={StaticResource StringVisibilityConverter}, Mode=OneTime}" />
+        </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="RatingStarTemplate" x:DataType="x:Boolean">
-        <Grid Width="16" Height="16">
+        <Grid Width="18" Height="18">
             <Border
-                Background="#FFB91C"
-                CornerRadius="3"
+                Background="#FFFFBD21"
+                CornerRadius="4"
                 Visibility="{x:Bind Converter={StaticResource BoolToVisibilityConverter}, Mode=OneTime}">
                 <FontIcon
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     FontFamily="{StaticResource SymbolThemeFontFamily}"
-                    FontSize="10"
+                    FontSize="11"
                     Foreground="White"
                     Glyph="&#xE735;" />
             </Border>
             <Border
-                Background="#FFC5C8CE"
-                CornerRadius="3"
+                Background="{ThemeResource ControlAltFillColorTertiaryBrush}"
+                CornerRadius="4"
                 Visibility="{x:Bind Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=true, Mode=OneTime}">
                 <FontIcon
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     FontFamily="{StaticResource SymbolThemeFontFamily}"
-                    FontSize="10"
-                    Foreground="White"
+                    FontSize="11"
+                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                     Glyph="&#xE735;" />
             </Border>
         </Grid>
     </DataTemplate>
 
     <DataTemplate x:Key="RatingStarSmallTemplate" x:DataType="x:Boolean">
-        <Grid Width="16" Height="16">
+        <Grid Width="14" Height="14">
             <Border
-                Background="#FFB91C"
-                CornerRadius="3"
+                Background="#FFFFBD21"
+                CornerRadius="3.5"
                 Visibility="{x:Bind Converter={StaticResource BoolToVisibilityConverter}, Mode=OneTime}">
                 <FontIcon
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     FontFamily="{StaticResource SymbolThemeFontFamily}"
-                    FontSize="10"
+                    FontSize="9"
                     Foreground="White"
                     Glyph="&#xE735;" />
             </Border>
             <Border
-                Background="#FFC5C8CE"
-                CornerRadius="3"
+                Background="{ThemeResource ControlAltFillColorTertiaryBrush}"
+                CornerRadius="3.5"
                 Visibility="{x:Bind Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=true, Mode=OneTime}">
                 <FontIcon
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     FontFamily="{StaticResource SymbolThemeFontFamily}"
-                    FontSize="10"
-                    Foreground="White"
+                    FontSize="9"
+                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                     Glyph="&#xE735;" />
             </Border>
         </Grid>

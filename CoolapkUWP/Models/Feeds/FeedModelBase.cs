@@ -154,6 +154,9 @@ namespace CoolapkUWP.Models.Feeds
         public string VoteStartTime { get; private set; }
         public string MediaSubtitle { get; private set; }
         public string EditorTitle { get; private set; }
+        public FeedVideoInfo VideoInfo { get; private set; }
+        public bool HasVideo => VideoInfo != null;
+        public bool ShowMediaLinkCard => !HasVideo && !string.IsNullOrEmpty(MediaUrl);
 
         public ImageModel ExtraPic { get; private set; }
         public ImageModel MediaPic { get; private set; }
@@ -269,6 +272,8 @@ namespace CoolapkUWP.Models.Feeds
                     MediaPic = new ImageModel(dto.MediaPic, ImageType.Icon);
                 }
             }
+
+            VideoInfo = FeedVideoInfo.TryCreate(dto);
 
             ReplyRowsCount = dto.ReplyRowsCount;
 

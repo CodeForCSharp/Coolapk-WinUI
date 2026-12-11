@@ -27,6 +27,7 @@ namespace CoolapkUWP.Models.Feeds
         public int RatingScore { get; private set; }
         public string FeedTypeName { get; private set; }
         public string OverallRatingDescriptor { get; private set; }
+        public string OverallRatingEmoji { get; private set; }
 
         public string TargetRowTitle { get; private set; }
         public ImageModel TargetRowLogo { get; private set; }
@@ -34,6 +35,9 @@ namespace CoolapkUWP.Models.Feeds
         public string TargetRowStarAverageScore { get; private set; }
         public int TargetRowStarTotalCount { get; private set; }
         public string TargetRowSubTitle { get; private set; }
+        public string TargetRowCommentText => TargetRowStarTotalCount > 0
+            ? $"{TargetRowStarTotalCount}人点评"
+            : TargetRowSubTitle;
         public List<RatingItemInfo> RatingItemInfos { get; private set; } = new List<RatingItemInfo>();
         public string RatingMessage { get; private set; }
         public bool ShowRatingMessage { get; private set; }
@@ -235,6 +239,15 @@ namespace CoolapkUWP.Models.Feeds
                 5 => "非常好",
                 _ => string.Empty,
             };
+            OverallRatingEmoji = overallStars switch
+            {
+                1 => "\U0001F621",
+                2 => "\U0001F641",
+                3 => "\U0001F610",
+                4 => "\U0001F60A",
+                5 => "\U0001F60D",
+                _ => string.Empty,
+            };
 
             if (dto.RatingItemInfo != null && dto.RatingItemInfo.Count > 0)
             {
@@ -317,8 +330,9 @@ namespace CoolapkUWP.Models.Feeds
             {
                 builder.Append("<div class=\"rating-tag\">").Append(System.Net.WebUtility.HtmlEncode(title.Trim())).Append("</div>");
             }
-            if (!string.IsNullOrEmpty(body)) { builder.Append(NormalizeRatingBody(body)); }
-            sections.Add(new RatingSection(title?.Trim(), StripRatingHtml(body)));
+            string normalizedBody = !string.IsNullOrWhiteSpace(body) ? NormalizeRatingBody(body.Trim()) : string.Empty;
+            if (!string.IsNullOrEmpty(normalizedBody)) { builder.Append(normalizedBody); }
+            sections.Add(new RatingSection(title?.Trim(), StripRatingHtml(body), normalizedBody));
         }
 
         private static string StripRatingHtml(string html)

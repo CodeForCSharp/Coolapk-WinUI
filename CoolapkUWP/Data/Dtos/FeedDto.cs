@@ -81,10 +81,14 @@ namespace CoolapkUWP.Data.Dtos
         public string ExtraUrl { get; set; }
         [JsonPropertyName("extra_pic")]
         public string ExtraPic { get; set; }
+        [JsonPropertyName("media_type")]
+        public int MediaType { get; set; }
         [JsonPropertyName("media_url")]
         public string MediaUrl { get; set; }
         [JsonPropertyName("media_pic")]
         public string MediaPic { get; set; }
+        [JsonPropertyName("media_info")]
+        public System.Text.Json.Nodes.JsonNode MediaInfo { get; set; }
         [JsonPropertyName("replyRowsCount")]
         public int ReplyRowsCount { get; set; }
         [JsonPropertyName("replyRows")]

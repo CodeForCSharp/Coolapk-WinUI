@@ -275,6 +275,7 @@ namespace CoolapkUWP.Services
         public static class Media
         {
             public static Uri UploadPrepare() => Build("/v6/upload/ossUploadPrepare");
+            public static Uri PlayerGetUrl() => Build("/v6/player/getUrl");
         }
 
         public static class External

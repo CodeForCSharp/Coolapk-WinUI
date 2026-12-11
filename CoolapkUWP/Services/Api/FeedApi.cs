@@ -15,6 +15,7 @@ namespace CoolapkUWP.Services
         Task<ApiResult<JsonNode>> SetFeedLikeAsync(string id, bool like, HttpContent content);
         Task<ApiResult<JsonNode>> SetReplyLikeAsync(string id, bool like, HttpContent content);
         Task<ApiResult<JsonNode>> CreateUserVoteAsync(HttpContent content);
+        Task<ApiResult<JsonNode>> GetVideoPlayUrlAsync(string requestParams);
     }
 
     public sealed class FeedApi : IFeedApi
@@ -57,5 +58,14 @@ namespace CoolapkUWP.Services
 
         public Task<ApiResult<JsonNode>> CreateUserVoteAsync(HttpContent content)
             => _requestClient.PostDataAsync(CoolapkEndpoints.Feed.CreateUserVote(), content);
+
+        public Task<ApiResult<JsonNode>> GetVideoPlayUrlAsync(string requestParams)
+        {
+            FormUrlEncodedContent content = new FormUrlEncodedContent(new[]
+            {
+                new System.Collections.Generic.KeyValuePair<string, string>("params", requestParams ?? string.Empty)
+            });
+            return _requestClient.PostDataAsync(CoolapkEndpoints.Media.PlayerGetUrl(), content);
+        }
     }
 }

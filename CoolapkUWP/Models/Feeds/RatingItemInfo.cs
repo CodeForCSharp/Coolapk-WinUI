@@ -1,17 +1,19 @@
 namespace CoolapkUWP.Models.Feeds
 {
     /// <summary>
-    /// 信息流里点评正文的一段：绿色标签 + 一行摘要。
+    /// 信息流里点评正文的一段：绿色标签 + 多行正文摘要。
     /// </summary>
     public class RatingSection
     {
         public string Title { get; }
         public string Body { get; }
+        public string BodyHtml { get; }
 
-        public RatingSection(string title, string body)
+        public RatingSection(string title, string body, string bodyHtml = null)
         {
             Title = title ?? string.Empty;
             Body = body ?? string.Empty;
+            BodyHtml = !string.IsNullOrEmpty(bodyHtml) ? bodyHtml : Body;
         }
     }
 

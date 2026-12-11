@@ -443,13 +443,20 @@
                     </Grid>
                 </Grid>
 
+                <controls:FeedVideoPlayerControl
+                    Grid.Row="8"
+                    Margin="0,12,0,0"
+                    MaxVideoHeight="340"
+                    VideoInfo="{x:Bind VideoInfo, Mode=OneWay}"
+                    Visibility="{x:Bind HasVideo, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
+
                 <Grid
                     Grid.Row="8"
                     Margin="0,12,0,0"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="{ThemeResource OverlayCornerRadius}"
-                    Visibility="{x:Bind MediaUrl, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}">
+                    Visibility="{x:Bind ShowMediaLinkCard, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
                     <controls:ImageEx
                         Model="{x:Bind MediaPic}"
                         CornerRadius="{ThemeResource OverlayCornerRadius}"

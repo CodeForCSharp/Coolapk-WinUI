@@ -92,17 +92,15 @@ namespace CoolapkUWP.Controls.DataTemplates
 
         private void RatingCard_Tapped(object sender, TappedRoutedEventArgs e)
         {
-            if (e.OriginalSource is Microsoft.UI.Xaml.Controls.Image)
+            if (sender is not FrameworkElement element) { return; }
+            if ((element.DataContext as SourceFeedModel)?.IsCopyEnabled == true) { return; }
+            if (!UIHelper.IsOriginSource(sender, e.OriginalSource)) { return; }
+
+            object target = element.Tag ?? element.DataContext;
+            if (AppServices.Navigation.HandleCardTap(element, target))
             {
                 e.Handled = true;
-                return;
             }
-            if (!UIHelper.IsOriginSource(sender, e.OriginalSource)) { return; }
-            if (sender is FrameworkElement element)
-            {
-                AppServices.Navigation.HandleCardTap(element, element.Tag);
-            }
-            e.Handled = true;
         }
 
         private void RatingTargetRow_Tapped(object sender, TappedRoutedEventArgs e)

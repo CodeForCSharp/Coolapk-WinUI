@@ -23,9 +23,10 @@
             <SolidColorBrush x:Key="CoolapkAccentPressedOverlayBrush" Color="#22000000" />
             <SolidColorBrush x:Key="CoolapkOnAccentForegroundBrush" Color="#FFFFFFFF" />
             <SolidColorBrush x:Key="CoolapkPinForegroundBrush" Color="#FFF87171" />
-            <SolidColorBrush x:Key="CoolapkRatingBadgeBackgroundBrush" Color="#33A866E5" />
-            <SolidColorBrush x:Key="CoolapkRatingBadgeForegroundBrush" Color="#FFC792EA" />
-            <SolidColorBrush x:Key="CoolapkRatingDescriptorBackgroundBrush" Color="#33E48720" />
+            <SolidColorBrush x:Key="CoolapkRatingBadgeBackgroundBrush" Color="#339B6BF2" />
+            <SolidColorBrush x:Key="CoolapkRatingBadgeForegroundBrush" Color="#FFC4A5FF" />
+            <SolidColorBrush x:Key="CoolapkRatingBadgeIconBackgroundBrush" Color="#FF9B6BF2" />
+            <SolidColorBrush x:Key="CoolapkRatingDescriptorBackgroundBrush" Color="#33F59E0B" />
             <SolidColorBrush x:Key="CoolapkRatingDescriptorForegroundBrush" Color="#FFFBBF24" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Light">
@@ -51,10 +52,11 @@
             <SolidColorBrush x:Key="CoolapkAccentPressedOverlayBrush" Color="#26000000" />
             <SolidColorBrush x:Key="CoolapkOnAccentForegroundBrush" Color="#FFFFFFFF" />
             <SolidColorBrush x:Key="CoolapkPinForegroundBrush" Color="#FFD32F2F" />
-            <SolidColorBrush x:Key="CoolapkRatingBadgeBackgroundBrush" Color="#FFFFF1FF" />
-            <SolidColorBrush x:Key="CoolapkRatingBadgeForegroundBrush" Color="#FFA866E5" />
-            <SolidColorBrush x:Key="CoolapkRatingDescriptorBackgroundBrush" Color="#FFFFF1DF" />
-            <SolidColorBrush x:Key="CoolapkRatingDescriptorForegroundBrush" Color="#FFE48720" />
+            <SolidColorBrush x:Key="CoolapkRatingBadgeBackgroundBrush" Color="#FFF3EBFF" />
+            <SolidColorBrush x:Key="CoolapkRatingBadgeForegroundBrush" Color="#FF8B5CF6" />
+            <SolidColorBrush x:Key="CoolapkRatingBadgeIconBackgroundBrush" Color="#FF8B5CF6" />
+            <SolidColorBrush x:Key="CoolapkRatingDescriptorBackgroundBrush" Color="#FFFFF5E6" />
+            <SolidColorBrush x:Key="CoolapkRatingDescriptorForegroundBrush" Color="#FFE69128" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="HighContrast">
             <Color x:Key="InfoBarInformationalSeverityIconBackground">#FF5fb2f2</Color>
@@ -75,6 +77,7 @@
             <SolidColorBrush x:Key="CoolapkPinForegroundBrush" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="CoolapkRatingBadgeBackgroundBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
             <SolidColorBrush x:Key="CoolapkRatingBadgeForegroundBrush" Color="{ThemeResource SystemColorButtonTextColor}" />
+            <SolidColorBrush x:Key="CoolapkRatingBadgeIconBackgroundBrush" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="CoolapkRatingDescriptorBackgroundBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
             <SolidColorBrush x:Key="CoolapkRatingDescriptorForegroundBrush" Color="{ThemeResource SystemColorButtonTextColor}" />
         </ResourceDictionary>

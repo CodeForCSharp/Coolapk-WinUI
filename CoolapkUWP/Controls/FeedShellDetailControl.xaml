@@ -483,37 +483,43 @@
                     ToolTipService.ToolTip="{x:Bind FeedDetail.UserAction.FollowStatus, Mode=OneWay}" />
             </Grid>
 
-            <!--  图片在正文之前，单图大图 / 多图宫格  -->
-            <Grid Grid.Row="5" Margin="0,0,0,12">
-                <Border
-                    HorizontalAlignment="Stretch"
-                    CornerRadius="12"
-                    Tag="{x:Bind FeedDetail.FirstPic, Mode=OneWay}"
-                    Tapped="OnTapped"
-                    Visibility="{x:Bind FeedDetail.HasSinglePic, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay, FallbackValue=Collapsed}">
-                    <local:ImageEx
-                        MaxHeight="520"
-                        MinHeight="160"
-                        Model="{x:Bind FeedDetail.FirstPic, Mode=OneWay}"
+            <!--  视频 / 图片在正文之前，与官方详情页一致  -->
+            <StackPanel Grid.Row="5" Margin="0,0,0,12" Spacing="8">
+                <local:FeedVideoPlayerControl
+                    MaxVideoHeight="440"
+                    VideoInfo="{x:Bind FeedDetail.VideoInfo, Mode=OneWay}"
+                    Visibility="{x:Bind FeedDetail.HasVideo, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay, FallbackValue='Collapsed'}" />
+                <Grid>
+                    <Border
+                        HorizontalAlignment="Stretch"
                         CornerRadius="12"
-                        Stretch="Uniform" />
-                </Border>
-                <GridView
-                    MinHeight="0"
-                    Padding="0"
-                    HorizontalContentAlignment="Left"
-                    ItemTemplate="{StaticResource PicDefaultTemplate}"
-                    ItemsSource="{x:Bind FeedDetail.PicArr, Mode=OneWay}"
-                    ScrollViewer.VerticalScrollMode="Disabled"
-                    SelectionChanged="GridView_SelectionChanged"
-                    Visibility="{x:Bind FeedDetail.HasMultiplePics, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay, FallbackValue=Collapsed}">
-                    <GridView.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <ItemsWrapGrid MaximumRowsOrColumns="3" Orientation="Horizontal" />
-                        </ItemsPanelTemplate>
-                    </GridView.ItemsPanel>
-                </GridView>
-            </Grid>
+                        Tag="{x:Bind FeedDetail.FirstPic, Mode=OneWay}"
+                        Tapped="OnTapped"
+                        Visibility="{x:Bind FeedDetail.HasSinglePic, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay, FallbackValue=Collapsed}">
+                        <local:ImageEx
+                            MaxHeight="520"
+                            MinHeight="160"
+                            Model="{x:Bind FeedDetail.FirstPic, Mode=OneWay}"
+                            CornerRadius="12"
+                            Stretch="Uniform" />
+                    </Border>
+                    <GridView
+                        MinHeight="0"
+                        Padding="0"
+                        HorizontalContentAlignment="Left"
+                        ItemTemplate="{StaticResource PicDefaultTemplate}"
+                        ItemsSource="{x:Bind FeedDetail.PicArr, Mode=OneWay}"
+                        ScrollViewer.VerticalScrollMode="Disabled"
+                        SelectionChanged="GridView_SelectionChanged"
+                        Visibility="{x:Bind FeedDetail.HasMultiplePics, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay, FallbackValue=Collapsed}">
+                        <GridView.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <ItemsWrapGrid MaximumRowsOrColumns="3" Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </GridView.ItemsPanel>
+                    </GridView>
+                </Grid>
+            </StackPanel>
 
             <local:StackPanel Grid.Row="6" Spacing="8">
                 <StackPanel
@@ -708,7 +714,7 @@
                 CornerRadius="12"
                 Tag="{x:Bind FeedDetail.MediaUrl, Mode=OneWay}"
                 Tapped="OnTapped"
-                Visibility="{x:Bind FeedDetail.MediaUrl, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay, FallbackValue='Collapsed'}">
+                Visibility="{x:Bind FeedDetail.ShowMediaLinkCard, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay, FallbackValue='Collapsed'}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
